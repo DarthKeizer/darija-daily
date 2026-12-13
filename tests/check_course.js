@@ -81,7 +81,7 @@ const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script
 assert.ok(inlineScripts.length, "Expected inline application script");
 for (const source of inlineScripts) new Function(source);
 
-assert.ok(html.includes('index===0?["type"]'), "A typed recall question must be guaranteed in normal lessons");
+assert.ok(!/makeQ\([^)]*"type"/.test(html), "Halil wil alleen klikvragen: geen typvragen aanvragen");
 // Lesvoortgang telt alleen actieve (niet-uitgefaseerde) items, anders kan een les nooit 100% worden.
 assert.ok(html.includes("const doneP=l=>{const its=items(l);"), "Lesson progress must count only active items");
 

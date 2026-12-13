@@ -78,7 +78,7 @@ staat in `/var/lib/darija/tts_status.json` en op `voortgang.html` voor de beheer
 - Een les-ronde: 8 nieuwe items, elk twee keer (herkennen of plaatje kiezen, later produceren), plus 3-4 oude
   items (zwakste eerst, `weakOld`) ertussen. Fout gemaakte items komen één keer terug, minstens 5 vragen later en
   nooit naast een vraag over hetzelfde woord (`gapAt`). Foute antwoordopties komen deels uit eerder geleerde lessen.
-- Oefentypes: read, pic, listen (horen, Darija kiezen, met tekst), say, build, type. Het type `hear` (alleen
+- Oefentypes: read, pic, listen (horen, Darija kiezen, met tekst), say, build. Halil wil alleen klikvragen: `type` (zelf typen) wordt sinds december 2026 NIET meer gevraagd. Het type `hear` (alleen
   horen, zonder tekst) bestaat in de code maar wordt NIET gebruikt: Halils Marokkaanse vrouw hoorde dat de
   computerstem vaak verkeerd uitspreekt, dus geen oefeningen die alleen op de stem leunen.
 - Bekende losse woorden worden in Herhalen soms als zin geoefend (`ctxFor`), vaker naarmate meer lessen af zijn

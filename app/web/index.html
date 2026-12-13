@@ -60,6 +60,18 @@ h3.lvl{margin:26px 0 8px;font-size:20px}
 .back{background:transparent;color:var(--blue);padding-inline:0;font-weight:500}
 .go{background:var(--green);color:#fff;font-weight:700;width:100%;font-size:18px;min-height:54px;box-shadow:0 4px 0 #0d6346}
 .go:active{transform:translateY(2px);box-shadow:0 2px 0 #0d6346}
+/* knoppen bewegen: indrukken, optillen, blokjes springen */
+button{transition:transform .1s ease,box-shadow .1s ease,background-color .15s,opacity .15s}
+.opt:not(:disabled):active,.tiles button:not(:disabled):active,nav button:active,.ans button:active{transform:translateY(3px) scale(.98);box-shadow:0 0 0 var(--line)}
+@media (hover:hover){.opt:not(:disabled):hover,.tiles button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--line);border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}}
+.opt.pick{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,#fff)}
+.tiles button:disabled{opacity:.25;box-shadow:none;transform:scale(.92)}
+.ans button.new{animation:hop .3s cubic-bezier(.2,1.5,.5,1)}
+.opts>.opt,.tiles>button{animation:rise .35s ease-out backwards}
+.opts>.opt:nth-child(2),.tiles>button:nth-child(2){animation-delay:.04s}.opts>.opt:nth-child(3),.tiles>button:nth-child(3){animation-delay:.08s}.opts>.opt:nth-child(4),.tiles>button:nth-child(4){animation-delay:.12s}.tiles>button:nth-child(n+5){animation-delay:.16s}
+@keyframes hop{0%{transform:translateY(18px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+@keyframes rise{0%{transform:translateY(10px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){button{transition:none}.opts>.opt,.tiles>button,.ans button.new{animation:none!important}}
 .sec{background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:700;box-shadow:0 3px 0 var(--line)}
 .today{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:8px}
 .today .box{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:8px}
@@ -308,8 +320,8 @@ if(q.type==="listen"){speak(it.ar);$("ls").onclick=()=>speak(it.ar)}else if(q.ty
 const after=(ok,shown)=>{const fb=$("fb");run=ok?run+1:0;fb.className="fb "+(ok?"good":"badc");fb.innerHTML=`<span class="fbi">${ok?"✅":"❌"}</span>`+picH(it,"fbp")+esc((ok?(shown||"Mzyan! "):"Niet helemaal. ")+it.lat+" = "+it.en)+(ok&&run>=3?`<span class="combo">🔥 ${run} op rij</span>`:"");ding(ok);fb.scrollIntoView&&fb.scrollIntoView({block:"nearest",behavior:"smooth"});if(ok)burst(V.querySelector(".q"),run>=5?28:16,.5,.75);else V.querySelector(".q").animate&&V.querySelector(".q").animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300});
 const gk=q.for||it.k;if(ok)good++;else wrong.add(gk);if(!first.has(gk)){first.add(gk);res.push({k:gk,ok,extra:!!q.extra});if(ok)right++}if(!ok&&!noRetry&&(tries[gk]=(tries[gk]||0)+1)<=1)qs.splice(gapAt(qs,i+5,it.k),0,Object.assign(makeQ(it,[it,...(q.opts||[])],["say","read"]),{for:q.for,ctxw:q.ctxw,extra:q.extra}));
 const t0=Date.now();Promise.race([speak(it.ar),wait(8000)]).then(()=>wait(Math.max(700,(ok?1100:2400)-(Date.now()-t0)))).then(()=>{i++;show()})};
-if(q.type==="build"){const pick=[];const an=$("an"),tl=$("tl");const r=()=>{an.innerHTML=pick.map((k,j)=>`<button data-a="${j}">${esc(q.tiles[k])}</button>`).join("");tl.querySelectorAll("button").forEach(b=>b.disabled=pick.includes(+b.dataset.t))};
-tl.onclick=e=>{const b=e.target.closest("[data-t]");if(b&&!b.disabled){pick.push(+b.dataset.t);r()}};an.onclick=e=>{const b=e.target.closest("[data-a]");if(b){pick.splice(+b.dataset.a,1);r()}};
+if(q.type==="build"){const pick=[];const an=$("an"),tl=$("tl");const r=(nw)=>{an.innerHTML=pick.map((k,j)=>`<button data-a="${j}"${nw&&j===pick.length-1?' class="new"':""}>${esc(q.tiles[k])}</button>`).join("");tl.querySelectorAll("button").forEach(b=>b.disabled=pick.includes(+b.dataset.t))};
+tl.onclick=e=>{const b=e.target.closest("[data-t]");if(b&&!b.disabled){pick.push(+b.dataset.t);r(1)}};an.onclick=e=>{const b=e.target.closest("[data-a]");if(b){pick.splice(+b.dataset.a,1);r()}};
 $("ck").onclick=()=>{if(!pick.length)return;$("ck").disabled=true;tl.querySelectorAll("button").forEach(b=>b.disabled=true);an.querySelectorAll("button").forEach(b=>b.disabled=true);const bo=norm(pick.map(k=>q.tiles[k]).join(""))===norm(it.lat);an.classList.add(bo?"ok":"no");after(bo)}}
 else if(q.type==="type"){$("ti").focus();$("tf").onsubmit=e=>{e.preventDefault();const v=norm($("ti").value),c=norm(it.lat);if(!v)return;$("ti").disabled=true;const d=lev(v,c),to=d<=Math.floor(c.length/6);$("ti").classList.add(to?"ok":"no");after(to,d===0?"Mzyan! ":"Bijna! Spelling: ")}}
 else V.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const o=q.opts[b.dataset.k],ok=o===it;V.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(q.opts[x.dataset.k]===it)x.classList.add("ok")});if(!ok)b.classList.add("no");after(ok)})};
@@ -322,7 +334,7 @@ const rounds=Math.ceil(its.length/perRound),rn=Math.min(rounds,Math.floor((its.l
 const A=set.map(it=>makeQ(it,pool,["read","pic","pic","listen"]));let P=shuf(set);const lastA=set.slice(-3);while(P.length>3&&lastA.includes(P[0]))P.push(P.shift());
 /* hoe verder je bent, hoe vaker je zinnen met blokjes bouwt */
 const nd=C.filter(x=>doneP(x)>=100).length,bw=nd<10?2:nd<30?3:4;
-P=P.map((it,index)=>makeQ(it,pool,index===0?["type"]:["say",...Array(bw).fill("build"),"listen"]));
+P=P.map((it,index)=>makeQ(it,pool,["say",...Array(bw).fill("build"),"listen"]));
 /* oude woorden ertussen (interleaving): 4 uit eerdere lessen, de zwakste eerst */
 const usedC=new Set(set.map(x=>x.k));const old=weakOld(rev?3:4,l.id).map(it=>{let c=Math.random()<.5&&ctxFor(it);if(c&&usedC.has(c.k))c=null;if(c)usedC.add(c.k);const q=c?makeQ(c,ALLI().filter(p=>p.l===c.l),["build"]):makeQ(it,ALLI().filter(p=>p.l===it.l).length>=4?ALLI().filter(p=>p.l===it.l):ALLI(),["say","build","listen"]);q.extra=1;if(c){q.for=it.k;q.ctxw=it.lat}return q});
 const mix=(arr,add)=>{const o=arr.slice();add.forEach(q=>o.splice(Math.floor(Math.random()*(o.length+1)),0,q));return o};
@@ -340,7 +352,7 @@ const lee=dd.length?weakOld(3).filter(it=>!dd.includes(it)&&(S.srs[it.k].L||0)>=
 if(!d.length){const nextD=Object.values(S.srs).map(v=>v.d).sort()[0];V.innerHTML=`<h2>Herhalen</h2><p class="lead">${Object.keys(S.srs).length?"Je bent bij. Je volgende herhaling staat op "+(nextD?esc(nextD):"binnenkort")+".":"Woorden komen hier zodra je ze in een les gehad hebt. Ze komen terug vlak voordat je ze zou vergeten: makkelijke woorden steeds later, woorden die je vaak fout doet juist vaker. Bekende woorden oefen je ook in zinnen."}</p><button class="go" id="go">Naar de cursus</button>`;$("go").onclick=()=>tab("Course");return}
 cur=null;const pool=ALLI();const usedR=new Set(d.map(x=>x.k));const ndR=C.filter(x=>doneP(x)>=100).length,ctxP=ndR<10?.4:ndR<30?.55:.7;const qs=d.map(it=>{const v=norm1(S.srs[it.k]);const lp=pool.filter(p=>p.l===it.l).length>=4?pool.filter(p=>p.l===it.l):pool;
 let c=v.s>=3&&Math.random()<ctxP&&ctxFor(it);if(c&&usedR.has(c.k))c=null;if(c){usedR.add(c.k);const q=makeQ(c,pool.filter(p=>p.l===c.l),["build"]);q.for=it.k;q.ctxw=it.lat;return q}
-return makeQ(it,lp,v.s<3?["read","say","type","listen","pic"]:["say","type","build","build",...(ndR>=30?["build"]:[]),"listen"])});
+return makeQ(it,lp,v.s<3?["read","say","listen","pic"]:["say","build","build",...(ndR>=30?["build"]:[]),"listen"])});
 runQuiz({qs,title:"Dagelijkse herhaling",back:()=>tab("Course"),onDone:({right,total,res})=>{res.forEach(r=>grade(r.k,r.ok));S.xp+=right*10;markDay();save();
 V.innerHTML=`<div class="q"><div class="big">Herhaling klaar</div><p>${right} van de ${total} onthouden, +${right*10} XP. Wat je goed wist, komt pas over langere tijd terug; wat je miste, komt vandaag nog en daarna vaker.</p><div class="opts">${due().length?`<button class="go" id="more">Nog ${due().length} herhalen</button>`:""}<button class="opt" id="bk">Terug naar de cursus</button></div></div>`;
 if($("more"))$("more").onclick=review;$("bk").onclick=()=>tab("Course");top()}})}
