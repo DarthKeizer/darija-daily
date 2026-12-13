@@ -81,5 +81,6 @@ staat in `/var/lib/darija/tts_status.json` en op `voortgang.html` voor de beheer
 - Oefentypes: read, pic, listen (horen, Darija kiezen, met tekst), say, build. Halil wil alleen klikvragen: `type` (zelf typen) wordt sinds december 2026 NIET meer gevraagd. Het type `hear` (alleen
   horen, zonder tekst) bestaat in de code maar wordt NIET gebruikt: Halils Marokkaanse vrouw hoorde dat de
   computerstem vaak verkeerd uitspreekt, dus geen oefeningen die alleen op de stem leunen.
+- Na elk antwoord komt onderin een balk met de mascotte (ooievaar met fez) en een knop Doorgaan/Begrepen; de les gaat niet meer vanzelf verder. Level (uit totale XP) en dagdoel (50 XP, alleen lokaal in `darija-daily-v1-dag`) zijn afgeleid en veranderen het opslagformaat niet.
 - Bekende losse woorden worden in Herhalen soms als zin geoefend (`ctxFor`), vaker naarmate meer lessen af zijn
   (kans 40%, vanaf 10 lessen 55%, vanaf 30 lessen 70%). Ook zinnen bouwen met blokjes komt vaker voor naarmate je verder bent.
