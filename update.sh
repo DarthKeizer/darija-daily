@@ -14,3 +14,6 @@ if [ "$OLD" != "$NEW" ]; then
 else
   echo "Geen updates"
 fi
+# wekelijks testen of de stem nog werkt (resultaat staat op de Voortgang-pagina)
+sleep 5
+curl -s -X POST http://127.0.0.1:8095/api/tts-check || true

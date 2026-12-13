@@ -101,10 +101,19 @@ def audio_key(text: str) -> str:
     return hashlib.sha1(f"{sig}|{text}".encode()).hexdigest()
 
 
+STATUS_F = DATA / "tts_status.json"
+
+
 @app.get("/api/config")
 def config():
     has_audio = use_edge() or use_azure() or use_openrouter_tts() or any(AUDIO.glob("*.mp3"))
-    return {"chat": OR_KEY != "" and OR_MODEL != "", "tts": has_audio}
+    st = {}
+    try:
+        st = json.loads(STATUS_F.read_text())
+    except Exception:
+        pass
+    return {"chat": OR_KEY != "" and OR_MODEL != "", "tts": has_audio, "tts_status": st,
+            "audio_files": len(list(AUDIO.glob("*.mp3")))}
 
 
 # ---------- accounts ----------
@@ -163,7 +172,7 @@ PUBLIC = {"/login.html", "/api/login", "/favicon.ico"}
 
 @app.middleware("http")
 async def session_auth(request: Request, call_next):
-    local_tts = request.url.path == "/api/tts" and request.client and request.client.host in ("127.0.0.1", "::1")
+    local_tts = request.url.path in ("/api/tts", "/api/tts-check") and request.client and request.client.host in ("127.0.0.1", "::1")
     if users() and request.url.path not in PUBLIC and not local_tts and not current_user(request):
         if request.url.path.startswith("/api/"):
             return JSONResponse({"detail": "niet ingelogd"}, status_code=401)
@@ -391,6 +400,27 @@ async def tts(t: str):
         tmp.write_bytes(data)
         tmp.replace(f)
     return FileResponse(f, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=31536000"})
+
+
+@app.post("/api/tts-check")
+async def tts_check(request: Request):
+    """Test of de stem nog werkt (zonder cache). Alleen vanaf de server zelf."""
+    if not (request.client and request.client.host in ("127.0.0.1", "::1")):
+        raise HTTPException(403)
+    provider = "edge" if use_edge() else ("azure" if use_azure() else "openrouter")
+    try:
+        if use_edge():
+            data = await synth_edge("السلام عليكم")
+        elif use_azure():
+            data = await synth("السلام عليكم")
+        else:
+            data = await synth_openrouter("السلام عليكم")
+        ok, err = len(data) > 1000, ""
+    except Exception as e:
+        ok, err = False, str(e)[:300]
+    st = {"ok": ok, "provider": provider, "checked": time.strftime("%Y-%m-%d %H:%M"), "error": err}
+    STATUS_F.write_text(json.dumps(st))
+    return st
 
 
 @app.post("/api/chat")

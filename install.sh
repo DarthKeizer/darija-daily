@@ -14,7 +14,7 @@ PORT="${PORT:-8095}"
 
 echo "== Pakketten"
 apt-get update -qq
-apt-get install -y -qq python3 python3-venv >/dev/null
+apt-get install -y -qq python3 python3-venv curl >/dev/null
 
 echo "== Gebruiker en mappen"
 id darija >/dev/null 2>&1 || useradd --system --home "$DATA" --shell /usr/sbin/nologin darija

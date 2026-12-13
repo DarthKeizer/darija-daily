@@ -36,6 +36,7 @@ td{padding:8px 4px;border-bottom:1px solid var(--line)}
 <header><div class="wrap"><h1>Voortgang</h1><p><a href="./">← Terug naar de cursus</a> <span id="who"></span></p></div></header>
 <main class="wrap">
 <p id="msg"></p>
+<div id="voice" class="card" hidden></div>
 <div id="people"></div>
 <section id="pw" hidden>
 <h2>Mijn wachtwoord wijzigen</h2>
@@ -135,6 +136,12 @@ async function users() {
     const [me, C] = await Promise.all([api("api/me"), loadCourse()]);
     if (me.name) { $("who").textContent = " · ingelogd als " + me.name; $("pw").hidden = false; }
     if (me.admin || !me.accounts) {
+      const cf = await api("api/config"), st = cf.tts_status || {}, vb = $("voice");
+      vb.hidden = false;
+      const vt = document.createElement("p"); vt.style.margin = "0";
+      if (st.checked && !st.ok) { vb.style.borderColor = "#d23b2f"; vt.textContent = "⚠️ De stem (" + st.provider + ") werkte niet bij de laatste test op " + st.checked + ". Opgeslagen woorden (" + cf.audio_files + ") blijven gewoon werken; nieuwe woorden gebruiken de stem van je telefoon. Zie LEESMIJ: andere stem kiezen."; }
+      else vt.textContent = "🔊 Stem: " + (st.checked ? "werkt (laatst getest " + st.checked + ")" : "nog niet getest") + " · " + cf.audio_files + " zinnen opgeslagen op de server.";
+      vb.appendChild(vt);
       const all = await api("api/progress-all");
       const names = Object.keys(all);
       if (!names.length) msg("Nog geen voortgang opgeslagen.");

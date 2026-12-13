@@ -53,3 +53,8 @@ Elke maand één nieuw niveau, in een nieuw bestand `courseN.js`:
 - `users.json` en `sessions.json` in `/var/lib/darija`; wachtwoorden met scrypt.
 - `darija-users add|passwd|admin|del|list` op de server; beheerders kunnen dat ook op `voortgang.html`.
 - Zonder accounts is de app open (profiel via `?profiel=`); zodra er één account is, moet iedereen inloggen.
+
+## Stem-controle
+
+`update.sh` test elke week met `POST /api/tts-check` (alleen vanaf localhost) of de stem nog werkt; het resultaat
+staat in `/var/lib/darija/tts_status.json` en op `voortgang.html` voor de beheerder.
