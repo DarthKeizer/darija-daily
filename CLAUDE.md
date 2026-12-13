@@ -6,7 +6,7 @@ Er zijn twee versies met dezelfde inhoud:
 1. **claude.ai-artifact**, slug `4f83bdc2-54e8-4917-b020-93c245c0d694` (titel "Darija daily", publiek gedeeld:
    publiceer met `shared_live: "public"` en `artifact_title: "Darija daily"`, mode `patch`).
    Bestanden van het artifact: `index.html` (= `app/web/index.html` ZONDER de regel
-   `<script src="shim.js"></script>`) en alle `course*.js`.
+   `<script src="shim.js"></script>`), alle `course*.js` en `pics.js`.
 2. **Debian-server** (deze repo): `app/server.py` + `app/web/`. De server doet elke week `git pull` via
    `update.sh` en maakt daarna audio voor nieuwe zinnen.
 
@@ -21,7 +21,11 @@ Er zijn twee versies met dezelfde inhoud:
   Bestaande lessen en hun Latijnse vormen nooit hernoemen of verwijderen: dan raakt Halil voortgang kwijt.
 - Niveaunamen staan in `index.html` in `const LV={...}`. Voeg bij een nieuw niveau een naam toe.
 - Elk nieuw bestand moet ook als `<script src="courseN.js"></script>` in `index.html` staan
-  (in de server-versie na `shim.js`), direct na het vorige course-bestand.
+  (in de server-versie na `shim.js`), direct na het vorige course-bestand en vóór `pics.js`.
+- Plaatjes: `app/web/pics.js` koppelt Nederlandse sleutelwoorden uit de betekenis aan een emoji of een eigen
+  Marokkaanse svg (`svg:tajine`, `svg:stork`, ...), plus één plaatje per les (`LES`). Bij nieuwe concrete woorden
+  (eten, dieren, dingen, plekken) een sleutel toevoegen als die nog ontbreekt. Geen woorden als sleutel die ook
+  iets anders betekenen (zoals `bij`, `net`, `haar`): gebruik dan `de bij`, `het net`.
 
 ## Maandelijkse uitbreiding
 
@@ -64,6 +68,7 @@ staat in `/var/lib/darija/tts_status.json` en op `voortgang.html` voor de beheer
 - Geheugenmodel per item in `S.srs[key]`: `s` stabiliteit (dagen), `D` moeilijkheid 1-10, `L` aantal fouten,
   `t` laatste herhaling, `d` volgende datum, `b` reeks goed. Gebaseerd op FSRS: kans op onthouden
   R=(1+t/(9s))^-1, volgende herhaling na s dagen. Fout: L+1, D omhoog, s ×0,3, vandaag terug.
-- Een les-ronde: 8 nieuwe items, elk twee keer (herkennen, later produceren), plus 3-4 oude items
-  (zwakste eerst, `weakOld`) ertussen. Fout gemaakte items komen 5 vragen later terug, max. 2 keer.
+- Een les-ronde: 8 nieuwe items, elk twee keer (herkennen of plaatje kiezen, later produceren), plus 3-4 oude
+  items (zwakste eerst, `weakOld`) ertussen. Fout gemaakte items komen één keer terug, minstens 5 vragen later en
+  nooit naast een vraag over hetzelfde woord (`gapAt`). Foute antwoordopties komen deels uit eerder geleerde lessen.
 - Bekende losse woorden worden in Herhalen soms als zin geoefend (`ctxFor`).

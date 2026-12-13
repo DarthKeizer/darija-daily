@@ -112,6 +112,16 @@ h3.lvl::before{content:"";width:18px;height:18px;flex:none;background:var(--c,va
 .inp{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);width:100%}
 .listen{width:88px;height:88px;border-radius:50%;background:var(--blue);color:#fff;font-size:34px;margin:10px auto}
 .fb{min-height:24px;margin:12px 0 0;font-weight:500}
+.pic{display:inline-flex;align-items:center;justify-content:center;width:1.6em;height:1.6em;line-height:1;vertical-align:middle;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.pic svg{width:100%;height:100%}
+.pic.sm{width:28px;height:28px;font-size:22px;margin-inline-end:6px}
+.pic.qp{width:96px;height:96px;font-size:72px;margin:4px auto 0;display:flex;animation:pop .35s ease-out}
+.pic.lh{width:72px;height:72px;font-size:54px;float:right;margin:0 0 6px 10px}
+.pic.fbp{width:30px;height:30px;font-size:24px;margin-inline-end:6px}
+.picopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.picopts .opt{display:flex;align-items:center;justify-content:center;min-height:110px}
+.picopts .pic{width:80px;height:80px;font-size:60px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 .fb.good{color:var(--ok)}.fb.badc{color:var(--bad)}
 </style>
 
@@ -143,6 +153,7 @@ table.key td,table.key th{padding:8px;border-bottom:1px solid var(--line);text-a
 <script src="course4.js"></script>
 <script src="course5.js"></script>
 <script src="course6.js"></script>
+<script src="pics.js"></script>
 <script>
 {
 const C=window.COURSE||[];
@@ -187,6 +198,8 @@ const weakOld=(n,skip)=>{const m=byKey();return Object.entries(S.srs).filter(([k
 const ctxFor=it=>{const w=it.lat.replace(/[…?!,.]/g,"").trim();if(!w||w.split(/\s+/).length>2)return null;
 const re=new RegExp("(^|\\s)"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[\\s?!,.])");
 const c=ALLI().filter(x=>x.k!==it.k&&S.srs[x.k]&&x.lat.split(/\s+/).length>=4&&re.test(x.lat));return c.length?c[Math.floor(Math.random()*c.length)]:null};
+const PX=window.PICS||{find:()=>null,html:()=>"",forItem:()=>null,forLesson:()=>null};
+const picOf=it=>it&&PX.find(it.en);const picH=(it,c)=>PX.html(picOf(it),c);
 const learnLesson=l=>{items(l).forEach(i=>{if(!S.srs[i.k])S.srs[i.k]={b:1,d:addDays(1)}})};
 const markDay=()=>{if(!S.days.includes(today()))S.days.push(today())};
 const streak=()=>{let n=0;const d=new Date();if(!S.days.includes(ds(d)))d.setDate(d.getDate()-1);while(S.days.includes(ds(d))){n++;d.setDate(d.getDate()-1)}return n};
@@ -230,7 +243,7 @@ const top=()=>window.scrollTo(0,0);
 function home(){cur=home;const nx=nextLesson(),dn=due().length,fresh=!S.placed&&!Object.keys(S.srs).length,ni=C.indexOf(nx);
 let h=`${fresh?`<div class="today"><div class="box"><b>Ken je al wat Darija?</b><span class="note">Een test van 3 minuten bepaalt je niveau en slaat over wat je al kent.</span><button class="go" id="pl">Doe de niveautest</button></div><div class="box"><b>Helemaal nieuw?</b><span class="note">Begin met begroetingen en bouw stap voor stap op.</span><button class="sec" id="st">Begin bij les 1</button></div></div>`:
 `<div class="today"><div class="box"><b>Herhalen</b><span class="note">${dn?dn+" woorden staan vandaag klaar. Een paar minuten houdt ze vast.":"Niks te herhalen. Kom morgen terug, of oefen een les."}</span><button class="go" id="rv" ${dn?"":"disabled"}>Herhaal ${dn||""}</button></div><div class="box"><b>Volgende les</b><span class="note">${C.indexOf(nx)+1}. ${esc(nx.t)}</span><button class="sec" id="nx">Verder</button></div></div>`}`;
-const COL=["#2c6bc9","#16855f","#d23b2f","#b98500","#1d8fb8","#c2477a"];let lv=0;C.forEach((l,i)=>{if(l.lv!==lv){lv=l.lv;h+=`<h3 class="lvl" style="--c:${COL[(lv-1)%COL.length]}">${LV[lv]}</h3>`}const p=doneP(l),d=p>=100,lk=i>ni&&!p;h+=`<button class="row ${d?"done":""} ${l===nx&&!fresh?"next":""} ${lk?"locked":""}" style="--c:${COL[(l.lv-1)%COL.length]}" data-l="${l.id}" ${lk?"disabled":""}><span class="num">${d?"✓":lk?"🔒":i+1}</span><span><span class="tt">${esc(l.t)}</span>${l.g?'<span class="tag">grammatica</span>':""}<small>${l.w.length} woorden${p&&!d?` · ${p}% geleerd`:""}</small></span><span class="ar">${l.ar}</span></button>`;});
+const COL=["#2c6bc9","#16855f","#d23b2f","#b98500","#1d8fb8","#c2477a"];let lv=0;C.forEach((l,i)=>{if(l.lv!==lv){lv=l.lv;h+=`<h3 class="lvl" style="--c:${COL[(lv-1)%COL.length]}">${LV[lv]}</h3>`}const p=doneP(l),d=p>=100,lk=i>ni&&!p;h+=`<button class="row ${d?"done":""} ${l===nx&&!fresh?"next":""} ${lk?"locked":""}" style="--c:${COL[(l.lv-1)%COL.length]}" data-l="${l.id}" ${lk?"disabled":""}><span class="num">${d?"✓":lk?"🔒":i+1}</span><span><span class="tt">${PX.html(PX.forLesson(l),"sm")}${esc(l.t)}</span>${l.g?'<span class="tag">grammatica</span>':""}<small>${l.w.length} woorden${p&&!d?` · ${p}% geleerd`:""}</small></span><span class="ar">${l.ar}</span></button>`;});
 V.innerHTML=`<h2>Je cursus</h2><p class="lead">${C.length} lessen, ${C.reduce((a,l)=>a+l.w.length,0)} woorden en zinnen. Je oefent elke les in rondes van 8 nieuwe woorden, met oude woorden ertussen. Een les is af als je alle woorden gehad hebt; dan gaat de volgende open. Geleerde woorden komen terug bij Herhalen tot ze blijven hangen.</p>${h}<p class="note" style="margin-top:20px"><button class="back" id="ky">Hoe de spelling werkt (3, 7, 9)</button></p>`;
 V.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>lesson(b.dataset.l));
 $("ky").onclick=key;
@@ -239,35 +252,43 @@ if($("rv"))$("rv").onclick=review;if($("nx"))$("nx").onclick=()=>lesson(nx.id);s
 
 /* lesson */
 function lesson(id){cur=()=>lesson(id);const l=C.find(x=>x.id===id),i=C.indexOf(l);
-V.innerHTML=`<button class="back" id="bk">← Cursus</button><h2>${i+1}. ${esc(l.t)} <span class="ar" style="color:var(--clay)">${l.ar}</span></h2><p class="lead">${doneP(l)?doneP(l)+"% geleerd. ":""}Lees het door, tik op ▶ om te luisteren en oefen dan.</p>${l.note?`<div class="gram"><p>${l.note}</p><table>${l.table.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></div>`:""}<div class="words">${l.w.map(([a,lt,e])=>`<div class="w">${playBtn(a)}<div><div class="lat">${esc(lt)}</div><div class="en">${esc(e)}</div></div><div class="ar">${esc(a)}</div></div>`).join("")}</div><button class="go" id="pr">${doneP(l)>=100?"Herhaal deze les":doneP(l)?"Volgende ronde":"Begin met oefenen"}</button>${canSay()?'<p class="note">'+(window.PREFER_TTS&&tts?'De stem is de Marokkaanse computerstem van je server. Die klinkt Marokkaans, maar vertrouw voor de echte uitspraak op je familie.':arV?'De stem is de Arabische stem van je telefoon ('+esc(arV.lang)+'). Die leest het Arabische schrift, dus sommige woorden klinken meer als standaard-Arabisch dan als Darija. Vertrouw op de Latijnse spelling en op je familie.':'Geen Arabische stem gevonden op dit apparaat, dus er klinkt een algemene stem met een verkeerd accent. Samsung: Instellingen → Algemeen beheer → Tekst-naar-spraak → Spraakservices van Google → tandwiel → Spraakgegevens installeren → Arabisch.')+'</p>':""}`;
+V.innerHTML=`<button class="back" id="bk">← Cursus</button>${PX.html(PX.forLesson(l),"lh")}<h2>${i+1}. ${esc(l.t)} <span class="ar" style="color:var(--clay)">${l.ar}</span></h2><p class="lead">${doneP(l)?doneP(l)+"% geleerd. ":""}Lees het door, tik op ▶ om te luisteren en oefen dan.</p>${l.note?`<div class="gram"><p>${l.note}</p><table>${l.table.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></div>`:""}<div class="words">${l.w.map(([a,lt,e])=>`<div class="w">${playBtn(a)}<div><div class="lat">${PX.html(PX.find(e),"sm")}${esc(lt)}</div><div class="en">${esc(e)}</div></div><div class="ar">${esc(a)}</div></div>`).join("")}</div><button class="go" id="pr">${doneP(l)>=100?"Herhaal deze les":doneP(l)?"Volgende ronde":"Begin met oefenen"}</button>${canSay()?'<p class="note">'+(window.PREFER_TTS&&tts?'De stem is de Marokkaanse computerstem van je server. Die klinkt Marokkaans, maar vertrouw voor de echte uitspraak op je familie.':arV?'De stem is de Arabische stem van je telefoon ('+esc(arV.lang)+'). Die leest het Arabische schrift, dus sommige woorden klinken meer als standaard-Arabisch dan als Darija. Vertrouw op de Latijnse spelling en op je familie.':'Geen Arabische stem gevonden op dit apparaat, dus er klinkt een algemene stem met een verkeerd accent. Samsung: Instellingen → Algemeen beheer → Tekst-naar-spraak → Spraakservices van Google → tandwiel → Spraakgegevens installeren → Arabisch.')+'</p>':""}`;
 $("bk").onclick=home;$("pr").onclick=()=>practice(l);top()}
 
 /* questions */
 const norm=s=>String(s).toLowerCase().replace(/…/g,"").replace(/[^a-z0-9]/g,"");
 const lev=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]};
 function makeQ(it,pool,types){const words=it.lat.replace(/…/g,"").split(/\s+/).filter(w=>/[a-z0-9]/i.test(w));
-let ok=types.filter(t=>!(t==="listen"&&(!canSay()||!it.ar))&&!(t==="build"&&words.length<3));if(!ok.length)ok=["read"];
+const ip=picOf(it);let popts=null;
+if(types.includes("pic")&&ip){const sp=new Set([ip]);popts=[it];for(const o of [...shuf(pool),...shuf(ALLI()).slice(0,120)]){if(popts.length>=4)break;const op=picOf(o);if(op&&!sp.has(op)&&o.en!==it.en){sp.add(op);popts.push(o)}}if(popts.length<4)popts=null}
+let ok=types.filter(t=>!(t==="listen"&&(!canSay()||!it.ar))&&!(t==="build"&&words.length<3)&&!(t==="pic"&&!popts));if(!ok.length)ok=["read"];
 const type=ok[Math.floor(Math.random()*ok.length)];
-const others=shuf(pool.filter(p=>p.k!==it.k&&p.en!==it.en&&p.lat!==it.lat));
+if(type==="pic")return{it,type,opts:shuf(popts),words,tiles:[]};
+/* foute antwoorden: deels uit de les, deels uit wat je al eerder leerde, zodat niet steeds dezelfde woorden langskomen */
+const learned=shuf(ALLI().filter(p=>S.srs[p.k]&&p.l!==it.l&&(p.lat.split(/\s+/).length>2)===(words.length>2))).slice(0,4);
+const others=shuf([...pool,...learned].filter(p=>p.k!==it.k&&p.en!==it.en&&p.lat!==it.lat));
 const seen=new Set([it.lat]);const opts=[it];for(const o of others){if(opts.length>=4)break;if(!seen.has(o.lat)){seen.add(o.lat);opts.push(o)}}
 let tiles=[];if(type==="build"){const extra=shuf(others.flatMap(o=>o.lat.replace(/…/g,"").split(/\s+/))).filter(w=>/[a-z0-9]/i.test(w)&&!words.includes(w)).slice(0,2);tiles=shuf([...words,...extra])}
 return{it,type,opts:shuf(opts),words,tiles}}
 
+/* plek om een vraag opnieuw in te voegen: niet vlak naast een vraag over hetzelfde woord */
+const gapAt=(qs,p,k)=>{p=Math.min(p,qs.length);for(let j=p;j<=qs.length;j++){if(![qs[j-1],qs[j],qs[j+1]].some(x=>x&&(x.it.k===k||x.for===k)))return j}return qs.length};
 function runQuiz({qs,title,back,onDone,noRetry}){let i=0,right=0,good=0;const res=[];const first=new Set(),wrong=new Set(),tries={};
 const finish=()=>onDone({right,total:first.size,res,wrong,good});
 const show=()=>{if(i>=qs.length)return finish();const q=qs[i],it=q.it;
 let body="";
 if(q.type==="read")body=`<div class="prompt">Wat betekent dit?</div><div class="big">${esc(it.lat)}</div><div class="ar bigar">${esc(it.ar)}</div>`;
-else if(q.type==="say")body=`<div class="prompt">Hoe zeg je dit in het Darija?</div><div class="big">${esc(it.en)}</div>`;
+else if(q.type==="say")body=`<div class="prompt">Hoe zeg je dit in het Darija?</div>${picH(it,"qp")}<div class="big">${esc(it.en)}</div>`;
+else if(q.type==="pic")body=`<div class="prompt">Welk plaatje hoort erbij?</div><div class="big">${esc(it.lat)}</div><div class="ar bigar">${esc(it.ar)}</div><div class="opts picopts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}" aria-label="${esc(o.en)}">${picH(o)}</button>`).join("")}</div>`;
 else if(q.type==="listen")body=`<div class="prompt">Luister. Wat hoorde je?</div><button class="listen" id="ls" aria-label="Nog eens afspelen">🔊</button>`;
-else if(q.type==="build")body=`<div class="prompt">${q.ctxw?"Woord in een zin · "+esc(q.ctxw):q.extra?"Herhaling · maak de zin":"Maak de zin in het Darija"}</div><div class="big">${esc(it.en)}</div><div class="ans" id="an"></div><div class="tiles" id="tl">${q.tiles.map((w,k)=>`<button data-t="${k}">${esc(w)}</button>`).join("")}</div><div class="opts"><button class="go" id="ck">Controleer</button></div>`;
-else body=`<div class="prompt">Typ het in het Darija (Latijnse letters)</div><div class="big">${esc(it.en)}</div><form id="tf"><input class="inp" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="bijv. 3afak"><div class="opts"><button class="go">Controleer</button></div></form>`;
+else if(q.type==="build")body=`<div class="prompt">${q.ctxw?"Woord in een zin · "+esc(q.ctxw):q.extra?"Herhaling · maak de zin":"Maak de zin in het Darija"}</div>${picH(it,"qp")}<div class="big">${esc(it.en)}</div><div class="ans" id="an"></div><div class="tiles" id="tl">${q.tiles.map((w,k)=>`<button data-t="${k}">${esc(w)}</button>`).join("")}</div><div class="opts"><button class="go" id="ck">Controleer</button></div>`;
+else body=`<div class="prompt">Typ het in het Darija (Latijnse letters)</div>${picH(it,"qp")}<div class="big">${esc(it.en)}</div><form id="tf"><input class="inp" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="bijv. 3afak"><div class="opts"><button class="go">Controleer</button></div></form>`;
 if(q.type==="read"||q.type==="say"||q.type==="listen")body+=`<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${q.type==="read"?esc(o.en):`<b>${esc(o.lat)}</b> <span class="ar">${esc(o.ar)}</span>`}</button>`).join("")}</div>`;
 V.innerHTML=`<button class="back" id="bk">← Stoppen</button><div class="prog"><i style="width:${Math.round(i/qs.length*100)}%"></i></div><p class="lv">${esc(title)}</p><div class="q">${body}<p id="fb" class="fb"></p></div>`;
 $("bk").onclick=back;
-if(q.type==="listen"){speak(it.ar);$("ls").onclick=()=>speak(it.ar)}else if(q.type==="read")speak(it.ar);
-const after=(ok,shown)=>{const fb=$("fb");fb.className="fb "+(ok?"good":"badc");fb.textContent=(ok?(shown||"Mzyan! "):"Niet helemaal. ")+it.lat+" = "+it.en;
-const gk=q.for||it.k;if(ok)good++;else wrong.add(gk);if(!first.has(gk)){first.add(gk);res.push({k:gk,ok,extra:!!q.extra});if(ok)right++}if(!ok&&!noRetry&&(tries[gk]=(tries[gk]||0)+1)<=2)qs.splice(Math.min(i+5,qs.length),0,Object.assign(makeQ(it,[it,...q.opts],["say","read"]),{for:q.for,ctxw:q.ctxw,extra:q.extra}));
+if(q.type==="listen"){speak(it.ar);$("ls").onclick=()=>speak(it.ar)}else if(q.type==="read"||q.type==="pic")speak(it.ar);
+const after=(ok,shown)=>{const fb=$("fb");fb.className="fb "+(ok?"good":"badc");fb.innerHTML=picH(it,"fbp")+esc((ok?(shown||"Mzyan! "):"Niet helemaal. ")+it.lat+" = "+it.en);
+const gk=q.for||it.k;if(ok)good++;else wrong.add(gk);if(!first.has(gk)){first.add(gk);res.push({k:gk,ok,extra:!!q.extra});if(ok)right++}if(!ok&&!noRetry&&(tries[gk]=(tries[gk]||0)+1)<=1)qs.splice(gapAt(qs,i+5,it.k),0,Object.assign(makeQ(it,[it,...q.opts],["say","read"]),{for:q.for,ctxw:q.ctxw,extra:q.extra}));
 const t0=Date.now();Promise.race([speak(it.ar),wait(8000)]).then(()=>wait(Math.max(700,(ok?1100:2400)-(Date.now()-t0)))).then(()=>{i++;show()})};
 if(q.type==="build"){const pick=[];const an=$("an"),tl=$("tl");const r=()=>{an.innerHTML=pick.map((k,j)=>`<button data-a="${j}">${esc(q.tiles[k])}</button>`).join("");tl.querySelectorAll("button").forEach(b=>b.disabled=pick.includes(+b.dataset.t))};
 tl.onclick=e=>{const b=e.target.closest("[data-t]");if(b&&!b.disabled){pick.push(+b.dataset.t);r()}};an.onclick=e=>{const b=e.target.closest("[data-a]");if(b){pick.splice(+b.dataset.a,1);r()}};
@@ -280,10 +301,10 @@ function practice(l){cur=null;const its=items(l);const pool=its.length>=4?its:it
 const fresh=its.filter(it=>!S.srs[it.k]),rev=!fresh.length;const set=rev?shuf(its).slice(0,10):fresh.slice(0,8);
 const rounds=Math.ceil(its.length/8),rn=Math.min(rounds,Math.floor((its.length-fresh.length)/8)+1);
 /* elk nieuw woord twee keer: eerst herkennen, later zelf produceren; fouten komen een paar vragen later terug */
-const A=set.map(it=>makeQ(it,pool,["read","read","listen"]));let P=shuf(set);const lastA=set.slice(-3);while(P.length>3&&lastA.includes(P[0]))P.push(P.shift());
+const A=set.map(it=>makeQ(it,pool,["read","pic","pic","listen"]));let P=shuf(set);const lastA=set.slice(-3);while(P.length>3&&lastA.includes(P[0]))P.push(P.shift());
 P=P.map(it=>makeQ(it,pool,["say","say","build","build","listen"]));
 /* oude woorden ertussen (interleaving): 4 uit eerdere lessen, de zwakste eerst */
-const old=weakOld(rev?3:4,l.id).map(it=>{const c=Math.random()<.5&&ctxFor(it);const q=c?makeQ(c,ALLI().filter(p=>p.l===c.l),["build"]):makeQ(it,ALLI().filter(p=>p.l===it.l).length>=4?ALLI().filter(p=>p.l===it.l):ALLI(),["say","build","listen"]);q.extra=1;if(c){q.for=it.k;q.ctxw=it.lat}return q});
+const usedC=new Set(set.map(x=>x.k));const old=weakOld(rev?3:4,l.id).map(it=>{let c=Math.random()<.5&&ctxFor(it);if(c&&usedC.has(c.k))c=null;if(c)usedC.add(c.k);const q=c?makeQ(c,ALLI().filter(p=>p.l===c.l),["build"]):makeQ(it,ALLI().filter(p=>p.l===it.l).length>=4?ALLI().filter(p=>p.l===it.l):ALLI(),["say","build","listen"]);q.extra=1;if(c){q.for=it.k;q.ctxw=it.lat}return q});
 const mix=(arr,add)=>{const o=arr.slice();add.forEach(q=>o.splice(Math.floor(Math.random()*(o.length+1)),0,q));return o};
 const qs=rev?mix(P,old):[...A,...mix(P,old)];
 runQuiz({qs,title:rev?l.t+" · herhalen":`${l.t} · ronde ${rn} van ${rounds}`,back:()=>lesson(l.id),onDone:({right,total,wrong,good,res})=>{
@@ -297,9 +318,9 @@ $("ag").onclick=()=>practice(l);$("bk").onclick=home;if($("nx"))$("nx").onclick=
 function review(){Object.keys(TABS).forEach(n=>$("t"+n).setAttribute("aria-pressed",n==="Review"));cur=review;const dd=due().map(it=>({it,v:norm1(S.srs[it.k])})).sort((a,b)=>(recall(a.v)-recall(b.v))||((b.v.L||0)-(a.v.L||0))).slice(0,20).map(x=>x.it);
 const lee=dd.length?weakOld(3).filter(it=>!dd.includes(it)&&(S.srs[it.k].L||0)>=2):[];const d=shuf([...dd,...lee]);
 if(!d.length){const nextD=Object.values(S.srs).map(v=>v.d).sort()[0];V.innerHTML=`<h2>Herhalen</h2><p class="lead">${Object.keys(S.srs).length?"Je bent bij. Je volgende herhaling staat op "+(nextD?esc(nextD):"binnenkort")+".":"Woorden komen hier zodra je ze in een les gehad hebt. Ze komen terug vlak voordat je ze zou vergeten: makkelijke woorden steeds later, woorden die je vaak fout doet juist vaker. Bekende woorden oefen je ook in zinnen."}</p><button class="go" id="go">Naar de cursus</button>`;$("go").onclick=()=>tab("Course");return}
-cur=null;const pool=ALLI();const qs=d.map(it=>{const v=norm1(S.srs[it.k]);const lp=pool.filter(p=>p.l===it.l).length>=4?pool.filter(p=>p.l===it.l):pool;
-const c=v.s>=3&&Math.random()<.4&&ctxFor(it);if(c){const q=makeQ(c,pool.filter(p=>p.l===c.l),["build"]);q.for=it.k;q.ctxw=it.lat;return q}
-return makeQ(it,lp,v.s<3?["read","say","listen"]:["say","build","build","listen"])});
+cur=null;const pool=ALLI();const usedR=new Set(d.map(x=>x.k));const qs=d.map(it=>{const v=norm1(S.srs[it.k]);const lp=pool.filter(p=>p.l===it.l).length>=4?pool.filter(p=>p.l===it.l):pool;
+let c=v.s>=3&&Math.random()<.4&&ctxFor(it);if(c&&usedR.has(c.k))c=null;if(c){usedR.add(c.k);const q=makeQ(c,pool.filter(p=>p.l===c.l),["build"]);q.for=it.k;q.ctxw=it.lat;return q}
+return makeQ(it,lp,v.s<3?["read","say","listen","pic"]:["say","build","build","listen"])});
 runQuiz({qs,title:"Dagelijkse herhaling",back:()=>tab("Course"),onDone:({right,total,res})=>{res.forEach(r=>grade(r.k,r.ok));S.xp+=right*10;markDay();save();
 V.innerHTML=`<div class="q"><div class="big">Herhaling klaar</div><p>${right} van de ${total} onthouden, +${right*10} XP. Wat je goed wist, komt pas over langere tijd terug; wat je miste, komt vandaag nog en daarna vaker.</p><div class="opts">${due().length?`<button class="go" id="more">Nog ${due().length} herhalen</button>`:""}<button class="opt" id="bk">Terug naar de cursus</button></div></div>`;
 if($("more"))$("more").onclick=review;$("bk").onclick=()=>tab("Course");top()}})}
