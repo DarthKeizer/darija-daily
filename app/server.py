@@ -24,6 +24,8 @@ WEB = BASE / "web"
 DATA = pathlib.Path(os.getenv("DATA_DIR", "/var/lib/darija"))
 AUDIO = DATA / "audio"
 PROG = DATA / "progress"
+DATA.mkdir(parents=True, exist_ok=True)
+os.chmod(DATA, 0o700)
 for d in (AUDIO, PROG):
     d.mkdir(parents=True, exist_ok=True)
     # Voortgang, accounts en audiocache zijn privédata.
