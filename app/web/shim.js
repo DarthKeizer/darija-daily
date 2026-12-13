@@ -39,7 +39,7 @@ window.PREFER_TTS = true;
     speak: t => new Promise((res, rej) => {
       try {
         if (audio) audio.pause();
-        audio = new Audio("api/tts?t=" + encodeURIComponent(t) + "&v=2");
+        audio = new Audio("api/tts?t=" + encodeURIComponent(t) + "&v=3");
         audio.onended = () => res();
         audio.onerror = () => rej({ code: "failed" });
         audio.play().catch(() => rej({ code: "failed" }));

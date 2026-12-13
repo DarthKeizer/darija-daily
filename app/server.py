@@ -501,10 +501,10 @@ async def tts(t: str):
     if DARIJA_VOICE == "habibi":
         ef = echt_file(text)
         if ef.exists():
-            return FileResponse(ef, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=604800"})
+            return FileResponse(ef, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=86400"})
         hf = habibi_file(text)
         if hf.exists():
-            return FileResponse(hf, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=604800"})
+            return FileResponse(hf, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=86400"})
     f = AUDIO / f"{audio_key(text)}.mp3"
     if not f.exists():
         if not (use_edge() or use_azure() or use_openrouter_tts()):
