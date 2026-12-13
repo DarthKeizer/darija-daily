@@ -8,7 +8,7 @@ const { execFileSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
 const names = fs.readdirSync(path.join(root, "app/web"))
-  .filter(name => /^course\\d*\\.js$/.test(name))
+  .filter(name => /^course\d*\.js$/.test(name))
   .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 
 function load(ref) {
@@ -77,7 +77,7 @@ if (baseline) {
 
 // Compile, but do not execute, the inline browser code.
 const html = fs.readFileSync(path.join(root, "app/web/index.html"), "utf8");
-const inlineScripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1]).filter(source => source.trim());
 assert.ok(inlineScripts.length, "Expected inline application script");
 for (const source of inlineScripts) new Function(source);
