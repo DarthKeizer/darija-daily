@@ -16,16 +16,16 @@ window.PREFER_TTS = true;
     const w = document.querySelector("header .wrap");
     if (!w) return;
     const p = document.createElement("p");
-    p.style.cssText = "margin:10px 0 0;font-size:14px;color:#d6dbff";
+    p.style.cssText = "margin:10px 0 0;font-size:14px;color:#5d6280";
     const who = document.createElement("span");
     who.textContent = m.name ? "Ingelogd als " + m.name + " · " : "";
     const a = document.createElement("a");
     a.href = "voortgang.html"; a.textContent = "Voortgang" + (m.admin ? " en accounts" : "");
-    a.style.color = "#f2b632";
+    a.style.cssText = "color:#e0663f;font-weight:700";
     p.append(who, a);
     if (m.name) {
       const o = document.createElement("a");
-      o.href = "#"; o.textContent = "Uitloggen"; o.style.cssText = "color:#f2b632;margin-inline-start:12px";
+      o.href = "#"; o.textContent = "Uitloggen"; o.style.cssText = "color:#e0663f;font-weight:700;margin-inline-start:12px";
       o.onclick = e => { e.preventDefault(); fetch("api/logout", { method: "POST" }).then(() => location.href = "login.html"); };
       p.append(" · ", o);
     }
