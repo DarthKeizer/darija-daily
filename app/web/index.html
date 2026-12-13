@@ -6,7 +6,7 @@
 <title>Darija daily</title>
 <meta name="claude:search" content="Een volledige cursus Marokkaans-Arabisch (Darija) in het Nederlands, met niveautest, vier niveaus woordenschat en grammatica, gemengde oefeningen, dagelijkse herhaling en een AI-gesprekspartner. Blauw en saffraangeel in Marokkaanse tegelstijl. Een soort Duolingo voor Darija.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fffdf8;--ink:#1e2340;--mute:#5d6280;--blue:#2c6bc9;--deep:#2c6bc9;--green:#16855f;--sun:#e9a800;--clay:#d23b2f;--pink:#e8588c;--card:#ffffff;--line:#ece4d4;--ok:#138a6b;--bad:#e0663f}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
@@ -44,7 +44,8 @@ nav button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var
 <div class="wrap">
 <h1><svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="58" rx="56" ry="16" fill="#e8c77a"/><ellipse cx="60" cy="56" rx="56" ry="14" fill="none" stroke="#c9a24f" stroke-width="2"/><path d="M38 56c0-22 9-36 22-36s22 14 22 36z" fill="#f0d590"/><path d="M38 56c0-22 9-36 22-36s22 14 22 36" fill="none" stroke="#c9a24f" stroke-width="2"/><path d="M14 54q46 14 92 0" fill="none" stroke="#2c6bc9" stroke-width="4"/><g><circle cx="60" cy="18" r="7" fill="#d23b2f"/><circle cx="44" cy="30" r="6" fill="#16855f"/><circle cx="76" cy="30" r="6" fill="#16855f"/><circle cx="36" cy="46" r="6" fill="#d23b2f"/><circle cx="84" cy="46" r="6" fill="#d23b2f"/><circle cx="22" cy="60" r="5" fill="#16855f"/><circle cx="98" cy="60" r="5" fill="#16855f"/></g></svg><span>Darija daily <span class="ar">الدارجة</span></span></h1>
 <p>Marokkaans-Arabisch zoals ze het in Larache spreken. Een volledige cursus, een paar minuten per dag.</p>
-<div class="stats"><div class="stat"><b id="sStreak">0</b>dagen op rij</div><div class="stat"><b id="sXp">0</b>XP</div><div class="stat"><b id="sWords">0</b>woorden gekend</div><div class="stat"><b id="sDue">0</b>te herhalen</div></div>
+<div class="hud"><div class="lvlbox"><div class="lvbadge" id="sLv" aria-label="Level">1</div><div class="lvinfo"><b>Level <span id="sLvN">1</span></b><div class="lvtrack"><i id="sLvBar"></i></div><small id="sLvTxt">0 / 50 XP</small></div></div><div class="goal" title="Dagdoel: 50 XP"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="gbg"/><circle cx="22" cy="22" r="18" class="gfg" id="sGoal" pathLength="100"/></svg><span id="sGoalT">0</span><small>dagdoel</small></div></div>
+<div class="stats"><div class="stat st-fire"><span class="si">🔥</span><b id="sStreak">0</b>dagen op rij</div><div class="stat"><span class="si">⚡</span><b id="sXp">0</b>XP</div><div class="stat"><span class="si">📚</span><b id="sWords">0</b>woorden</div><div class="stat"><span class="si">🔁</span><b id="sDue">0</b>herhalen</div></div>
 <p id="sync">Je voortgang laden…</p>
 <nav><button id="tCourse" aria-pressed="true">Cursus</button><button id="tReview" aria-pressed="false">Herhalen</button><button id="tTalk" aria-pressed="false">Praten</button><button id="tMine" aria-pressed="false">Mijn woorden</button></nav>
 </div>
@@ -169,6 +170,58 @@ form.say button{background:var(--blue);color:#fff}
 #mic.on{background:var(--clay)}
 table.key{border-collapse:collapse;width:100%}
 table.key td,table.key th{padding:8px;border-bottom:1px solid var(--line);text-align:start}
+/* ===== nieuw uiterlijk (dec 2026): fris paars/roze, ronde kaarten, spel-HUD ===== */
+:root{--bg:#f4f2ff;--ink:#1b1640;--mute:#6b6790;--blue:#6c4cf1;--deep:#4b2fd6;--green:#12b886;--sun:#ffb020;--clay:#ff6b3d;--pink:#ff4f8b;--card:#fff;--line:#e4dffb;--ok:#12b886;--bad:#ff5a5f}
+body{font-weight:500;background:radial-gradient(1200px 500px at 50% -200px,#e9e3ff,transparent),var(--bg)}
+.mendil,.mendil.thin{display:none}
+header{background:linear-gradient(135deg,#5b3df0 0%,#9b4dff 55%,#ff5fa2 100%);color:#fff;border-radius:0 0 28px 28px;box-shadow:0 10px 30px rgba(91,61,240,.25)}
+header h1{color:#fff;font-weight:800;letter-spacing:-.5px}header h1 .ar{color:#ffe08a}
+header p{color:rgba(255,255,255,.85)}#sync{color:rgba(255,255,255,.75)}
+.hud{display:flex;gap:12px;align-items:center;margin:4px 0 10px}
+.lvlbox{flex:1;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.16);border-radius:20px;padding:10px 12px;backdrop-filter:blur(4px)}
+.lvbadge{width:48px;height:48px;flex:none;display:grid;place-items:center;font-weight:800;font-size:22px;color:#5b3df0;background:linear-gradient(180deg,#fff3c4,#ffc93c);border-radius:50%;box-shadow:0 3px 0 #d99a00,0 0 0 4px rgba(255,255,255,.35)}
+.lvinfo{flex:1}.lvinfo b{font-size:15px}.lvinfo small{font-size:12px;opacity:.85}
+.lvtrack{height:12px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin:4px 0 2px}
+.lvtrack i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe066,#ffb020);border-radius:99px;transition:width .8s cubic-bezier(.2,1,.3,1);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.goal{position:relative;width:80px;height:88px;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.16);border-radius:20px}
+.goal svg{position:absolute;top:6px;left:10px;width:60px;height:60px;transform:rotate(-90deg)}
+.goal .gbg{fill:none;stroke:rgba(255,255,255,.25);stroke-width:5}.goal .gfg{fill:none;stroke:#ffe066;stroke-width:5;stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .8s ease}
+.goal span{position:absolute;top:24px;left:0;right:0;text-align:center;font-weight:800;font-size:17px}.goal small{position:absolute;bottom:4px;font-size:10px;opacity:.85}
+.goal.done{animation:glow 1.6s ease-in-out infinite}.goal.done .gfg{stroke:#7cffcb}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(255,224,102,.35)}}
+.stats{gap:6px}.stat{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:99px;padding:5px 12px;font-size:14px;display:flex;align-items:center;gap:4px}
+.stat b,.stat:nth-child(n) b{color:#fff;font-size:17px;margin-inline-end:4px}.stat .si{font-size:16px}
+.st-fire .si{display:inline-block;animation:flick 1.8s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.15) rotate(3deg)}}
+nav{background:rgba(255,255,255,.14);padding:5px;border-radius:18px;gap:4px}
+nav button{background:transparent;color:#fff;border:0;box-shadow:none;border-radius:14px}
+nav button[aria-pressed=true]{background:#fff;color:#5b3df0;border:0;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.go{background:linear-gradient(180deg,#20c997,#12b886);box-shadow:0 5px 0 #0b8a64;border-radius:16px;letter-spacing:.2px}
+.go:active{box-shadow:0 2px 0 #0b8a64}
+.sec{border-color:var(--line);box-shadow:0 4px 0 var(--line);border-radius:16px;color:var(--blue)}
+.today .box{border:0;border-radius:24px;box-shadow:0 8px 24px rgba(91,61,240,.10)}
+.today .box:first-child{background:linear-gradient(160deg,#fff,#f1ecff);border:0}
+.row{border:0;box-shadow:0 4px 0 var(--line),0 6px 18px rgba(91,61,240,.06);border-radius:20px;transition:transform .12s}
+.row:not(:disabled):hover{transform:translateY(-2px)}
+.row.next{box-shadow:0 4px 0 var(--blue),0 0 0 3px color-mix(in srgb,var(--blue) 35%,transparent);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 4px 0 var(--blue),0 0 0 8px color-mix(in srgb,var(--blue) 12%,transparent)}}
+.row .ar{color:var(--c,var(--blue))}.num{border-radius:50%;clip-path:none;font-weight:800}
+.row.done .num{background:linear-gradient(180deg,#20c997,#12b886)}
+h3.lvl::before{clip-path:none;border-radius:6px;transform:rotate(45deg)}
+.q{border:0;border-radius:28px;box-shadow:0 12px 32px rgba(91,61,240,.12)}.q::before{display:none}
+.prog{height:16px;background:#e9e4ff}.prog i{background:linear-gradient(90deg,#20c997,#51cf66);border-radius:99px;position:relative}
+.prog i::after{content:"";position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:9px;background:rgba(255,255,255,.45)}
+.opt,.tiles button{border-color:var(--line);box-shadow:0 4px 0 var(--line);border-radius:16px}
+.opt.ok{box-shadow:0 4px 0 var(--ok)}.opt.no{box-shadow:0 4px 0 var(--bad)}
+.ans button{background:var(--blue);box-shadow:0 3px 0 var(--deep);border-radius:12px}
+.listen,.play{background:var(--blue);box-shadow:0 4px 0 var(--deep)}
+.gram{background:#fff6ec;border-color:#ffd8a8}
+.xpf{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);font-weight:800;color:#f59f00;font-size:22px;pointer-events:none;animation:xpup 1.1s ease-out forwards;text-shadow:0 2px 0 #fff}
+@keyframes xpup{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
+.toast{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(27,22,64,.35);animation:fbin .25s ease-out}
+.tcard{position:relative;overflow:hidden;background:#fff;border-radius:28px;padding:28px 36px;text-align:center;display:grid;gap:4px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .45s cubic-bezier(.2,1.5,.5,1)}
+.tcard .tic{font-size:64px;line-height:1;animation:flick 1.2s ease-in-out infinite}.tcard b{font-size:26px;font-weight:800;color:var(--blue)}.tcard span{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.st-fire .si,.row.next,.goal.done,.tcard .tic,.xpf{animation:none!important}}
 </style>
 
 <script src="shim.js"></script>
@@ -232,10 +285,16 @@ const PX=window.PICS||{find:()=>null,html:()=>"",forItem:()=>null,forLesson:()=>
 const picOf=it=>it&&PX.find(it.en);const picH=(it,c)=>PX.html(picOf(it),c);
 const learnLesson=l=>{items(l).forEach(i=>{if(!S.srs[i.k])S.srs[i.k]={b:1,d:addDays(1)}})};
 const markDay=()=>{if(!S.days.includes(today()))S.days.push(today())};
+/* spel-laag: level uit totale XP, dagdoel (alleen op dit apparaat), viering bij level-up en dagdoel */
+const GOAL=50,GK=K+"-dag",xpAt=n=>25*n*(n-1),lvOf=x=>{let n=1;while(xpAt(n+1)<=x)n++;return n};
+const dayXp=()=>{try{const g=JSON.parse(localStorage.getItem(GK)||"{}");return g.d===today()?g.x||0:0}catch(e){return 0}};
+let party=[];const gain=n=>{const l0=lvOf(S.xp),d0=dayXp();S.xp+=n;try{localStorage.setItem(GK,JSON.stringify({d:today(),x:d0+n}))}catch(e){}if(lvOf(S.xp)>l0)party.push(["⭐","Level "+lvOf(S.xp)+"!","Je bent een level omhoog."]);if(d0<GOAL&&d0+n>=GOAL)party.push(["🎯","Dagdoel gehaald!","Morgen weer, dan groeit je reeks."])};
+const celebrate=()=>{if(!party.length)return;const [ic,t,sub]=party.shift();const o=document.createElement("div");o.className="toast";o.innerHTML=`<div class="tcard"><div class="tic">${ic}</div><b>${esc(t)}</b><span>${esc(sub)}</span></div>`;document.body.appendChild(o);burst(o.firstChild,40,.5,.35);const close=()=>{o.remove();setTimeout(celebrate,200)};o.onclick=close;setTimeout(close,2600)};
+function hud(){if(!$("sLv"))return;const x=S.xp,n=lvOf(x),a=xpAt(n),b=xpAt(n+1),d=dayXp();$("sLv").textContent=n;$("sLvN").textContent=n;$("sLvBar").style.width=Math.round((x-a)/(b-a)*100)+"%";$("sLvTxt").textContent=`${x-a} / ${b-a} XP naar level ${n+1}`;$("sGoal").style.strokeDasharray=`${Math.min(100,d/GOAL*100)} 100`;$("sGoalT").textContent=d>=GOAL?"✓":d;$("sGoalT").parentNode.classList.toggle("done",d>=GOAL)}
 const streak=()=>{let n=0;const d=new Date();if(!S.days.includes(ds(d)))d.setDate(d.getDate()-1);while(S.days.includes(ds(d))){n++;d.setDate(d.getDate()-1)}return n};
 const doneP=l=>{const its=items(l);return its.length?Math.round(its.filter(i=>S.srs[i.k]).length/its.length*100):100};
 const nextLesson=()=>C.find(l=>doneP(l)<100)||C[C.length-1];
-function stats(){$("sStreak").textContent=streak();$("sXp").textContent=S.xp;$("sWords").textContent=known();$("sDue").textContent=due().length}
+function stats(){hud();$("sStreak").textContent=streak();$("sXp").textContent=S.xp;$("sWords").textContent=known();$("sDue").textContent=due().length}
 
 /* storage */
 let DOC=null,wt=null;
@@ -273,7 +332,7 @@ const top=()=>window.scrollTo(0,0);
 function home(){cur=home;const nx=nextLesson(),dn=due().length,fresh=!S.placed&&!Object.keys(S.srs).length,ni=C.indexOf(nx);
 let h=`${fresh?`<div class="today"><div class="box"><b>Ken je al wat Darija?</b><span class="note">Een test van 3 minuten bepaalt je niveau en slaat over wat je al kent.</span><button class="go" id="pl">Doe de niveautest</button></div><div class="box"><b>Helemaal nieuw?</b><span class="note">Begin met begroetingen en bouw stap voor stap op.</span><button class="sec" id="st">Begin bij les 1</button></div></div>`:
 `<div class="today"><div class="box"><b>Herhalen</b><span class="note">${dn?dn+" woorden staan vandaag klaar. Een paar minuten houdt ze vast.":"Niks te herhalen. Kom morgen terug, of oefen een les."}</span><button class="go" id="rv" ${dn?"":"disabled"}>Herhaal ${dn||""}</button></div><div class="box"><b>Volgende les</b><span class="note">${C.indexOf(nx)+1}. ${esc(nx.t)}</span><button class="sec" id="nx">Verder</button></div></div>`}`;
-const COL=["#2c6bc9","#16855f","#d23b2f","#b98500","#1d8fb8","#c2477a"];let lv=0;C.forEach((l,i)=>{if(l.lv!==lv){lv=l.lv;h+=`<h3 class="lvl" style="--c:${COL[(lv-1)%COL.length]}">${LV[lv]}</h3>`}const p=doneP(l),d=p>=100,lk=i>ni&&!p;h+=`<button class="row ${d?"done":""} ${l===nx&&!fresh?"next":""} ${lk?"locked":""}" style="--c:${COL[(l.lv-1)%COL.length]}" data-l="${l.id}" ${lk?"disabled":""}><span class="num">${d?"✓":lk?"🔒":i+1}</span><span><span class="tt">${PX.html(PX.forLesson(l),"sm")}${esc(l.t)}</span>${l.g?'<span class="tag">grammatica</span>':""}<small>${items(l).length} woorden${p&&!d?` · ${p}% geleerd`:""}</small></span><span class="ar">${l.ar}</span></button>`;});
+const COL=["#6c4cf1","#0ca678","#f76707","#e8590c","#1c7ed6","#d6336c"];let lv=0;C.forEach((l,i)=>{if(l.lv!==lv){lv=l.lv;h+=`<h3 class="lvl" style="--c:${COL[(lv-1)%COL.length]}">${LV[lv]}</h3>`}const p=doneP(l),d=p>=100,lk=i>ni&&!p;h+=`<button class="row ${d?"done":""} ${l===nx&&!fresh?"next":""} ${lk?"locked":""}" style="--c:${COL[(l.lv-1)%COL.length]}" data-l="${l.id}" ${lk?"disabled":""}><span class="num">${d?"✓":lk?"🔒":i+1}</span><span><span class="tt">${PX.html(PX.forLesson(l),"sm")}${esc(l.t)}</span>${l.g?'<span class="tag">grammatica</span>':""}<small>${items(l).length} woorden${p&&!d?` · ${p}% geleerd`:""}</small></span><span class="ar">${l.ar}</span></button>`;});
 V.innerHTML=`<h2>Je cursus</h2><p class="lead">${C.length} lessen, ${C.reduce((a,l)=>a+items(l).length,0)} woorden en zinnen. Je oefent elke les in rondes van 8 nieuwe woorden, met oude woorden ertussen. Een les is af als je alle woorden gehad hebt; dan gaat de volgende open. Geleerde woorden komen terug bij Herhalen tot ze blijven hangen.</p>${h}<p class="note" style="margin-top:20px"><button class="back" id="ky">Hoe de spelling werkt (3, 7, 9)</button></p>`;
 V.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>lesson(b.dataset.l));
 $("ky").onclick=key;
@@ -303,7 +362,7 @@ return{it,type,opts:shuf(opts),words,tiles}}
 
 /* plek om een vraag opnieuw in te voegen: niet vlak naast een vraag over hetzelfde woord */
 const gapAt=(qs,p,k)=>{p=Math.min(p,qs.length);for(let j=p;j<=qs.length;j++){if(![qs[j-1],qs[j],qs[j+1]].some(x=>x&&(x.it.k===k||x.for===k)))return j}return qs.length};
-function runQuiz({qs,title,back,onDone,noRetry}){let i=0,right=0,good=0,run=0,pw=0;const res=[];const first=new Set(),wrong=new Set(),tries={};
+function runQuiz({qs,title,back,onDone,noRetry,xp=5}){let i=0,right=0,good=0,run=0,pw=0;const res=[];const first=new Set(),wrong=new Set(),tries={};
 const finish=()=>onDone({right,total:first.size,res,wrong,good});
 const show=()=>{if(i>=qs.length)return finish();const q=qs[i],it=q.it;
 let body="";
@@ -317,7 +376,7 @@ if(q.type==="read"||q.type==="say"||q.type==="listen")body+=`<div class="opts">$
 V.innerHTML=`<button class="back" id="bk">← Stoppen</button><div class="prog"><i id="pg" style="width:${pw}%"></i></div><p class="lv">${esc(title)}</p><div class="q">${body}<p id="fb" class="fb"></p></div>`;
 $("bk").onclick=back;{const nw=Math.round(i/qs.length*100);setTimeout(()=>{if($("pg"))$("pg").style.width=nw+"%"},30);pw=nw}
 if(q.type==="listen"){speak(it.ar);$("ls").onclick=()=>speak(it.ar)}else if(q.type==="read"||q.type==="pic")speak(it.ar);
-const after=(ok,shown)=>{const fb=$("fb");run=ok?run+1:0;fb.className="fb "+(ok?"good":"badc");fb.innerHTML=`<span class="fbi">${ok?"✅":"❌"}</span>`+picH(it,"fbp")+esc((ok?(shown||"Mzyan! "):"Niet helemaal. ")+it.lat+" = "+it.en)+(ok&&run>=3?`<span class="combo">🔥 ${run} op rij</span>`:"");ding(ok);fb.scrollIntoView&&fb.scrollIntoView({block:"nearest",behavior:"smooth"});if(ok)burst(V.querySelector(".q"),run>=5?28:16,.5,.75);else V.querySelector(".q").animate&&V.querySelector(".q").animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300});
+const after=(ok,shown)=>{const fb=$("fb");run=ok?run+1:0;fb.className="fb "+(ok?"good":"badc");fb.innerHTML=`<span class="fbi">${ok?"✅":"❌"}</span>`+picH(it,"fbp")+esc((ok?(shown||"Mzyan! "):"Niet helemaal. ")+it.lat+" = "+it.en)+(ok&&run>=3?`<span class="combo">🔥 ${run} op rij</span>`:"");ding(ok);fb.scrollIntoView&&fb.scrollIntoView({block:"nearest",behavior:"smooth"});if(ok){burst(V.querySelector(".q"),run>=5?28:16,.5,.75);const f=document.createElement("span");f.className="xpf";f.textContent="+"+xp+" XP";V.querySelector(".q").appendChild(f);setTimeout(()=>f.remove(),1200)}else V.querySelector(".q").animate&&V.querySelector(".q").animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300});
 const gk=q.for||it.k;if(ok)good++;else wrong.add(gk);if(!first.has(gk)){first.add(gk);res.push({k:gk,ok,extra:!!q.extra});if(ok)right++}if(!ok&&!noRetry&&(tries[gk]=(tries[gk]||0)+1)<=1)qs.splice(gapAt(qs,i+5,it.k),0,Object.assign(makeQ(it,[it,...(q.opts||[])],["say","read"]),{for:q.for,ctxw:q.ctxw,extra:q.extra}));
 const t0=Date.now();Promise.race([speak(it.ar),wait(8000)]).then(()=>wait(Math.max(700,(ok?1100:2400)-(Date.now()-t0)))).then(()=>{i++;show()})};
 if(q.type==="build"){const pick=[];const an=$("an"),tl=$("tl");const r=(nw)=>{an.innerHTML=pick.map((k,j)=>`<button data-a="${j}"${nw&&j===pick.length-1?' class="new"':""}>${esc(q.tiles[k])}</button>`).join("");tl.querySelectorAll("button").forEach(b=>b.disabled=pick.includes(+b.dataset.t))};
@@ -342,9 +401,9 @@ const qs=rev?mix(P,old):[...A,...mix(P,old)];
 runQuiz({qs,title:rev?l.t+" · herhalen":`${l.t} · ronde ${rn} van ${rounds}`,back:()=>lesson(l.id),onDone:({right,total,wrong,good,res})=>{
 set.forEach(it=>{if(!S.srs[it.k])firstSeen(it.k,!wrong.has(it.k));else if(rev)grade(it.k,!wrong.has(it.k));else if(wrong.has(it.k))grade(it.k,false)});
 res.filter(r=>r.extra).forEach(r=>grade(r.k,r.ok));
-S.xp+=good*5;markDay();save();const p=doneP(l),nx=nextLesson(),more=its.some(it=>!S.srs[it.k]);const ow=res.filter(r=>r.extra),wn=set.filter(it=>wrong.has(it.k)).length;
-V.innerHTML=`<div class="q"><div class="ar bigar" style="color:var(--clay)">${wn<=1?"تبارك الله":"شوية بشوية"}</div><div class="big">${wn<=1?"Tbarkllah!":"Shwiya b shwiya"}</div><p>${set.length-wn} van de ${set.length} woorden foutloos${ow.length?`, en ${ow.filter(r=>r.ok).length} van de ${ow.length} oude woorden goed`:""}. +${good*5} XP. ${p>=100?(rev?"":"Les af! De woorden komen terug bij Herhalen."):`Je hebt ${p}% van deze les geleerd.`}${wn?" Wat je fout had, komt vandaag nog terug, en daarna vaker dan de rest.":""}</p><div class="opts">${more?`<button class="go" id="ag">Volgende ronde</button>`:p>=100&&nx!==l&&!rev?`<button class="go" id="nx">Volgende les: ${esc(nx.t)}</button><button class="opt" id="ag">Les nog eens herhalen</button>`:`<button class="go" id="ag">Nog een keer</button>`}<button class="opt" id="bk">Terug naar de cursus</button></div></div>`;
-if(wn<=1)setTimeout(()=>burst(V.querySelector(".q"),40,.5,.3),150);$("ag").onclick=()=>practice(l);$("bk").onclick=home;if($("nx"))$("nx").onclick=()=>lesson(nx.id);top()}})}
+gain(good*5+(good&&!wrong.size?20:0));markDay();save();const p=doneP(l),nx=nextLesson(),more=its.some(it=>!S.srs[it.k]);const ow=res.filter(r=>r.extra),wn=set.filter(it=>wrong.has(it.k)).length;
+V.innerHTML=`<div class="q"><div class="ar bigar" style="color:var(--clay)">${wn<=1?"تبارك الله":"شوية بشوية"}</div><div class="big">${wn<=1?"Tbarkllah!":"Shwiya b shwiya"}</div><p>${set.length-wn} van de ${set.length} woorden foutloos${ow.length?`, en ${ow.filter(r=>r.ok).length} van de ${ow.length} oude woorden goed`:""}. +${good*5+(good&&!wrong.size?20:0)} XP${good&&!wrong.size?" (met 20 bonus voor een foutloze ronde)":""}. ${p>=100?(rev?"":"Les af! De woorden komen terug bij Herhalen."):`Je hebt ${p}% van deze les geleerd.`}${wn?" Wat je fout had, komt vandaag nog terug, en daarna vaker dan de rest.":""}</p><div class="opts">${more?`<button class="go" id="ag">Volgende ronde</button>`:p>=100&&nx!==l&&!rev?`<button class="go" id="nx">Volgende les: ${esc(nx.t)}</button><button class="opt" id="ag">Les nog eens herhalen</button>`:`<button class="go" id="ag">Nog een keer</button>`}<button class="opt" id="bk">Terug naar de cursus</button></div></div>`;
+if(wn<=1)setTimeout(()=>burst(V.querySelector(".q"),40,.5,.3),150);setTimeout(celebrate,700);$("ag").onclick=()=>practice(l);$("bk").onclick=home;if($("nx"))$("nx").onclick=()=>lesson(nx.id);top()}})}
 
 /* review */
 function review(){Object.keys(TABS).forEach(n=>$("t"+n).setAttribute("aria-pressed",n==="Review"));cur=review;const dd=due().map(it=>({it,v:norm1(S.srs[it.k])})).sort((a,b)=>(recall(a.v)-recall(b.v))||((b.v.L||0)-(a.v.L||0))).slice(0,20).map(x=>x.it);
@@ -353,7 +412,7 @@ if(!d.length){const nextD=Object.values(S.srs).map(v=>v.d).sort()[0];V.innerHTML
 cur=null;const pool=ALLI();const usedR=new Set(d.map(x=>x.k));const ndR=C.filter(x=>doneP(x)>=100).length,ctxP=ndR<10?.4:ndR<30?.55:.7;const qs=d.map(it=>{const v=norm1(S.srs[it.k]);const lp=pool.filter(p=>p.l===it.l).length>=4?pool.filter(p=>p.l===it.l):pool;
 let c=v.s>=3&&Math.random()<ctxP&&ctxFor(it);if(c&&usedR.has(c.k))c=null;if(c){usedR.add(c.k);const q=makeQ(c,pool.filter(p=>p.l===c.l),["build"]);q.for=it.k;q.ctxw=it.lat;return q}
 return makeQ(it,lp,v.s<3?["read","say","listen","pic"]:["say","build","build",...(ndR>=30?["build"]:[]),"listen"])});
-runQuiz({qs,title:"Dagelijkse herhaling",back:()=>tab("Course"),onDone:({right,total,res})=>{res.forEach(r=>grade(r.k,r.ok));S.xp+=right*10;markDay();save();
+runQuiz({qs,title:"Dagelijkse herhaling",xp:10,back:()=>tab("Course"),onDone:({right,total,res})=>{res.forEach(r=>grade(r.k,r.ok));gain(right*10);markDay();save();setTimeout(celebrate,600);
 V.innerHTML=`<div class="q"><div class="big">Herhaling klaar</div><p>${right} van de ${total} onthouden, +${right*10} XP. Wat je goed wist, komt pas over langere tijd terug; wat je miste, komt vandaag nog en daarna vaker.</p><div class="opts">${due().length?`<button class="go" id="more">Nog ${due().length} herhalen</button>`:""}<button class="opt" id="bk">Terug naar de cursus</button></div></div>`;
 if($("more"))$("more").onclick=review;$("bk").onclick=()=>tab("Course");top()}})}
 
@@ -399,7 +458,7 @@ function mine(){cur=mine;const L=S.mine;
 V.innerHTML=`<h2>Mijn woorden <span class="ar" style="color:var(--clay)">ديالي</span></h2><p class="lead">Zet hier woorden en zinnen zoals je familie in Larache ze zegt. Ze gaan meteen mee in je dagelijkse herhaling.</p><form id="af" class="words" style="background:var(--card);padding:12px;border-radius:14px"><input id="aL" required class="inp" placeholder="Darija in Latijnse letters (bijv. fin ghadi?)"><input id="aE" required class="inp" placeholder="Betekenis in het Nederlands"><input id="aA" class="inp ar" dir="rtl" placeholder="Arabisch schrift (optioneel, voor de stem)"><button class="go" style="min-height:44px">Woord toevoegen</button></form><div class="words">${L.length?L.map(([a,l,e],i)=>`<div class="w">${playBtn(a)}<div><div class="lat">${esc(l)}</div><div class="en">${esc(e)}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="ar">${esc(a)}</span><button class="opt" data-del="${i}" aria-label="Verwijderen" style="min-height:40px;padding:4px 12px">✕</button></div></div>`).join(""):'<p class="note">Nog niks. Vraag je familie hoe ze iets zeggen en zet het hier.</p>'}</div>${L.length>=4?'<button class="go" id="qz">Oefen mijn woorden</button>':""}`;
 $("af").onsubmit=e=>{e.preventDefault();const lat=$("aL").value.trim(),en=$("aE").value.trim();if(!lat||!en)return;S.mine.push([$("aA").value.trim(),lat,en]);S.srs["mine|"+lat]={b:0,d:today()};save();mine()};
 V.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const[x]=S.mine.splice(+b.dataset.del,1);if(x)delete S.srs["mine|"+x[1]];save();mine()});
-if($("qz"))$("qz").onclick=()=>{const its=items(mineLesson());const qs=shuf(its).slice(0,12).map(it=>makeQ(it,its,["read","say","build","build"]));cur=null;runQuiz({qs,title:"Mijn woorden",back:mine,onDone:({right,total,res})=>{res.forEach(r=>grade(r.k,r.ok));S.xp+=right*10;markDay();save();V.innerHTML=`<div class="q"><div class="big">${right} van de ${total}</div><p>+${right*10} XP</p><div class="opts"><button class="go" id="bk">Terug naar mijn woorden</button></div></div>`;$("bk").onclick=mine}})};top()}
+if($("qz"))$("qz").onclick=()=>{const its=items(mineLesson());const qs=shuf(its).slice(0,12).map(it=>makeQ(it,its,["read","say","build","build"]));cur=null;runQuiz({qs,title:"Mijn woorden",back:mine,onDone:({right,total,res})=>{res.forEach(r=>grade(r.k,r.ok));gain(right*10);markDay();save();setTimeout(celebrate,600);V.innerHTML=`<div class="q"><div class="big">${right} van de ${total}</div><p>+${right*10} XP</p><div class="opts"><button class="go" id="bk">Terug naar mijn woorden</button></div></div>`;$("bk").onclick=mine}})};top()}
 
 /* spelling */
 function key(){cur=key;V.innerHTML=`<button class="back" id="bk">← Cursus</button><h2>Hoe de spelling werkt</h2><p class="lead">Darija wordt vaak in Latijnse letters geschreven, met cijfers voor klanken die het Nederlands niet heeft. Deze cursus gebruikt die chatstijl.</p><table class="key"><tr><th>Letter</th><th>Arabisch</th><th>Klank</th></tr>${[["3","ع","Een knijpende keelklank, zoals in 3afak"],["7","ح","Een hese h uit de keel, zoals in l7sab"],["9","ق","Een k diep uit de keel, zoals in 9ahwa"],["gh","غ","Een Franse r, zoals in bghit"],["kh","خ","Zoals de Nederlandse g of ch, zoals in khobz"],["sh","ش","Zoals sj in sjaal: shukran"],["dubbele letter","ّ","Langer aanhouden: bzzaf, stta"]].map(r=>`<tr><td><b>${r[0]}</b></td><td class="ar">${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table><p class="note">Darija laat veel klinkers weg vergeleken met standaard-Arabisch, dus woorden als <b>bghit</b> en <b>ktb</b> zeg je echt bijna zonder klinkers.</p>`;$("bk").onclick=home;top()}
