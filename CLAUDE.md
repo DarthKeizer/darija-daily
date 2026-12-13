@@ -69,7 +69,7 @@ Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit
   Apache-2.0) door `tools/habibi_gen.py` (systemd `darija-habibi.timer`, elke nacht 01:15, max 5 uur, hervatbaar).
   Bestanden: `/var/lib/darija/audio-habibi/<sha1(tekst)>.mp3`. `/api/tts` geeft die als ze bestaan, anders Mouna (Edge).
 - Installatie: `tools/habibi_install.sh` (venv `/opt/darija-habibi`, apart van de app). Proefpagina: `tools/habibi_proef.sh`.
-- Uitzetten: `DARIJA_VOICE=mouna` in `/opt/darija/.env`. Tempo `SPEED` (0.8) in de service.
+- Uitzetten: `DARIJA_VOICE=mouna` in `/opt/darija/.env`. Tempo `SPEED` (0.7) in de service.
 - Nieuwe zinnen van de maandelijkse uitbreiding krijgen vanzelf de nacht erna Habibi-audio.
 - Maandelijks: kijk (web search) of er een nieuwere versie van het Habibi/Darija-model of een beter open Darija-stemmodel is.
   Niet stil bijwerken (dan klinken oude en nieuwe zinnen anders); meld het Halil met de link, en pas na zijn ja

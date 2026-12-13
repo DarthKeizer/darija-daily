@@ -9,6 +9,6 @@ rmdir /opt/darija/web/proef /opt/darija/web 2>/dev/null || true
 bash "$(dirname "$0")/habibi_setup.sh"
 echo "== Zinnen maken"
 mkdir -p "$OUT"
-SPEED="${SPEED:-0.8}" WEB_DIR=/opt/darija/app/web HF_HOME="$V/hf" nice -n 15 ionice -c3 "$V/venv/bin/python" -u "$(dirname "$0")/habibi_proef.py" "$OUT"
+SPEED="${SPEED:-0.7}" WEB_DIR=/opt/darija/app/web HF_HOME="$V/hf" nice -n 15 ionice -c3 "$V/venv/bin/python" -u "$(dirname "$0")/habibi_proef.py" "$OUT"
 chmod -R a+rX "$OUT"
 echo "== Klaar. Luister op http://192.168.178.100:8095/proef/"

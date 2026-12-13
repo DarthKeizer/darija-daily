@@ -17,7 +17,7 @@ import time
 import urllib.parse
 
 REPO = "Jip7e/habibi-tts-doda-darija"
-SPEED = float(os.environ.get("SPEED", "0.8"))  # lager = langzamer; model-standaard 0.95
+SPEED = float(os.environ.get("SPEED", "0.7"))  # lager = langzamer; model-standaard 0.95
 DATASET = "atlasia/DODa-audio-dataset"
 # transcripten van de 'golden prompts' uit de modelpagina (sprekers F1..M3)
 GOLDEN = {
