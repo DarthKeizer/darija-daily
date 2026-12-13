@@ -14,8 +14,8 @@ Voor de stem heb je **niets** nodig. Let op: dit is de voorleesdienst die Edge z
 
 De **gesprekspartner** (Praten) is optioneel:
 - Gratis: gebruik de Praten-tab in de claude.ai-versie.
-- Op de server met Google Gemini (gratis, ruime limiet): maak een sleutel op aistudio.google.com (Get API key) en zet die in `.env` achter `GEMINI_API_KEY=`.
-- Daarnaast of in plaats daarvan OpenRouter: Gemini wordt eerst geprobeerd, en als het dagquotum op is gaat het gesprek vanzelf verder via OpenRouter. Maak een nieuwe OpenRouter-sleutel en kies op openrouter.ai/models een gratis model (naam eindigt op `:free`). Zet sleutel en modelnaam in `.env`. Gratis modellen hebben een daglimiet en zijn minder goed in Darija.
+- Op de server met Google Gemini via de gratis AI Studio-laag: maak een sleutel op aistudio.google.com (Get API key) en zet die in `.env` achter `GEMINI_API_KEY=`. Gebruik een project zonder betaalde API-configuratie; gratis quota kunnen opraken.
+- Daarnaast of in plaats daarvan OpenRouter: Gemini wordt eerst geprobeerd, en als het dagquotum op is gaat het gesprek verder via OpenRouter. Kies uitsluitend een gratis model waarvan de modelnaam eindigt op `:free`; de server weigert andere modellen om onverwachte kosten te voorkomen. Gratis modellen hebben een daglimiet en kunnen minder goed zijn in Darija.
 
 ## 2. Installeren (vanuit GitHub, dan werkt hij zichzelf bij)
 
@@ -53,7 +53,7 @@ Zet ze als **Issue** op https://github.com/DarthKeizer/darija-daily/issues (bijv
 
 ## Bijwerken
 
-Gaat vanzelf: de server kijkt elke week op GitHub of er nieuwe lessen zijn en maakt dan ook de audio. Handmatig kan ook:
+Gaat vanzelf: de server kijkt elke week op GitHub of er nieuwe lessen zijn en maakt dan ook de audio. Updates worden alleen als fast-forward toegepast; bij een afwijkende lokale branch stopt de update in plaats van lokale wijzigingen hard te overschrijven. Handmatig kan ook:
 
     sudo /opt/darija-src/update.sh
 
@@ -62,10 +62,10 @@ Je sleutels en je voortgang blijven bewaard.
 ## Handig om te weten
 
 - **Mannenstem:** zet in `.env` `EDGE_VOICE=ar-MA-JamalNeural`, herstart en draai stap 3 opnieuw.
-- **Werkt de gratis stem ooit niet meer:** zet `TTS_PROVIDER=openrouter` (OpenAI-stem, kost een paar cent) of `azure`.
+- **Werkt de gratis stem ooit niet meer:** bestaande MP3-bestanden blijven werken. Voor nieuwe audio moet Edge TTS weer beschikbaar zijn; betaalde Azure- en OpenRouter-TTS zijn in deze versie bewust uitgeschakeld.
 - **Meer gebruikers:** iemand anders in huis opent `http://192.168.178.100:8095/?profiel=naam` en krijgt dan een eigen voortgang.
 - **Wachtwoord:** zet `APP_PASSWORD=` in `.env` als je de app wilt afschermen.
 - **Status en fouten bekijken:** `sudo systemctl status darija` en `sudo journalctl -u darija -n 50`.
 - **Spreken (🎤):** dat werkt alleen via https. Thuis over gewoon http zie je de knop niet; typen werkt altijd.
 - **Model:** werkt de stem of de gesprekspartner niet, kijk dan op openrouter.ai/models of de modelnamen in `.env` nog bestaan, en bekijk `sudo journalctl -u darija -n 50`.
-- **Openstellen:** zet de poort niet open naar internet. Gebruik WireGuard.
+- **Openstellen:** zet de poort niet open naar internet. Gebruik WireGuard of Tailscale. Gebruik voor toegang buiten je eigen vertrouwde netwerk bij voorkeur HTTPS; sessiecookies krijgen dan automatisch de `Secure`-vlag.
