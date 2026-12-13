@@ -15,8 +15,10 @@ if ! command -v node >/dev/null 2>&1; then
   exit 0
 fi
 
+bash -n install.sh update.sh tests/check.sh
 node tests/check_course.js
 for file in app/web/course*.js; do
   node --check "$file"
 done
+git diff --check origin/main...HEAD
 echo "Alle lokale controles geslaagd."
