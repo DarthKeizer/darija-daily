@@ -25,6 +25,15 @@ echo "== Bestanden kopiëren"
 rm -rf "$DEST/app" "$DEST/tools"
 cp -r "$SRC/app" "$SRC/tools" "$DEST/"
 [ -f "$DEST/.env" ] || cp "$SRC/.env.example" "$DEST/.env"
+# Unieke geheime token voor de wekelijkse healthcheck (ook veilig achter een reverse proxy).
+if ! grep -q '^TTS_CHECK_TOKEN=..*' "$DEST/.env"; then
+  TOKEN=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')
+  if grep -q '^TTS_CHECK_TOKEN=' "$DEST/.env"; then
+    sed -i "s|^TTS_CHECK_TOKEN=.*|TTS_CHECK_TOKEN=$TOKEN|" "$DEST/.env"
+  else
+    printf '\nTTS_CHECK_TOKEN=%s\n' "$TOKEN" >> "$DEST/.env"
+  fi
+fi
 chown root:darija "$DEST/.env"; chmod 640 "$DEST/.env"
 
 echo "== Python-omgeving"
@@ -59,6 +68,7 @@ ProtectSystem=strict
 ReadWritePaths=$DATA
 ProtectHome=true
 PrivateTmp=true
+UMask=0077
 
 [Install]
 WantedBy=multi-user.target
