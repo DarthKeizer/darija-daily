@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voortgang · Darija daily</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0f2b);--ink:light-dark(#14163a,#eef0ff);--mute:light-dark(#5a5e80,#a9aed6);--card:light-dark(#f2f4ff,#171c47);--line:light-dark(#dde1f5,#2a3070);--clay:#c8553d;--sun:#f2b632;--ok:#1f8a4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif}
+header{background:#1b2a8f;color:#fff;padding:18px 16px}
+header a{color:var(--sun)}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.1}
+h2{margin:28px 0 10px;font-size:24px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.stat{background:var(--bg);border-radius:12px;padding:8px 12px}
+.stat b{display:block;font-size:24px;color:var(--clay)}
+.lv{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.bar{height:10px;background:var(--line);border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.note{color:var(--mute);font-size:14px}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input{font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);flex:1 1 160px}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:var(--clay);color:#fff;cursor:pointer}
+button.sec{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+td{padding:8px 4px;border-bottom:1px solid var(--line)}
+#msg{min-height:22px;color:var(--clay)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Voortgang</h1><p><a href="./">← Terug naar de cursus</a> <span id="who"></span></p></div></header>
+<main class="wrap">
+<p id="msg"></p>
+<div id="people"></div>
+<section id="pw" hidden>
+<h2>Mijn wachtwoord wijzigen</h2>
+<form id="pwf" class="card"><input id="old" type="password" placeholder="Huidig wachtwoord" autocomplete="current-password"><input id="new" type="password" placeholder="Nieuw wachtwoord (min. 6)" autocomplete="new-password"><button>Wijzigen</button></form>
+</section>
+<section id="admin" hidden>
+<h2>Accounts beheren</h2>
+<div class="card"><table id="ut"></table></div>
+<form id="af" class="card"><input id="an" placeholder="Naam (bijv. jihane)" autocapitalize="off"><input id="ap" type="password" placeholder="Wachtwoord (min. 6)" autocomplete="new-password"><label><input id="aa" type="checkbox" style="flex:none"> beheerder</label><button>Account maken</button></form>
+<p class="note">Wachtwoord vergeten? Geef hier een nieuw wachtwoord. Lukt inloggen als beheerder zelf niet meer, gebruik dan op de server: <code>darija-users passwd naam</code>.</p>
+</section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const msg = t => { $("msg").textContent = t; };
+const api = async (url, opt = {}) => {
+  const r = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opt });
+  if (!r.ok) { let d = ""; try { d = (await r.json()).detail } catch (e) {} throw new Error(d || ("fout " + r.status)); }
+  return r.json();
+};
+const ds = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+async function loadCourse() {
+  const html = await (await fetch("index.html")).text();
+  const srcs = [...html.matchAll(/<script src="(course\d*\.js)"><\/script>/g)].map(m => m[1]);
+  window.COURSE = [];
+  for (const s of srcs) await new Promise((res, rej) => { const e = document.createElement("script"); e.src = s; e.onload = res; e.onerror = rej; document.head.appendChild(e); });
+  return window.COURSE;
+}
+
+function stats(S, C) {
+  S = S || {};
+  const srs = S.srs || {}, days = S.days || [], t = ds(new Date());
+  let streak = 0; const d = new Date(); if (!days.includes(ds(d))) d.setDate(d.getDate() - 1);
+  while (days.includes(ds(d))) { streak++; d.setDate(d.getDate() - 1); }
+  const lessons = C.map(l => { const n = l.w.filter(w => srs[l.id + "|" + w[1]]).length; return { l, n, p: Math.round(n / l.w.length * 100) }; });
+  const levels = {};
+  lessons.forEach(x => { const v = levels[x.l.lv] || (levels[x.l.lv] = { n: 0, tot: 0 }); v.n += x.n; v.tot += x.l.w.length; });
+  const next = lessons.find(x => x.p < 100);
+  return {
+    xp: S.xp || 0, streak, days: days.length,
+    learned: Object.keys(srs).length,
+    known: Object.values(srs).filter(v => v.b >= 2).length,
+    due: Object.values(srs).filter(v => v.d <= t).length,
+    done: lessons.filter(x => x.p >= 100).length, total: C.length,
+    next: next ? (C.indexOf(next.l) + 1) + ". " + next.l.t : "alles gehad",
+    last: days.slice().sort().pop() || "nog niet",
+    levels
+  };
+}
+
+function render(name, S, C) {
+  const s = stats(S, C);
+  const box = document.createElement("div"); box.className = "card";
+  const h = document.createElement("h2"); h.style.marginTop = "0"; h.textContent = name; box.appendChild(h);
+  const st = document.createElement("div"); st.className = "stats";
+  [["Dagen op rij", s.streak], ["XP", s.xp], ["Woorden gekend", s.known], ["Woorden gehad", s.learned], ["Lessen af", s.done + " / " + s.total], ["Te herhalen", s.due]]
+    .forEach(([k, v]) => { const d = document.createElement("div"); d.className = "stat"; const b = document.createElement("b"); b.textContent = v; d.append(b, k); st.appendChild(d); });
+  box.appendChild(st);
+  const p = document.createElement("p"); p.className = "note"; p.textContent = "Volgende les: " + s.next + " · laatst geoefend: " + s.last + " · " + s.days + " dagen geoefend in totaal"; box.appendChild(p);
+  Object.entries(s.levels).forEach(([lv, v]) => {
+    const r = document.createElement("div"); r.className = "lv";
+    const a = document.createElement("span"); a.textContent = "Niveau " + lv;
+    const bar = document.createElement("div"); bar.className = "bar"; const i = document.createElement("i"); i.style.width = Math.round(v.n / v.tot * 100) + "%"; bar.appendChild(i);
+    const c = document.createElement("span"); c.textContent = Math.round(v.n / v.tot * 100) + "%";
+    r.append(a, bar, c); box.appendChild(r);
+  });
+  $("people").appendChild(box);
+}
+
+async function users() {
+  const list = await api("api/users"); const t = $("ut"); t.innerHTML = "";
+  list.forEach(u => {
+    const tr = document.createElement("tr");
+    const a = document.createElement("td"); a.textContent = u.name + (u.admin ? " (beheerder)" : "");
+    const b = document.createElement("td"); b.style.textAlign = "right";
+    const reset = document.createElement("button"); reset.className = "sec"; reset.textContent = "Nieuw wachtwoord";
+    reset.onclick = async () => {
+      const inp = document.createElement("input"); inp.type = "password"; inp.placeholder = "Nieuw wachtwoord";
+      const ok = document.createElement("button"); ok.textContent = "Opslaan";
+      ok.onclick = async () => { try { await api("api/users/" + encodeURIComponent(u.name) + "/password", { method: "POST", body: JSON.stringify({ password: inp.value }) }); msg("Wachtwoord van " + u.name + " is gewijzigd."); users(); } catch (e) { msg(e.message); } };
+      b.innerHTML = ""; b.append(inp, " ", ok);
+    };
+    b.appendChild(reset);
+    if (!u.admin) {
+      const del = document.createElement("button"); del.className = "sec"; del.textContent = "Verwijderen"; del.style.marginInlineStart = "6px";
+      del.onclick = () => { del.textContent = "Zeker weten?"; del.onclick = async () => { try { await api("api/users/" + encodeURIComponent(u.name), { method: "DELETE" }); msg(u.name + " is verwijderd (voortgang blijft bewaard)."); users(); } catch (e) { msg(e.message); } }; };
+      b.appendChild(del);
+    }
+    tr.append(a, b); t.appendChild(tr);
+  });
+}
+
+(async () => {
+  try {
+    const [me, C] = await Promise.all([api("api/me"), loadCourse()]);
+    if (me.name) { $("who").textContent = " · ingelogd als " + me.name; $("pw").hidden = false; }
+    if (me.admin || !me.accounts) {
+      const all = await api("api/progress-all");
+      const names = Object.keys(all);
+      if (!names.length) msg("Nog geen voortgang opgeslagen.");
+      names.forEach(n => render(n, all[n], C));
+      if (me.admin) { $("admin").hidden = false; users(); }
+      if (!me.accounts) msg("Er zijn nog geen accounts. Maak er een aan op de server met: darija-users add halil --admin");
+    } else {
+      render(me.name, await api("api/progress/" + encodeURIComponent(me.name)), C);
+    }
+  } catch (e) { msg(e.message); }
+})();
+
+$("pwf").onsubmit = async e => { e.preventDefault(); try { await api("api/password", { method: "POST", body: JSON.stringify({ old: $("old").value, new: $("new").value }) }); msg("Je wachtwoord is gewijzigd."); $("old").value = $("new").value = ""; } catch (er) { msg(er.message); } };
+$("af").onsubmit = async e => { e.preventDefault(); try { const r = await api("api/users", { method: "POST", body: JSON.stringify({ name: $("an").value.trim().toLowerCase(), password: $("ap").value, admin: $("aa").checked }) }); msg("Account " + r.name + " is gemaakt."); $("an").value = $("ap").value = ""; users(); } catch (er) { msg(er.message); } };
+}
+</script>
+</body>
+</html>

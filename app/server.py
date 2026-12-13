@@ -3,6 +3,7 @@
 Serveert de app, bewaart voortgang, maakt Marokkaanse spraak via Azure
 (met cache) en stuurt de gesprekspartner naar OpenRouter.
 """
+import asyncio
 import base64
 import hashlib
 import json
@@ -10,6 +11,7 @@ import os
 import pathlib
 import re
 import secrets
+import time
 from xml.sax.saxutils import escape
 
 import httpx
@@ -105,9 +107,192 @@ def config():
     return {"chat": OR_KEY != "" and OR_MODEL != "", "tts": has_audio}
 
 
+# ---------- accounts ----------
+USERS_F = DATA / "users.json"
+SESS_F = DATA / "sessions.json"
+COOKIE = "darija_session"
+
+
+def load_json(f: pathlib.Path, default):
+    try:
+        return json.loads(f.read_text())
+    except Exception:
+        return default
+
+
+def save_json(f: pathlib.Path, obj) -> None:
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False))
+    os.chmod(tmp, 0o600)
+    tmp.replace(f)
+
+
+def hash_pw(pw: str) -> str:
+    salt = secrets.token_bytes(16)
+    h = hashlib.scrypt(pw.encode(), salt=salt, n=2**14, r=8, p=1)
+    return salt.hex() + "$" + h.hex()
+
+
+def check_pw(pw: str, stored: str) -> bool:
+    try:
+        salt, h = stored.split("$")
+        got = hashlib.scrypt(pw.encode(), salt=bytes.fromhex(salt), n=2**14, r=8, p=1).hex()
+        return secrets.compare_digest(got, h)
+    except Exception:
+        return False
+
+
+def users() -> dict:
+    return load_json(USERS_F, {})
+
+
+def current_user(request: Request):
+    tok = request.cookies.get(COOKIE)
+    if not tok:
+        return None
+    name = load_json(SESS_F, {}).get(tok, {}).get("user")
+    return name if name in users() else None
+
+
+def is_admin(name) -> bool:
+    return bool(name and users().get(name, {}).get("admin"))
+
+
+PUBLIC = {"/login.html", "/api/login", "/favicon.ico"}
+
+
+@app.middleware("http")
+async def session_auth(request: Request, call_next):
+    local_tts = request.url.path == "/api/tts" and request.client and request.client.host in ("127.0.0.1", "::1")
+    if users() and request.url.path not in PUBLIC and not local_tts and not current_user(request):
+        if request.url.path.startswith("/api/"):
+            return JSONResponse({"detail": "niet ingelogd"}, status_code=401)
+        return Response(status_code=303, headers={"Location": "/login.html"})
+    return await call_next(request)
+
+
+@app.post("/api/login")
+async def login(request: Request):
+    b = await request.json()
+    name = safe(str(b.get("name", "")))
+    u = users().get(name)
+    if not u or not check_pw(str(b.get("password", "")), u["pw"]):
+        await asyncio.sleep(1.5)
+        raise HTTPException(401, "Naam of wachtwoord klopt niet")
+    tok = secrets.token_urlsafe(32)
+    sess = load_json(SESS_F, {})
+    sess[tok] = {"user": name, "t": int(time.time())}
+    save_json(SESS_F, sess)
+    r = JSONResponse({"ok": True})
+    r.set_cookie(COOKIE, tok, max_age=365 * 86400, httponly=True, samesite="lax")
+    return r
+
+
+@app.post("/api/logout")
+def logout(request: Request):
+    tok = request.cookies.get(COOKIE)
+    sess = load_json(SESS_F, {})
+    if tok in sess:
+        del sess[tok]
+        save_json(SESS_F, sess)
+    r = JSONResponse({"ok": True})
+    r.delete_cookie(COOKIE)
+    return r
+
+
+@app.get("/api/me")
+def me(request: Request):
+    name = current_user(request)
+    return {"name": name, "admin": is_admin(name), "accounts": bool(users())}
+
+
+@app.post("/api/password")
+async def change_own_password(request: Request):
+    name = current_user(request)
+    if not name:
+        raise HTTPException(401)
+    b = await request.json()
+    us = users()
+    if not check_pw(str(b.get("old", "")), us[name]["pw"]):
+        raise HTTPException(400, "Huidig wachtwoord klopt niet")
+    new = str(b.get("new", ""))
+    if len(new) < 6:
+        raise HTTPException(400, "Kies minstens 6 tekens")
+    us[name]["pw"] = hash_pw(new)
+    save_json(USERS_F, us)
+    return {"ok": True}
+
+
+def require_admin(request: Request) -> str:
+    name = current_user(request)
+    if not is_admin(name):
+        raise HTTPException(403, "Alleen voor de beheerder")
+    return name
+
+
+@app.get("/api/users")
+def list_users(request: Request):
+    require_admin(request)
+    return [{"name": n, "admin": bool(u.get("admin"))} for n, u in sorted(users().items())]
+
+
+@app.post("/api/users")
+async def add_user(request: Request):
+    require_admin(request)
+    b = await request.json()
+    name = safe(str(b.get("name", "")))
+    pw = str(b.get("password", ""))
+    if name == "default" or len(pw) < 6:
+        raise HTTPException(400, "Geef een naam en een wachtwoord van minstens 6 tekens")
+    us = users()
+    if name in us:
+        raise HTTPException(400, "Die naam bestaat al")
+    us[name] = {"pw": hash_pw(pw), "admin": bool(b.get("admin"))}
+    save_json(USERS_F, us)
+    return {"ok": True, "name": name}
+
+
+@app.post("/api/users/{name}/password")
+async def reset_password(name: str, request: Request):
+    require_admin(request)
+    b = await request.json()
+    pw = str(b.get("password", ""))
+    us = users()
+    if name not in us or len(pw) < 6:
+        raise HTTPException(400, "Onbekende gebruiker of te kort wachtwoord")
+    us[name]["pw"] = hash_pw(pw)
+    save_json(USERS_F, us)
+    sess = {k: v for k, v in load_json(SESS_F, {}).items() if v.get("user") != name}
+    save_json(SESS_F, sess)
+    return {"ok": True}
+
+
+@app.delete("/api/users/{name}")
+def delete_user(name: str, request: Request):
+    me_ = require_admin(request)
+    us = users()
+    if name == me_ or name not in us:
+        raise HTTPException(400, "Kan deze gebruiker niet verwijderen")
+    del us[name]
+    save_json(USERS_F, us)
+    return {"ok": True}
+
+
+# ---------- voortgang ----------
+def progress_owner(request: Request, user: str, write: bool) -> str:
+    if not users():
+        return safe(user)  # nog geen accounts: open gebruik met ?profiel=
+    name = current_user(request)
+    if write:
+        return name  # je schrijft altijd alleen je eigen voortgang
+    if safe(user) == name or is_admin(name):
+        return safe(user)
+    raise HTTPException(403)
+
+
 @app.get("/api/progress/{user}")
-def get_progress(user: str):
-    f = PROG / f"{safe(user)}.json"
+def get_progress(user: str, request: Request):
+    f = PROG / f"{progress_owner(request, user, False)}.json"
     return JSONResponse(json.loads(f.read_text()) if f.exists() else None)
 
 
@@ -117,11 +302,21 @@ async def put_progress(user: str, request: Request):
     if len(body) > 5_000_000:
         raise HTTPException(413)
     json.loads(body)  # alleen geldige JSON opslaan
-    f = PROG / f"{safe(user)}.json"
+    f = PROG / f"{progress_owner(request, user, True)}.json"
     tmp = f.with_suffix(".tmp")
     tmp.write_bytes(body)
     tmp.replace(f)
     return {"ok": True}
+
+
+@app.get("/api/progress-all")
+def progress_all(request: Request):
+    if users():
+        require_admin(request)
+    out = {}
+    for f in sorted(PROG.glob("*.json")):
+        out[f.stem] = load_json(f, None)
+    return out
 
 
 async def synth_edge(text: str) -> bytes:

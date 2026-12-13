@@ -32,6 +32,24 @@ Open daarna `http://192.168.178.100:8095` en zet hem op je telefoon op het start
 
 Dit maakt een MP3 van alle ongeveer 2840 Arabische zinnen (duurt een minuut of tien). Woorden die nog ontbreken, bijvoorbeeld bij Mijn woorden, worden vanzelf gemaakt als je erop tikt. Alles wordt bewaard op je server.
 
+## 4. Accounts en voortgang
+
+Maak je eigen account (je wordt automatisch beheerder):
+
+    darija-users add halil
+
+Vanaf dat moment moet iedereen inloggen op de app. Je oude voortgang onder de naam "halil" blijft gewoon staan.
+
+- **Voortgang bekijken:** in de app staat bovenaan een link **Voortgang**. Als beheerder zie je daar de voortgang van iedereen: dagen op rij, XP, gekende woorden, lessen af en per niveau een balk.
+- **Account voor iemand anders:** op de Voortgang-pagina onder **Accounts beheren**, of op de server: `darija-users add jihane`.
+- **Wachtwoord vergeten:** op de Voortgang-pagina **Nieuw wachtwoord**, of op de server: `darija-users passwd naam`. Dat werkt ook als je je eigen beheerderswachtwoord kwijt bent.
+- **Zelf je wachtwoord wijzigen:** onderaan de Voortgang-pagina.
+- **Overzicht:** `darija-users list`
+
+## Wensen en fouten doorgeven
+
+Zet ze als **Issue** op https://github.com/DarthKeizer/darija-daily/issues (bijvoorbeeld "mijn schoonmoeder zegt X in plaats van Y" of "ik wil een oefening met …"). Bij de maandelijkse update worden open issues meegenomen.
+
 ## Bijwerken
 
 Gaat vanzelf: de server kijkt elke week op GitHub of er nieuwe lessen zijn en maakt dan ook de audio. Handmatig kan ook:

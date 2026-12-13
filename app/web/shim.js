@@ -8,6 +8,30 @@ window.PREFER_TTS = true;
     P = localStorage.getItem("darija-profile") || "halil";
   } catch (e) {}
   const cfg = fetch("api/config").then(r => r.json()).catch(() => ({}));
+  const meP = fetch("api/me").then(r => r.json()).catch(() => ({}));
+  meP.then(m => { if (m && m.name) P = m.name; });
+
+  // balkje bovenaan: ingelogd als …, voortgang, uitloggen
+  function bar(m) {
+    const w = document.querySelector("header .wrap");
+    if (!w) return;
+    const p = document.createElement("p");
+    p.style.cssText = "margin:10px 0 0;font-size:14px;color:#d6dbff";
+    const who = document.createElement("span");
+    who.textContent = m.name ? "Ingelogd als " + m.name + " · " : "";
+    const a = document.createElement("a");
+    a.href = "voortgang.html"; a.textContent = "Voortgang" + (m.admin ? " en accounts" : "");
+    a.style.color = "#f2b632";
+    p.append(who, a);
+    if (m.name) {
+      const o = document.createElement("a");
+      o.href = "#"; o.textContent = "Uitloggen"; o.style.cssText = "color:#f2b632;margin-inline-start:12px";
+      o.onclick = e => { e.preventDefault(); fetch("api/logout", { method: "POST" }).then(() => location.href = "login.html"); };
+      p.append(" · ", o);
+    }
+    w.appendChild(p);
+  }
+  document.addEventListener("DOMContentLoaded", () => meP.then(bar));
 
   let audio = null;
   const tts = {
@@ -40,7 +64,7 @@ window.PREFER_TTS = true;
       }
     })
   };
-  const user = { id: async () => P };
+  const user = { id: async () => { await meP; return P; } };
 
   async function sample(prompt) {
     const text = typeof prompt === "string" ? prompt : prompt.map(m => m.content).join("\n");

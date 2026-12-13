@@ -32,6 +32,13 @@ echo "== Python-omgeving"
 "$DEST/venv/bin/pip" install -q --upgrade pip
 "$DEST/venv/bin/pip" install -q "fastapi==0.115.6" "uvicorn==0.34.0" "httpx==0.28.1" "edge-tts==7.4.2"
 
+echo "== Commando darija-users"
+cat > /usr/local/bin/darija-users <<EOF
+#!/bin/sh
+exec runuser -u darija -- env DATA_DIR=$DATA $DEST/venv/bin/python $DEST/tools/users.py "\$@"
+EOF
+chmod 755 /usr/local/bin/darija-users
+
 echo "== Systemd-service"
 cat > /etc/systemd/system/darija.service <<EOF
 [Unit]

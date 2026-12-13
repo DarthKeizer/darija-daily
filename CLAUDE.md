@@ -35,3 +35,21 @@ Elke maand één nieuw niveau, in een nieuw bestand `courseN.js`:
 - Nederlands zonder AI-achtige stijl; betekenissen kort.
 - Controleer met node dat alle bestanden laden, dat er geen dubbele Latijnse vormen binnen een les zijn
   en dat de app-code nog parseert.
+
+## Maandelijkse verbetering (na de uitbreiding)
+
+1. Lees de open GitHub Issues van deze repo. Halil zet daar wensen, fouten en woorden die zijn familie
+   anders zegt. Pak wat in één sessie veilig kan, verwijs in de commit naar het issue (`fixes #N`) en
+   zet een korte Nederlandse reactie bij het issue. Spellingcorrecties van bestaande woorden: verander
+   alleen de Arabische tekst of de Nederlandse betekenis; de Latijnse vorm is de sleutel voor de voortgang.
+   Moet een Latijnse vorm echt anders, voeg dan een nieuw item toe in de nieuwe les en laat het oude staan.
+2. Doe daarnaast hoogstens één kleine, duidelijke verbetering aan de app (bijvoorbeeld een nieuw
+   oefentype of een handigheid), alleen als je die met node/jsdom en de server lokaal kunt testen.
+   Niets aan accounts, wachtwoorden, opslagformaat of voortgangssleutels veranderen.
+3. Server-code (`app/server.py`, `install.sh`, `update.sh`) alleen aanpassen als een issue daarom vraagt.
+
+## Server: accounts
+
+- `users.json` en `sessions.json` in `/var/lib/darija`; wachtwoorden met scrypt.
+- `darija-users add|passwd|admin|del|list` op de server; beheerders kunnen dat ook op `voortgang.html`.
+- Zonder accounts is de app open (profiel via `?profiel=`); zodra er één account is, moet iedereen inloggen.
