@@ -20,6 +20,6 @@ fi
 "$V/venv/bin/pip" install -q "git+https://github.com/SWivid/F5-TTS.git" soundfile huggingface_hub vocos accelerate safetensors pyarrow
 echo "== Zinnen maken"
 mkdir -p "$OUT"
-HF_HOME="$V/hf" "$V/venv/bin/python" -u "$(dirname "$0")/habibi_proef.py" "$OUT"
+HF_HOME="$V/hf" nice -n 15 ionice -c3 "$V/venv/bin/python" -u "$(dirname "$0")/habibi_proef.py" "$OUT"
 chmod -R a+rX "$OUT"
 echo "== Klaar. Luister op http://192.168.178.100:8095/proef/"
