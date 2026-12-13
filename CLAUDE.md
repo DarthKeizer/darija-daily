@@ -63,7 +63,15 @@ Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit
 - `darija-users add|passwd|admin|del|list` op de server; beheerders kunnen dat ook op `voortgang.html`.
 - Zonder accounts is de app open (profiel via `?profiel=`); zodra er één account is, moet iedereen inloggen.
 
-## Stem-controle
+## Stem: Habibi eerst, Mouna als reserve (sinds 13 dec 2026)
+
+- Cursuszinnen worden vooraf gemaakt met Habibi-TTS (open Darija-model, https://huggingface.co/Jip7e/habibi-tts-doda-darija,
+  Apache-2.0) door `tools/habibi_gen.py` (systemd `darija-habibi.timer`, elke nacht 01:15, max 5 uur, hervatbaar).
+  Bestanden: `/var/lib/darija/audio-habibi/<sha1(tekst)>.mp3`. `/api/tts` geeft die als ze bestaan, anders Mouna (Edge).
+- Installatie: `tools/habibi_install.sh` (venv `/opt/darija-habibi`, apart van de app). Proefpagina: `tools/habibi_proef.sh`.
+- Uitzetten: `DARIJA_VOICE=mouna` in `/opt/darija/.env`. Tempo `SPEED` (0.8) in de service.
+- Nieuwe zinnen van de maandelijkse uitbreiding krijgen vanzelf de nacht erna Habibi-audio.
+
 
 `update.sh` test elke week met `POST /api/tts-check` (alleen vanaf localhost) of de stem nog werkt; het resultaat
 staat in `/var/lib/darija/tts_status.json` en op `voortgang.html` voor de beheerder.

@@ -23,6 +23,15 @@ BASE = pathlib.Path(__file__).parent
 WEB = BASE / "web"
 DATA = pathlib.Path(os.getenv("DATA_DIR", "/var/lib/darija"))
 AUDIO = DATA / "audio"
+# Habibi-TTS (open Darija-model, op deze server vooraf gemaakt door tools/habibi_gen.py); Mouna is de reserve
+HABIBI = DATA / "audio-habibi"
+DARIJA_VOICE = os.getenv("DARIJA_VOICE", "habibi").strip().lower()
+
+
+def habibi_file(text: str) -> pathlib.Path:
+    return HABIBI / f"{hashlib.sha1(text.encode()).hexdigest()}.mp3"
+
+
 PROG = DATA / "progress"
 DATA.mkdir(parents=True, exist_ok=True)
 os.chmod(DATA, 0o700)
@@ -129,7 +138,8 @@ def config():
     except Exception:
         pass
     return {"chat": GEMINI_KEY != "" or (OR_KEY != "" and OR_MODEL != ""), "tts": has_audio, "tts_status": st,
-            "audio_files": len(list(AUDIO.glob("*.mp3")))}
+            "audio_files": len(list(AUDIO.glob("*.mp3"))),
+            "habibi_files": len(list(HABIBI.glob("*.mp3"))) if HABIBI.exists() else 0, "voice": DARIJA_VOICE}
 
 
 # ---------- accounts ----------
@@ -482,6 +492,10 @@ async def tts(t: str):
         raise HTTPException(400)
     if text in RETIRED_TTS_TEXT:
         raise HTTPException(410, "Deze oude cursusvorm is uitgefaseerd.")
+    if DARIJA_VOICE == "habibi":
+        hf = habibi_file(text)
+        if hf.exists():
+            return FileResponse(hf, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=604800"})
     f = AUDIO / f"{audio_key(text)}.mp3"
     if not f.exists():
         if not (use_edge() or use_azure() or use_openrouter_tts()):
@@ -498,7 +512,8 @@ async def tts(t: str):
         tmp = f.with_suffix(".tmp")
         tmp.write_bytes(data)
         tmp.replace(f)
-    return FileResponse(f, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=31536000"})
+    # korter cachen: zodra Habibi deze zin heeft gemaakt, moet de browser die versie ophalen
+    return FileResponse(f, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.post("/api/tts-check")
