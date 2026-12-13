@@ -1,0 +1,37 @@
+# Darija daily – onderhoud
+
+Cursus Marokkaans-Arabisch (Darija zoals in Larache) voor Halil, Nederlandstalig.
+Er zijn twee versies met dezelfde inhoud:
+
+1. **claude.ai-artifact**, slug `4f83bdc2-54e8-4917-b020-93c245c0d694` (titel "Darija daily", publiek gedeeld:
+   publiceer met `shared_live: "public"` en `artifact_title: "Darija daily"`, mode `patch`).
+   Bestanden van het artifact: `index.html` (= `app/web/index.html` ZONDER de regel
+   `<script src="shim.js"></script>`) en alle `course*.js`.
+2. **Debian-server** (deze repo): `app/server.py` + `app/web/`. De server doet elke week `git pull` via
+   `update.sh` en maakt daarna audio voor nieuwe zinnen.
+
+## Structuur van de inhoud
+
+- `app/web/course.js` begint met `window.COURSE=[...]`; elk volgend bestand `courseN.js` doet
+  `window.COURSE.push({...},{...});`.
+- Een les: `{lv:<niveau>,id:"<uniek>",t:"<Nederlandse titel>",ar:"<kort Arabisch label>",w:[[arabisch, latijn, nederlands], ...]}`.
+  Grammaticales krijgt ook `g:1,note:"<uitleg in het Nederlands, mag <b>>",table:[[vorm,betekenis],...]`.
+- Latijnse spelling in chatstijl: 3=ع, 7=ح, 9=ق, gh=غ, kh=خ, sh=ش, dubbele medeklinker = lang.
+- Binnen één les moet elke Latijnse vorm uniek zijn (die vorm is de sleutel voor de voortgang).
+  Bestaande lessen en hun Latijnse vormen nooit hernoemen of verwijderen: dan raakt Halil voortgang kwijt.
+- Niveaunamen staan in `index.html` in `const LV={...}`. Voeg bij een nieuw niveau een naam toe.
+- Elk nieuw bestand moet ook als `<script src="courseN.js"></script>` in `index.html` staan
+  (in de server-versie na `shim.js`), direct na het vorige course-bestand.
+
+## Maandelijkse uitbreiding
+
+Elke maand één nieuw niveau, in een nieuw bestand `courseN.js`:
+- 6 tot 8 lessen, samen ongeveer 150-200 nieuwe items, niet al in eerdere bestanden aanwezig.
+- Mix: nieuwe woordenschat (veelgebruikte woorden die nog ontbreken), minstens één grammaticales,
+  en minstens twee lessen met langere zinnen (6-14 woorden) en korte dialogen uit het dagelijks leven
+  (familie in Larache, kinderen, werk als psychiater, reizen naar Marokko).
+- Moeilijkheid loopt geleidelijk op ten opzichte van het vorige niveau.
+- Alleen Marokkaans Darija, geen fusha; noordelijke woorden waar dat natuurlijk is.
+- Nederlands zonder AI-achtige stijl; betekenissen kort.
+- Controleer met node dat alle bestanden laden, dat er geen dubbele Latijnse vormen binnen een les zijn
+  en dat de app-code nog parseert.
