@@ -15,6 +15,7 @@ After=network-online.target darija.service
 Type=oneshot
 Environment=HF_HOME=/opt/darija-habibi/hf
 Environment=SPEED=0.7
+Environment=NFE=32
 Environment=MAX_HOURS=5
 Environment=WEB_DIR=/opt/darija/app/web
 Nice=15
