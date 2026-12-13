@@ -25,11 +25,16 @@ DATA = pathlib.Path(os.getenv("DATA_DIR", "/var/lib/darija"))
 AUDIO = DATA / "audio"
 # Habibi-TTS (open Darija-model, op deze server vooraf gemaakt door tools/habibi_gen.py); Mouna is de reserve
 HABIBI = DATA / "audio-habibi"
+ECHT = DATA / "audio-echt"  # echte opnames uit atlasia/DODa-audio-dataset (tools/doda_echt.py)
 DARIJA_VOICE = os.getenv("DARIJA_VOICE", "habibi").strip().lower()
 
 
 def habibi_file(text: str) -> pathlib.Path:
     return HABIBI / f"{hashlib.sha1(text.encode()).hexdigest()}.mp3"
+
+
+def echt_file(text: str) -> pathlib.Path:
+    return ECHT / f"{hashlib.sha1(text.encode()).hexdigest()}.mp3"
 
 
 PROG = DATA / "progress"
@@ -139,7 +144,8 @@ def config():
         pass
     return {"chat": GEMINI_KEY != "" or (OR_KEY != "" and OR_MODEL != ""), "tts": has_audio, "tts_status": st,
             "audio_files": len(list(AUDIO.glob("*.mp3"))),
-            "habibi_files": len(list(HABIBI.glob("*.mp3"))) if HABIBI.exists() else 0, "voice": DARIJA_VOICE}
+            "habibi_files": len(list(HABIBI.glob("*.mp3"))) if HABIBI.exists() else 0,
+            "echt_files": len(list(ECHT.glob("*.mp3"))) if ECHT.exists() else 0, "voice": DARIJA_VOICE}
 
 
 # ---------- accounts ----------
@@ -493,6 +499,9 @@ async def tts(t: str):
     if text in RETIRED_TTS_TEXT:
         raise HTTPException(410, "Deze oude cursusvorm is uitgefaseerd.")
     if DARIJA_VOICE == "habibi":
+        ef = echt_file(text)
+        if ef.exists():
+            return FileResponse(ef, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=604800"})
         hf = habibi_file(text)
         if hf.exists():
             return FileResponse(hf, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=604800"})

@@ -69,6 +69,9 @@ Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit
   Apache-2.0) door `tools/habibi_gen.py` (systemd `darija-habibi.timer`, elke nacht 01:15, max 5 uur, hervatbaar).
   Bestanden: `/var/lib/darija/audio-habibi/<sha1(tekst)>.mp3`. `/api/tts` geeft die als ze bestaan, anders Mouna (Edge).
 - Installatie: `tools/habibi_install.sh` (venv `/opt/darija-habibi`, apart van de app). Proefpagina: `tools/habibi_proef.sh`.
+- Echte opnames: `tools/doda_echt.sh` zoekt cursuszinnen die letterlijk in de afgeschermde dataset
+  atlasia/DODa-audio-dataset staan en zet die in `/var/lib/darija/audio-echt/<sha1(tekst)>.mp3`. Volgorde in
+  `/api/tts`: echte opname, dan Habibi, dan Mouna. Voorbeeldstem voor Habibi: `tools/habibi_stem.sh` (STEM=F1..M3).
 - Uitzetten: `DARIJA_VOICE=mouna` in `/opt/darija/.env`. Tempo `SPEED` (0.7) in de service.
 - Nieuwe zinnen van de maandelijkse uitbreiding krijgen vanzelf de nacht erna Habibi-audio.
 - Maandelijks: kijk (web search) of er een nieuwere versie van het Habibi/Darija-model of een beter open Darija-stemmodel is.
