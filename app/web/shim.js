@@ -16,6 +16,7 @@ window.PREFER_TTS = true;
     const w = document.querySelector("header .wrap");
     if (!w) return;
     const p = document.createElement("p");
+    p.className = "acct";
     p.style.cssText = "margin:10px 0 0;font-size:14px;color:#5d6280";
     const who = document.createElement("span");
     who.textContent = m.name ? "Ingelogd als " + m.name + " · " : "";
