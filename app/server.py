@@ -136,13 +136,48 @@ def config():
 USERS_F = DATA / "users.json"
 SESS_F = DATA / "sessions.json"
 COOKIE = "darija_session"
+LOGIN_FAILURES: dict[str, tuple[int, float]] = {}
+LOGIN_WINDOW = 10 * 60
+LOGIN_MAX_FAILURES = 5
 
 
 def load_json(f: pathlib.Path, default):
     try:
-        return json.loads(f.read_text())
+        value = json.loads(f.read_text())
+        if isinstance(default, dict) and not isinstance(value, dict):
+            return default
+        return value
     except Exception:
         return default
+
+
+def load_sessions() -> dict:
+    value = load_json(SESS_F, {})
+    return value if isinstance(value, dict) else {}
+
+
+def login_limited(request: Request, name: str) -> bool:
+    key = f"{request.client.host if request.client else 'unknown'}|{name}"
+    now = time.monotonic()
+    count, until = LOGIN_FAILURES.get(key, (0, 0))
+    if until and now < until:
+        return True
+    if until and now >= until:
+        LOGIN_FAILURES.pop(key, None)
+    return False
+
+
+def record_login_failure(request: Request, name: str) -> None:
+    key = f"{request.client.host if request.client else 'unknown'}|{name}"
+    now = time.monotonic()
+    count, until = LOGIN_FAILURES.get(key, (0, 0))
+    if until and now >= until:
+        count = 0
+        until = 0
+    count += 1
+    if count >= LOGIN_MAX_FAILURES:
+        until = now + LOGIN_WINDOW
+    LOGIN_FAILURES[key] = (count, until)
 
 
 def save_json(f: pathlib.Path, obj) -> None:
@@ -185,7 +220,7 @@ def current_user(request: Request):
     tok = request.cookies.get(COOKIE)
     if not tok:
         return None
-    session = load_json(SESS_F, {}).get(tok)
+    session = load_sessions().get(tok)
     if not isinstance(session, dict):
         return None
     created = session.get("t")
@@ -229,12 +264,16 @@ async def session_auth(request: Request, call_next):
 async def login(request: Request):
     b = await request.json()
     name = safe(str(b.get("name", "")))
+    if login_limited(request, name):
+        raise HTTPException(429, "Te veel mislukte pogingen")
     u = users().get(name)
     if not u or not check_pw(str(b.get("password", "")), u["pw"]):
+        record_login_failure(request, name)
         await asyncio.sleep(1.5)
         raise HTTPException(401, "Naam of wachtwoord klopt niet")
+    LOGIN_FAILURES.pop(f"{request.client.host if request.client else 'unknown'}|{name}", None)
     tok = secrets.token_urlsafe(32)
-    sess = load_json(SESS_F, {})
+    sess = load_sessions()
     now = int(time.time())
     sess = {k: v for k, v in sess.items() if isinstance(v, dict) and isinstance(v.get("t"), int) and now - v["t"] <= SESSION_TTL}
     sess[tok] = {"user": name, "t": now}
@@ -247,7 +286,7 @@ async def login(request: Request):
 @app.post("/api/logout")
 def logout(request: Request):
     tok = request.cookies.get(COOKIE)
-    sess = load_json(SESS_F, {})
+    sess = load_sessions()
     if tok in sess:
         del sess[tok]
         save_json(SESS_F, sess)
@@ -277,7 +316,7 @@ async def change_own_password(request: Request):
     us[name]["pw"] = hash_pw(new)
     save_json(USERS_F, us)
     # Trek alle bestaande sessies in, ook die van andere apparaten.
-    sess = {k: v for k, v in load_json(SESS_F, {}).items() if isinstance(v, dict) and v.get("user") != name}
+    sess = {k: v for k, v in load_sessions().items() if isinstance(v, dict) and v.get("user") != name}
     save_json(SESS_F, sess)
     response = JSONResponse({"ok": True, "reauthenticate": True})
     response.delete_cookie(COOKIE)
@@ -323,7 +362,7 @@ async def reset_password(name: str, request: Request):
         raise HTTPException(400, "Onbekende gebruiker of te kort wachtwoord")
     us[name]["pw"] = hash_pw(pw)
     save_json(USERS_F, us)
-    sess = {k: v for k, v in load_json(SESS_F, {}).items() if v.get("user") != name}
+    sess = {k: v for k, v in load_sessions().items() if v.get("user") != name}
     save_json(SESS_F, sess)
     return {"ok": True}
 
@@ -362,7 +401,12 @@ async def put_progress(user: str, request: Request):
     body = await request.body()
     if len(body) > 5_000_000:
         raise HTTPException(413)
-    json.loads(body)  # alleen geldige JSON opslaan
+    try:
+        value = json.loads(body)
+    except json.JSONDecodeError:
+        raise HTTPException(400, "Ongeldige JSON")
+    if not isinstance(value, dict):
+        raise HTTPException(400, "Voortgang moet een JSON-object zijn")
     f = PROG / f"{progress_owner(request, user, True)}.json"
     tmp = f.with_suffix(".tmp")
     tmp.write_bytes(body)
