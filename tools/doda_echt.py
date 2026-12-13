@@ -22,7 +22,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import habibi_proef as hp  # noqa: E402
 
 DATASETS = ("atlasia/DODa-audio-dataset", "BounharAbdelaziz/Morocco-Darija-Speech-35h-Fixed",
-            "atlasia/Moroccan-Darija-Wiki-Audio-Dataset", "BounharAbdelaziz/Dvoice-v2-cleaned")
+            "BounharAbdelaziz/Dvoice-v2-cleaned")  # Wiki-Audio (7 GB) leverde 0 op: niet meer
 DATA = pathlib.Path(os.environ.get("DATA_DIR", "/var/lib/darija"))
 OUT = DATA / "audio-echt"
 WEB = pathlib.Path(os.environ.get("WEB_DIR", "/opt/darija/app/web"))
