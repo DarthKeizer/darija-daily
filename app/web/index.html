@@ -180,8 +180,8 @@ const activeWords=l=>l.w.filter(([ar,lat])=>!RETIRED_ITEMS.has(l.id+"|"+lat));
 const items=l=>activeWords(l).map(([ar,lat,en])=>({k:l.id+"|"+lat,ar,lat,en,l:l.id}));
 const ALLI=()=>[...C.flatMap(items),...items(mineLesson())];
 const byKey=()=>Object.fromEntries(ALLI().map(i=>[i.k,i]));
-/* geheugenmodel, gebaseerd op FSRS (Anki): stabiliteit s (dagen), moeilijkheid D (1-10), fouten L.
-   Kans op onthouden na t dagen: R=(1+t/(9s))^-1. Herhaling plannen als R naar 90% zakt, dus na s dagen. */
+/* Eigen FSRS-geïnspireerd geheugenmodel (geen volledige FSRS-implementatie): stabiliteit s (dagen), moeilijkheid D (1-10), fouten L.
+   Geschatte kans op onthouden na t dagen: R=(1+t/(9s))^-1. Bij R≈90% herhalen we na s dagen. */
 const dayN=x=>Math.round(new Date(x+"T12:00:00").getTime()/864e5);
 const norm1=v=>{if(v.s==null){v.s=Math.max(.5,INT[v.b||0]||.5);v.D=5;v.L=0;v.t=v.t||v.d}return v};
 const recall=v=>{norm1(v);const t=Math.max(0,dayN(today())-dayN(v.t||today()));return 1/(1+t/(9*v.s))};
