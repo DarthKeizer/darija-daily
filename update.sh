@@ -9,9 +9,14 @@ NEW=$(git rev-parse HEAD)
 if [ "$OLD" != "$NEW" ]; then
   echo "Nieuwe versie: $NEW"
   ./install.sh
-  # nieuwe audio alvast maken (alleen wat nog ontbreekt); voortgang zichtbaar
-  echo "== Audio controleren (kan een paar minuten duren)"
-  /usr/sbin/runuser -u darija -- /opt/darija/venv/bin/python -u /opt/darija/tools/pregenerate.py 2>&1 || echo "Audio maken gaf een fout (de app werkt wel)"
+  # alle audio nalopen alleen bij de automatische (nachtelijke) update via systemd, of met FULL=1;
+  # bij een handmatige update niet: ontbrekende audio wordt ook gemaakt zodra iemand een zin afspeelt
+  if [ -n "${INVOCATION_ID:-}" ] || [ "${FULL:-0}" = 1 ]; then
+    echo "== Audio controleren (kan een paar minuten duren)"
+    /usr/sbin/runuser -u darija -- /opt/darija/venv/bin/python -u /opt/darija/tools/pregenerate.py 2>&1 || echo "Audio maken gaf een fout (de app werkt wel)"
+  else
+    echo "== Audio: overgeslagen (gebeurt bij de automatische update 's nachts)"
+  fi
 else
   echo "Geen updates"
 fi

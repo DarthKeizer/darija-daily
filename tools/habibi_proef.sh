@@ -4,7 +4,8 @@
 # Gebruik: sudo bash /opt/darija-src/tools/habibi_proef.sh
 set -euo pipefail
 V=/opt/darija-habibi
-OUT=/opt/darija/web/proef
+OUT=/opt/darija/app/web/proef
+rmdir /opt/darija/web/proef /opt/darija/web 2>/dev/null || true
 echo "== Pakketten"
 apt-get install -y -qq git python3-venv ffmpeg >/dev/null
 echo "== Python-omgeving voor de stem (eenmalig, paar minuten)"
@@ -20,6 +21,6 @@ fi
 "$V/venv/bin/pip" install -q "git+https://github.com/SWivid/F5-TTS.git" soundfile huggingface_hub vocos accelerate safetensors pyarrow
 echo "== Zinnen maken"
 mkdir -p "$OUT"
-HF_HOME="$V/hf" nice -n 15 ionice -c3 "$V/venv/bin/python" -u "$(dirname "$0")/habibi_proef.py" "$OUT"
+WEB_DIR=/opt/darija/app/web HF_HOME="$V/hf" nice -n 15 ionice -c3 "$V/venv/bin/python" -u "$(dirname "$0")/habibi_proef.py" "$OUT"
 chmod -R a+rX "$OUT"
 echo "== Klaar. Luister op http://192.168.178.100:8095/proef/"

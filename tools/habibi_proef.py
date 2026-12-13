@@ -75,53 +75,68 @@ def find_reference(work: pathlib.Path):
             if f.lower().endswith((".wav", ".flac", ".mp3")) and spk.lower() in pathlib.Path(f).stem.lower():
                 print(f"Voorbeeldstem uit het model: {f} ({spk})")
                 return hf_hub_download(REPO, f), GOLDEN[spk], f"spreker {spk} uit het model"
-    # 2. een opname uit de DODa-dataset waarop het model getraind is
+    # 2. een open dataset (sommige zijn afgeschermd; dan overslaan)
+    try:
+        r = _from_dataset(api, work)
+        if r:
+            return r
+    except Exception as e:  # noqa: BLE001
+        print("Dataset niet bruikbaar, overgeslagen:", str(e).splitlines()[0][:120])
+    # 3. noodoplossing: Mouna (Edge) spreekt een bekende zin in als voorbeeldstem
+    import subprocess
+    text = GOLDEN["F4"]
+    mp3 = work / "voorbeeld-mouna.mp3"
+    subprocess.run(["/opt/darija/venv/bin/edge-tts", "--voice", "ar-MA-MounaNeural", "--text", text,
+                    "--write-media", str(mp3)], check=True, capture_output=True)
+    print("Voorbeeldstem: Mouna (alleen voor de klankkleur; de uitspraak komt van Habibi)")
+    return str(mp3), text, "Mouna als voorbeeldstem (klankkleur)"
+
+
+def _from_dataset(api, work):
     import pyarrow.parquet as pq
     import soundfile as sf
+    from huggingface_hub import hf_hub_download
 
-    try:
-        dfiles = [f for f in api.list_repo_files(DATASET, repo_type="dataset") if f.endswith(".parquet")]
-    except Exception as e:  # noqa: BLE001
-        sys.exit(f"Geen voorbeeldstem gevonden en dataset niet bereikbaar ({e}). Zet REF_WAV en REF_TEXT.")
-    for pf in sorted(dfiles)[:3]:
-        path = hf_hub_download(DATASET, pf, repo_type="dataset")
-        table = pq.read_table(path)
-        cols = table.column_names
-        audio_col = next((c for c in cols if "audio" in c.lower()), None)
-        if not audio_col:
-            continue
-        rows = table.slice(0, 400).to_pylist()
-        # tekstkolom: de kolom met het meeste Arabische schrift
-        def score(c):
-            return sum(1 for r in rows[:50] if isinstance(r.get(c), str) and len(ARABIC.findall(r[c])) > 5)
-        text_cols = sorted((c for c in cols if c != audio_col), key=score, reverse=True)
-        if not text_cols or score(text_cols[0]) == 0:
-            continue
-        tc = text_cols[0]
-        for r in rows:
-            a, t = r.get(audio_col), r.get(tc)
-            if not isinstance(a, dict) or not a.get("bytes") or not isinstance(t, str):
+    for ds in ("Jip7e/doda-darija-cosyvoice2",):
+        dfiles = [f for f in api.list_repo_files(ds, repo_type="dataset") if f.endswith(".parquet")]
+        for pf in sorted(dfiles)[:2]:
+            table = pq.read_table(hf_hub_download(ds, pf, repo_type="dataset"))
+            cols = table.column_names
+            audio_col = next((c for c in cols if "audio" in c.lower() or "wav" in c.lower()), None)
+            if not audio_col:
                 continue
-            try:
-                data, sr = sf.read(io.BytesIO(a["bytes"]))
-            except Exception:  # noqa: BLE001
+            rows = table.slice(0, 400).to_pylist()
+
+            def score(c):
+                return sum(1 for r in rows[:50] if isinstance(r.get(c), str) and len(ARABIC.findall(r[c])) > 5)
+            text_cols = sorted((c for c in cols if c != audio_col), key=score, reverse=True)
+            if not text_cols or score(text_cols[0]) == 0:
                 continue
-            dur = len(data) / sr
-            if 3.5 <= dur <= 6.0 and len(t.split()) >= 4:
-                ref = work / "voorbeeld.wav"
-                sf.write(ref, data, sr)
-                print(f"Voorbeeldstem uit de dataset ({pf}, {dur:.1f} s): {t}")
-                return str(ref), t.strip(), "opname uit de DODa-dataset"
-    sys.exit("Geen geschikte voorbeeldstem gevonden. Zet REF_WAV en REF_TEXT.")
+            for r in rows:
+                a, t = r.get(audio_col), r.get(text_cols[0])
+                if not isinstance(a, dict) or not a.get("bytes") or not isinstance(t, str):
+                    continue
+                try:
+                    data, sr = sf.read(io.BytesIO(a["bytes"]))
+                except Exception:  # noqa: BLE001
+                    continue
+                if 3.5 <= len(data) / sr <= 6.0 and len(t.split()) >= 4:
+                    ref = work / "voorbeeld.wav"
+                    sf.write(ref, data, sr)
+                    print(f"Voorbeeldstem uit {ds}: {t}")
+                    return str(ref), t.strip(), "echte Marokkaanse opname uit de trainingsdata"
+    return None
 
 
 def main():
-    out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/opt/darija/web/proef")
-    web = pathlib.Path(os.environ.get("WEB_DIR", "/opt/darija/web"))
+    out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/opt/darija/app/web/proef")
+    web = pathlib.Path(os.environ.get("WEB_DIR", str(out.parent)))
     n = int(os.environ.get("N", "20"))
     out.mkdir(parents=True, exist_ok=True)
     sentences = pick_sentences(course_items(web), n)
     print(f"{len(sentences)} zinnen gekozen")
+    if not sentences:
+        sys.exit(f"Geen cursuszinnen gevonden in {web}")
 
     import soundfile as sf
     import torch
