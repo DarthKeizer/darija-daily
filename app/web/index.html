@@ -38,6 +38,7 @@ header p{margin:6px 0 12px;color:var(--mute)}
 nav{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
 nav button{flex:1;background:#fff;color:var(--ink);font-weight:700;padding:8px 6px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
 nav button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 3px 0 #1d4f99}
+.kid-mode nav button{min-height:56px;font-size:18px}.kid-mode .go,.kid-mode .opt{min-height:58px;font-size:19px}.kid-mode .q{padding:30px 18px 22px}.kid-mode .big{font-size:clamp(28px,7vw,40px)}
 </style>
 <header>
 <div class="mendil" aria-hidden="true"></div>
@@ -165,6 +166,10 @@ try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(
 const fix=()=>{for(const k of ["done","srs"])if(!S[k]||typeof S[k]!=="object")S[k]={};if(!Array.isArray(S.mine))S.mine=[];if(!Array.isArray(S.days))S.days=[];if(S.best){for(const[k,v]of Object.entries(S.best))if(C.find(l=>l.id===k))S.done[k]=Math.max(S.done[k]||0,v);delete S.best}};
 fix();
 const $=id=>document.getElementById(id);
+const CHILD_MODE=new URLSearchParams(location.search).get("kind")==="1";
+const CHILD_MAX_LEVEL=3;
+const COURSE_FOR_MODE=CHILD_MODE?C.filter(l=>l.lv<=CHILD_MAX_LEVEL):C;
+if(CHILD_MODE){document.body.classList.add("kid-mode");$("tTalk").hidden=true;$("tMine").hidden=true}
 const V=$("view");let cur=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -206,7 +211,7 @@ const learnLesson=l=>{items(l).forEach(i=>{if(!S.srs[i.k])S.srs[i.k]={b:1,d:addD
 const markDay=()=>{if(!S.days.includes(today()))S.days.push(today())};
 const streak=()=>{let n=0;const d=new Date();if(!S.days.includes(ds(d)))d.setDate(d.getDate()-1);while(S.days.includes(ds(d))){n++;d.setDate(d.getDate()-1)}return n};
 const doneP=l=>Math.round(items(l).filter(i=>S.srs[i.k]).length/l.w.length*100);
-const nextLesson=()=>C.find(l=>doneP(l)<100)||C[C.length-1];
+const nextLesson=()=>{const available=COURSE_FOR_MODE;return available.find(l=>doneP(l)<100)||available[available.length-1]||C[0]};
 function stats(){$("sStreak").textContent=streak();$("sXp").textContent=S.xp;$("sWords").textContent=known();$("sDue").textContent=due().length}
 
 /* storage */
@@ -243,6 +248,7 @@ const top=()=>window.scrollTo(0,0);
 
 /* home */
 function home(){cur=home;const nx=nextLesson(),dn=due().length,fresh=!S.placed&&!Object.keys(S.srs).length,ni=C.indexOf(nx);
+if(CHILD_MODE){const next=COURSE_FOR_MODE.find(l=>doneP(l)<100);const childDue=due().filter(it=>COURSE_FOR_MODE.some(l=>l.id===it.l)).length;V.innerHTML=`<h2>Darija spelen!</h2><p class="lead">Luister, kijk en oefen samen. Een kort rondje is genoeg.</p><div class="today"><div class="box"><b>${next?"Volgende les":"Goed gedaan!"}</b><span class="note">${next?esc(next.t):"Je hebt alle kindlessen tot en met niveau 3 afgerond."}</span>${next?'<button class="go" id="kidGo">Beginnen</button>':'<span class="note">Je kunt de geleerde woorden nog eens herhalen.</span>'}</div><div class="box"><b>Herhalen</b><span class="note">${childDue?childDue+" woorden om te oefenen.": "Alles bijgehouden!"}</span><button class="sec" id="kidReview" ${childDue?"":"disabled"}>Samen oefenen</button></div></div><p class="note">Kindmodus: korte rondes met plaatjes en luisteren. De vrije AI-chat en eigen woorden zijn verborgen.</p>`;if(next)$("kidGo").onclick=()=>lesson(next.id);$("kidReview").onclick=review;stats();return}
 let h=`${fresh?`<div class="today"><div class="box"><b>Ken je al wat Darija?</b><span class="note">Een test van 3 minuten bepaalt je niveau en slaat over wat je al kent.</span><button class="go" id="pl">Doe de niveautest</button></div><div class="box"><b>Helemaal nieuw?</b><span class="note">Begin met begroetingen en bouw stap voor stap op.</span><button class="sec" id="st">Begin bij les 1</button></div></div>`:
 `<div class="today"><div class="box"><b>Herhalen</b><span class="note">${dn?dn+" woorden staan vandaag klaar. Een paar minuten houdt ze vast.":"Niks te herhalen. Kom morgen terug, of oefen een les."}</span><button class="go" id="rv" ${dn?"":"disabled"}>Herhaal ${dn||""}</button></div><div class="box"><b>Volgende les</b><span class="note">${C.indexOf(nx)+1}. ${esc(nx.t)}</span><button class="sec" id="nx">Verder</button></div></div>`}`;
 const COL=["#2c6bc9","#16855f","#d23b2f","#b98500","#1d8fb8","#c2477a"];let lv=0;C.forEach((l,i)=>{if(l.lv!==lv){lv=l.lv;h+=`<h3 class="lvl" style="--c:${COL[(lv-1)%COL.length]}">${LV[lv]}</h3>`}const p=doneP(l),d=p>=100,lk=i>ni&&!p;h+=`<button class="row ${d?"done":""} ${l===nx&&!fresh?"next":""} ${lk?"locked":""}" style="--c:${COL[(l.lv-1)%COL.length]}" data-l="${l.id}" ${lk?"disabled":""}><span class="num">${d?"✓":lk?"🔒":i+1}</span><span><span class="tt">${PX.html(PX.forLesson(l),"sm")}${esc(l.t)}</span>${l.g?'<span class="tag">grammatica</span>':""}<small>${items(l).length} woorden${p&&!d?` · ${p}% geleerd`:""}</small></span><span class="ar">${l.ar}</span></button>`;});
@@ -300,15 +306,15 @@ else V.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const o=q.opts[b.datas
 show();top()}
 
 function practice(l){cur=null;const its=items(l);const pool=its.length>=4?its:its.concat(shuf(ALLI()).slice(0,8));
-const fresh=its.filter(it=>!S.srs[it.k]),rev=!fresh.length;const set=rev?shuf(its).slice(0,10):fresh.slice(0,8);
-const rounds=Math.ceil(its.length/8),rn=Math.min(rounds,Math.floor((its.length-fresh.length)/8)+1);
+const fresh=its.filter(it=>!S.srs[it.k]),rev=!fresh.length,perRound=CHILD_MODE?5:8;const set=rev?shuf(its).slice(0,CHILD_MODE?5:10):fresh.slice(0,perRound);
+const rounds=Math.ceil(its.length/perRound),rn=Math.min(rounds,Math.floor((its.length-fresh.length)/perRound)+1);
 /* elk nieuw woord twee keer: eerst herkennen, later zelf produceren; fouten komen een paar vragen later terug */
-const A=set.map(it=>makeQ(it,pool,["read","pic","pic","listen"]));let P=shuf(set);const lastA=set.slice(-3);while(P.length>3&&lastA.includes(P[0]))P.push(P.shift());
+const A=set.map(it=>makeQ(it,pool,CHILD_MODE?["pic","pic","listen"]:["read","pic","pic","listen"]));let P=shuf(set);const lastA=set.slice(-3);while(P.length>3&&lastA.includes(P[0]))P.push(P.shift());
 /* hoe verder je bent, hoe vaker je zinnen met blokjes bouwt */
 const nd=C.filter(x=>doneP(x)>=100).length,bw=nd<10?2:nd<30?3:4;
-P=P.map((it,index)=>makeQ(it,pool,index===0?["type"]:["say",...Array(bw).fill("build"),"listen"]));
+P=P.map((it,index)=>makeQ(it,pool,CHILD_MODE?["say","pic","listen"]:index===0?["type"]:["say",...Array(bw).fill("build"),"listen"]));
 /* oude woorden ertussen (interleaving): 4 uit eerdere lessen, de zwakste eerst */
-const usedC=new Set(set.map(x=>x.k));const old=weakOld(rev?3:4,l.id).map(it=>{let c=Math.random()<.5&&ctxFor(it);if(c&&usedC.has(c.k))c=null;if(c)usedC.add(c.k);const q=c?makeQ(c,ALLI().filter(p=>p.l===c.l),["build"]):makeQ(it,ALLI().filter(p=>p.l===it.l).length>=4?ALLI().filter(p=>p.l===it.l):ALLI(),["say","build","listen"]);q.extra=1;if(c){q.for=it.k;q.ctxw=it.lat}return q});
+const usedC=new Set(set.map(x=>x.k));const old=weakOld(rev?(CHILD_MODE?1:3):(CHILD_MODE?2:4),l.id).map(it=>{let c=!CHILD_MODE&&Math.random()<.5&&ctxFor(it);if(c&&usedC.has(c.k))c=null;if(c)usedC.add(c.k);const q=c?makeQ(c,ALLI().filter(p=>p.l===c.l),["build"]):makeQ(it,ALLI().filter(p=>p.l===it.l).length>=4?ALLI().filter(p=>p.l===it.l):ALLI(),CHILD_MODE?["say","pic","listen"]:["say","build","listen"]);q.extra=1;if(c){q.for=it.k;q.ctxw=it.lat}return q});
 const mix=(arr,add)=>{const o=arr.slice();add.forEach(q=>o.splice(Math.floor(Math.random()*(o.length+1)),0,q));return o};
 const qs=rev?mix(P,old):[...A,...mix(P,old)];
 runQuiz({qs,title:rev?l.t+" · herhalen":`${l.t} · ronde ${rn} van ${rounds}`,back:()=>lesson(l.id),onDone:({right,total,wrong,good,res})=>{
@@ -319,12 +325,12 @@ V.innerHTML=`<div class="q"><div class="ar bigar" style="color:var(--clay)">${wn
 $("ag").onclick=()=>practice(l);$("bk").onclick=home;if($("nx"))$("nx").onclick=()=>lesson(nx.id);top()}})}
 
 /* review */
-function review(){Object.keys(TABS).forEach(n=>$("t"+n).setAttribute("aria-pressed",n==="Review"));cur=review;const dd=due().map(it=>({it,v:norm1(S.srs[it.k])})).sort((a,b)=>(recall(a.v)-recall(b.v))||((b.v.L||0)-(a.v.L||0))).slice(0,20).map(x=>x.it);
-const lee=dd.length?weakOld(3).filter(it=>!dd.includes(it)&&(S.srs[it.k].L||0)>=2):[];const d=shuf([...dd,...lee]);
+function review(){Object.keys(TABS).forEach(n=>$("t"+n).setAttribute("aria-pressed",n==="Review"));cur=review;const dd=due().filter(it=>!CHILD_MODE||COURSE_FOR_MODE.some(l=>l.id===it.l)).map(it=>({it,v:norm1(S.srs[it.k])})).sort((a,b)=>(recall(a.v)-recall(b.v))||((b.v.L||0)-(a.v.L||0))).slice(0,CHILD_MODE?8:20).map(x=>x.it);
+const lee=dd.length?weakOld(CHILD_MODE?1:3).filter(it=>!dd.includes(it)&&(S.srs[it.k].L||0)>=2&&(!CHILD_MODE||COURSE_FOR_MODE.some(l=>l.id===it.l))):[];const d=shuf([...dd,...lee]);
 if(!d.length){const nextD=Object.values(S.srs).map(v=>v.d).sort()[0];V.innerHTML=`<h2>Herhalen</h2><p class="lead">${Object.keys(S.srs).length?"Je bent bij. Je volgende herhaling staat op "+(nextD?esc(nextD):"binnenkort")+".":"Woorden komen hier zodra je ze in een les gehad hebt. Ze komen terug vlak voordat je ze zou vergeten: makkelijke woorden steeds later, woorden die je vaak fout doet juist vaker. Bekende woorden oefen je ook in zinnen."}</p><button class="go" id="go">Naar de cursus</button>`;$("go").onclick=()=>tab("Course");return}
 cur=null;const pool=ALLI();const usedR=new Set(d.map(x=>x.k));const ndR=C.filter(x=>doneP(x)>=100).length,ctxP=ndR<10?.4:ndR<30?.55:.7;const qs=d.map(it=>{const v=norm1(S.srs[it.k]);const lp=pool.filter(p=>p.l===it.l).length>=4?pool.filter(p=>p.l===it.l):pool;
-let c=v.s>=3&&Math.random()<ctxP&&ctxFor(it);if(c&&usedR.has(c.k))c=null;if(c){usedR.add(c.k);const q=makeQ(c,pool.filter(p=>p.l===c.l),["build"]);q.for=it.k;q.ctxw=it.lat;return q}
-return makeQ(it,lp,v.s<3?["read","say","type","listen","pic"]:["say","type","build","build",...(ndR>=30?["build"]:[]),"listen"])});
+let c=!CHILD_MODE&&v.s>=3&&Math.random()<ctxP&&ctxFor(it);if(c&&usedR.has(c.k))c=null;if(c){usedR.add(c.k);const q=makeQ(c,pool.filter(p=>p.l===c.l),["build"]);q.for=it.k;q.ctxw=it.lat;return q}
+return makeQ(it,lp,CHILD_MODE?["say","pic","listen"]:v.s<3?["read","say","type","listen","pic"]:["say","type","build","build",...(ndR>=30?["build"]:[]),"listen"])});
 runQuiz({qs,title:"Dagelijkse herhaling",back:()=>tab("Course"),onDone:({right,total,res})=>{res.forEach(r=>grade(r.k,r.ok));S.xp+=right*10;markDay();save();
 V.innerHTML=`<div class="q"><div class="big">Herhaling klaar</div><p>${right} van de ${total} onthouden, +${right*10} XP. Wat je goed wist, komt pas over langere tijd terug; wat je miste, komt vandaag nog en daarna vaker.</p><div class="opts">${due().length?`<button class="go" id="more">Nog ${due().length} herhalen</button>`:""}<button class="opt" id="bk">Terug naar de cursus</button></div></div>`;
 if($("more"))$("more").onclick=review;$("bk").onclick=()=>tab("Course");top()}})}
