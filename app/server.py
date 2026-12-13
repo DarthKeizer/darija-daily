@@ -82,6 +82,8 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 @app.middleware("http")
 async def basic_auth(request: Request, call_next):
+    if request.url.path == "/api/tts-check" and valid_tts_check_token(request):
+        return await call_next(request)
     if PASSWORD:
         ok = False
         h = request.headers.get("authorization", "")
@@ -269,7 +271,7 @@ async def change_own_password(request: Request):
     us[name]["pw"] = hash_pw(new)
     save_json(USERS_F, us)
     # Trek alle bestaande sessies in, ook die van andere apparaten.
-    sess = {k: v for k, v in load_json(SESS_F, {}).items() if v.get("user") != name}
+    sess = {k: v for k, v in load_json(SESS_F, {}).items() if isinstance(v, dict) and v.get("user") != name}
     save_json(SESS_F, sess)
     response = JSONResponse({"ok": True, "reauthenticate": True})
     response.delete_cookie(COOKIE)
