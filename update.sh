@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 OLD=$(git rev-parse HEAD)
 git fetch -q origin
-git reset -q --hard origin/main
+git merge --ff-only -q origin/main
 NEW=$(git rev-parse HEAD)
 if [ "$OLD" != "$NEW" ]; then
   echo "Nieuwe versie: $NEW"
@@ -16,4 +16,9 @@ else
 fi
 # wekelijks testen of de stem nog werkt (resultaat staat op de Voortgang-pagina)
 sleep 5
-curl -s -X POST http://127.0.0.1:8095/api/tts-check || true
+TOKEN=$(sed -n 's/^TTS_CHECK_TOKEN=//p' /opt/darija/.env | tail -n 1)
+if [ -n "$TOKEN" ]; then
+  curl --fail --silent --show-error -X POST -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8095/api/tts-check || echo "TTS-controle mislukt" >&2
+else
+  echo "TTS-checktoken ontbreekt in /opt/darija/.env; controle overgeslagen" >&2
+fi
