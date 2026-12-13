@@ -51,6 +51,12 @@ Elke maand één nieuw niveau, in een nieuw bestand `courseN.js`:
    oefentype of een handigheid), alleen als je die met node/jsdom en de server lokaal kunt testen.
    Niets aan accounts, wachtwoorden, opslagformaat of voortgangssleutels veranderen.
 3. Server-code (`app/server.py`, `install.sh`, `update.sh`) alleen aanpassen als een issue daarom vraagt.
+4. Leren uit onderzoek: zoek met web search naar recent onderzoek over taal leren en geheugen (bijvoorbeeld spaced
+   repetition/FSRS, retrieval practice, interleaving, dual coding, desirable difficulties, luistervaardigheid,
+   tweede-taalverwerving bij kinderen). Kies hoogstens één inzicht dat de app nog niet gebruikt en dat als kleine
+   verbetering past (dit mag de verbetering van stap 2 zijn). Noem de bron (link) in de commit en in het bericht
+   aan Halil, in één zin uitgelegd. Houd de sectie "Leerlogica" hieronder bij. Geen hypes of losse blogs als bron:
+   liefst peer-reviewed onderzoek of een overzichtsartikel.
 
 ## Server: accounts
 
