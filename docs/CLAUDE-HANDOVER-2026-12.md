@@ -1,7 +1,7 @@
 # Darija Daily – onafhankelijke review en overdracht
 
-**Datum:** 13 december 2026  
-**Werkbranch:** `review/improvements-dec-2026`  
+**Datum:** 13 december 2026
+**Werkbranch:** `review/improvements-dec-2026`
 **Status:** wijzigingen staan op een aparte branch; `main` is niet rechtstreeks aangepast.
 
 ## Samenvatting
