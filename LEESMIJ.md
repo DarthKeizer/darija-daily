@@ -14,7 +14,8 @@ Voor de stem heb je **niets** nodig. Let op: dit is de voorleesdienst die Edge z
 
 De **gesprekspartner** (Praten) is optioneel:
 - Gratis: gebruik de Praten-tab in de claude.ai-versie.
-- Of op de server: maak een nieuwe OpenRouter-sleutel en kies op openrouter.ai/models een gratis model (naam eindigt op `:free`). Zet sleutel en modelnaam in `.env`. Gratis modellen hebben een daglimiet en zijn minder goed in Darija.
+- Op de server met Google Gemini (gratis, ruime limiet): maak een sleutel op aistudio.google.com (Get API key) en zet die in `.env` achter `GEMINI_API_KEY=`.
+- Daarnaast of in plaats daarvan OpenRouter: Gemini wordt eerst geprobeerd, en als het dagquotum op is gaat het gesprek vanzelf verder via OpenRouter. Maak een nieuwe OpenRouter-sleutel en kies op openrouter.ai/models een gratis model (naam eindigt op `:free`). Zet sleutel en modelnaam in `.env`. Gratis modellen hebben een daglimiet en zijn minder goed in Darija.
 
 ## 2. Installeren (vanuit GitHub, dan werkt hij zichzelf bij)
 

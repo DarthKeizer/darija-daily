@@ -29,6 +29,10 @@ for d in (AUDIO, PROG):
 
 OR_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 OR_MODEL = os.getenv("OPENROUTER_MODEL", "").strip()
+# Gesprekspartner via Google Gemini (gratis sleutel van aistudio.google.com). Wordt eerst geprobeerd;
+# is het dagquotum op of lukt het niet, dan gaat het verder via OpenRouter (als dat is ingesteld).
+GEMINI_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODELS = [m.strip() for m in os.getenv("GEMINI_MODEL", "gemini-flash-latest,gemini-flash-lite-latest").split(",") if m.strip()]
 AZ_KEY = os.getenv("AZURE_SPEECH_KEY", "").strip()
 AZ_REGION = os.getenv("AZURE_SPEECH_REGION", "westeurope").strip()
 VOICE = os.getenv("AZURE_VOICE", "ar-MA-MounaNeural").strip()
@@ -112,7 +116,7 @@ def config():
         st = json.loads(STATUS_F.read_text())
     except Exception:
         pass
-    return {"chat": OR_KEY != "" and OR_MODEL != "", "tts": has_audio, "tts_status": st,
+    return {"chat": GEMINI_KEY != "" or (OR_KEY != "" and OR_MODEL != ""), "tts": has_audio, "tts_status": st,
             "audio_files": len(list(AUDIO.glob("*.mp3")))}
 
 
@@ -423,15 +427,44 @@ async def tts_check(request: Request):
     return st
 
 
+async def chat_gemini(c: httpx.AsyncClient, prompt: str) -> str | None:
+    """Probeer de Gemini-modellen op volgorde. Geeft None als geen enkel lukt (quotum op, storing)."""
+    for m in GEMINI_MODELS:
+        try:
+            r = await c.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                headers={"x-goog-api-key": GEMINI_KEY},
+                json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                      "generationConfig": {"maxOutputTokens": 2000}},
+            )
+            if r.status_code >= 400:
+                print(f"Gemini {m}: {r.status_code} {r.text[:200]}", flush=True)
+                continue
+            parts = r.json()["candidates"][0]["content"]["parts"]
+            text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+            if text.strip():
+                return text
+        except Exception as e:
+            print(f"Gemini {m}: {e}", flush=True)
+    return None
+
+
 @app.post("/api/chat")
 async def chat(request: Request):
-    if not OR_KEY or not OR_MODEL:
-        raise HTTPException(503, "Geen OpenRouter-sleutel of model ingesteld")
+    has_or = OR_KEY != "" and OR_MODEL != ""
+    if not GEMINI_KEY and not has_or:
+        raise HTTPException(503, "Geen Gemini- of OpenRouter-sleutel ingesteld")
     body = await request.json()
     prompt = str(body.get("prompt", ""))[:20000]
     if not prompt:
         raise HTTPException(400)
     async with httpx.AsyncClient(timeout=90) as c:
+        if GEMINI_KEY:
+            text = await chat_gemini(c, prompt)
+            if text:
+                return {"text": text}
+            if not has_or:
+                raise HTTPException(429)
         r = await c.post(
             "https://openrouter.ai/api/v1/chat/completions",
             headers={"Authorization": f"Bearer {OR_KEY}", "X-Title": "Darija daily"},
