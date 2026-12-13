@@ -24,8 +24,12 @@ WEB = BASE / "web"
 DATA = pathlib.Path(os.getenv("DATA_DIR", "/var/lib/darija"))
 AUDIO = DATA / "audio"
 PROG = DATA / "progress"
+DATA.mkdir(parents=True, exist_ok=True)
+os.chmod(DATA, 0o700)
 for d in (AUDIO, PROG):
     d.mkdir(parents=True, exist_ok=True)
+    # Voortgang, accounts en audiocache zijn privédata.
+    os.chmod(d, 0o700)
 
 OR_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 OR_MODEL = os.getenv("OPENROUTER_MODEL", "").strip()
@@ -38,10 +42,13 @@ AZ_REGION = os.getenv("AZURE_SPEECH_REGION", "westeurope").strip()
 VOICE = os.getenv("AZURE_VOICE", "ar-MA-MounaNeural").strip()
 RATE = os.getenv("AZURE_RATE", "-10%").strip()
 PASSWORD = os.getenv("APP_PASSWORD", "").strip()
+TTS_CHECK_TOKEN = os.getenv("TTS_CHECK_TOKEN", "").strip()
+SESSION_TTL = 30 * 24 * 60 * 60  # 30 dagen, zowel server- als browserzijde.
 # Stem: "edge" (gratis, Marokkaanse stem Mouna, geen account), "openrouter" (OpenAI-stem, kost credits) of "azure"
 TTS_PROVIDER = os.getenv("TTS_PROVIDER", "edge").strip().lower()
 EDGE_VOICE = os.getenv("EDGE_VOICE", "ar-MA-MounaNeural").strip()
 EDGE_RATE = os.getenv("EDGE_RATE", "-10%").strip()
+RETIRED_TTS_TEXT: set[str] = set()  # Arabische teksten die nooit (meer) audio krijgen
 OR_TTS_MODEL = os.getenv("OPENROUTER_TTS_MODEL", "openai/gpt-4o-mini-tts-2025-12-15").strip()
 OR_TTS_VOICE = os.getenv("OPENROUTER_TTS_VOICE", "coral").strip()
 OR_TTS_STYLE = os.getenv(
@@ -53,16 +60,17 @@ OR_TTS_STYLE = os.getenv(
 
 
 def use_azure() -> bool:
-    return TTS_PROVIDER == "azure" and AZ_KEY != ""
+    # Betaalde TTS-providers zijn bewust uitgeschakeld: deze installatie blijft gratis.
+    return False
 
 
 def use_openrouter_tts() -> bool:
-    return TTS_PROVIDER == "openrouter" and OR_KEY != ""
+    return False
 
 
 def use_edge() -> bool:
-    # gratis stem; ook als terugval wanneer de gekozen dienst geen sleutel heeft
-    return TTS_PROVIDER == "edge" or not (use_azure() or use_openrouter_tts())
+    # De gratis Edge-stem is de enige ondersteunde TTS-provider.
+    return True
 
 
 # Latijnse uitspraak bij elke Arabische zin, als hint voor de stem
@@ -70,13 +78,17 @@ PRON = {}
 _item = re.compile(r'\["((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)"\]')
 for _f in sorted(WEB.glob("course*.js")):
     for _ar, _lat, _nl in _item.findall(_f.read_text(encoding="utf-8")):
-        PRON.setdefault(_ar.replace("…", "").strip(), _lat.replace("…", "").strip())
+        clean_ar = _ar.replace("…", "").strip()
+        if clean_ar not in RETIRED_TTS_TEXT:
+            PRON.setdefault(clean_ar, _lat.replace("…", "").strip())
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.middleware("http")
 async def basic_auth(request: Request, call_next):
+    if request.url.path in ("/api/tts", "/api/tts-check") and valid_tts_check_token(request):
+        return await call_next(request)
     if PASSWORD:
         ok = False
         h = request.headers.get("authorization", "")
@@ -156,14 +168,31 @@ def check_pw(pw: str, stored: str) -> bool:
 
 
 def users() -> dict:
-    return load_json(USERS_F, {})
+    # Alleen een ontbrekend bestand betekent "nog geen accounts". Een bestaand maar
+    # corrupt bestand mag nooit stilzwijgend de app terugzetten naar open toegang.
+    if not USERS_F.exists():
+        return {}
+    try:
+        data = json.loads(USERS_F.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Kan accounts niet veilig lezen: {USERS_F}") from exc
+    if not isinstance(data, dict):
+        raise RuntimeError(f"Accountsbestand heeft ongeldig formaat: {USERS_F}")
+    return data
 
 
 def current_user(request: Request):
     tok = request.cookies.get(COOKIE)
     if not tok:
         return None
-    name = load_json(SESS_F, {}).get(tok, {}).get("user")
+    session = load_json(SESS_F, {}).get(tok)
+    if not isinstance(session, dict):
+        return None
+    created = session.get("t")
+    now = int(time.time())
+    if not isinstance(created, int) or created > now + 300 or now - created > SESSION_TTL:
+        return None
+    name = session.get("user")
     return name if name in users() else None
 
 
@@ -174,10 +203,22 @@ def is_admin(name) -> bool:
 PUBLIC = {"/login.html", "/api/login", "/favicon.ico"}
 
 
+def valid_tts_check_token(request: Request) -> bool:
+    if not TTS_CHECK_TOKEN:
+        return False
+    auth = request.headers.get("authorization", "")
+    if not auth.startswith("Bearer "):
+        return False
+    return secrets.compare_digest(auth[7:].strip(), TTS_CHECK_TOKEN)
+
+
 @app.middleware("http")
 async def session_auth(request: Request, call_next):
-    local_tts = request.url.path in ("/api/tts", "/api/tts-check") and request.client and request.client.host in ("127.0.0.1", "::1")
-    if users() and request.url.path not in PUBLIC and not local_tts and not current_user(request):
+    # Alleen de healthcheck mag met een aparte, sterke server-token zonder sessie.
+    # De gewone /api/tts-route blijft altijd onder account-authenticatie vallen.
+    # Het audio-script (pregenerate.py) en de healthcheck gebruiken dezelfde servertoken.
+    internal_tts_check = request.url.path in ("/api/tts", "/api/tts-check") and valid_tts_check_token(request)
+    if users() and request.url.path not in PUBLIC and not internal_tts_check and not current_user(request):
         if request.url.path.startswith("/api/"):
             return JSONResponse({"detail": "niet ingelogd"}, status_code=401)
         return Response(status_code=303, headers={"Location": "/login.html"})
@@ -194,10 +235,12 @@ async def login(request: Request):
         raise HTTPException(401, "Naam of wachtwoord klopt niet")
     tok = secrets.token_urlsafe(32)
     sess = load_json(SESS_F, {})
-    sess[tok] = {"user": name, "t": int(time.time())}
+    now = int(time.time())
+    sess = {k: v for k, v in sess.items() if isinstance(v, dict) and isinstance(v.get("t"), int) and now - v["t"] <= SESSION_TTL}
+    sess[tok] = {"user": name, "t": now}
     save_json(SESS_F, sess)
     r = JSONResponse({"ok": True})
-    r.set_cookie(COOKIE, tok, max_age=365 * 86400, httponly=True, samesite="lax")
+    r.set_cookie(COOKIE, tok, max_age=SESSION_TTL, httponly=True, samesite="lax", secure=request.url.scheme == "https")
     return r
 
 
@@ -233,7 +276,12 @@ async def change_own_password(request: Request):
         raise HTTPException(400, "Kies minstens 6 tekens")
     us[name]["pw"] = hash_pw(new)
     save_json(USERS_F, us)
-    return {"ok": True}
+    # Trek alle bestaande sessies in, ook die van andere apparaten.
+    sess = {k: v for k, v in load_json(SESS_F, {}).items() if isinstance(v, dict) and v.get("user") != name}
+    save_json(SESS_F, sess)
+    response = JSONResponse({"ok": True, "reauthenticate": True})
+    response.delete_cookie(COOKIE)
+    return response
 
 
 def require_admin(request: Request) -> str:
@@ -318,6 +366,7 @@ async def put_progress(user: str, request: Request):
     f = PROG / f"{progress_owner(request, user, True)}.json"
     tmp = f.with_suffix(".tmp")
     tmp.write_bytes(body)
+    os.chmod(tmp, 0o600)
     tmp.replace(f)
     return {"ok": True}
 
@@ -387,6 +436,8 @@ async def tts(t: str):
     text = t.replace("…", "").strip()[:300]
     if not text:
         raise HTTPException(400)
+    if text in RETIRED_TTS_TEXT:
+        raise HTTPException(410, "Deze oude cursusvorm is uitgefaseerd.")
     f = AUDIO / f"{audio_key(text)}.mp3"
     if not f.exists():
         if not (use_edge() or use_azure() or use_openrouter_tts()):
@@ -408,8 +459,10 @@ async def tts(t: str):
 
 @app.post("/api/tts-check")
 async def tts_check(request: Request):
-    """Test of de stem nog werkt (zonder cache). Alleen vanaf de server zelf."""
-    if not (request.client and request.client.host in ("127.0.0.1", "::1")):
+    """Test de stem met een aparte token; loopback-IP is geen betrouwbare auth achter een proxy."""
+    if not TTS_CHECK_TOKEN:
+        raise HTTPException(503, "TTS-checktoken is niet ingesteld")
+    if not valid_tts_check_token(request):
         raise HTTPException(403)
     provider = "edge" if use_edge() else ("azure" if use_azure() else "openrouter")
     try:
@@ -423,7 +476,7 @@ async def tts_check(request: Request):
     except Exception as e:
         ok, err = False, str(e)[:300]
     st = {"ok": ok, "provider": provider, "checked": time.strftime("%Y-%m-%d %H:%M"), "error": err}
-    STATUS_F.write_text(json.dumps(st))
+    save_json(STATUS_F, st)
     return st
 
 
@@ -451,9 +504,9 @@ async def chat_gemini(c: httpx.AsyncClient, prompt: str) -> str | None:
 
 @app.post("/api/chat")
 async def chat(request: Request):
-    has_or = OR_KEY != "" and OR_MODEL != ""
+    has_or = OR_KEY != "" and OR_MODEL.endswith(":free")
     if not GEMINI_KEY and not has_or:
-        raise HTTPException(503, "Geen Gemini- of OpenRouter-sleutel ingesteld")
+        raise HTTPException(503, "Geen bruikbare gratis chatprovider ingesteld. OpenRouter-modellen moeten eindigen op :free.")
     body = await request.json()
     prompt = str(body.get("prompt", ""))[:20000]
     if not prompt:

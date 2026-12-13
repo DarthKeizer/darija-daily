@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+python3 - <<'PY'
+from pathlib import Path
+for name in ("app/server.py", "tools/pregenerate.py", "tools/users.py"):
+    source = Path(name).read_text(encoding="utf-8")
+    compile(source, name, "exec")
+    print(f"Python syntax OK: {name}")
+PY
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node.js ontbreekt: JavaScript-tests overgeslagen. Gebruik de GitHub Actions-controle of installeer Node.js."
+  exit 0
+fi
+
+bash -n install.sh update.sh tests/check.sh
+node tests/check_course.js
+for file in app/web/course*.js; do
+  node --check "$file"
+done
+git diff --check origin/main...HEAD
+echo "Alle lokale controles geslaagd."

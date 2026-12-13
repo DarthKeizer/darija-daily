@@ -357,7 +357,7 @@ window.COURSE=[
 {lv:2,id:"body",t:"Lichaam & gezondheid",ar:"الصحة",w:[
 ["راسي","rasi","Mijn hoofd"],
 ["كرشي","kershi","Mijn buik"],
-["ضهري","dahri","Mijn rug"],
+["ظهري","dahri","Mijn rug"],
 ["يدي","yddi","Mijn hand"],
 ["رجلي","rejli","Mijn been, mijn voet"],
 ["عينيا","3iniya","Mijn ogen"],

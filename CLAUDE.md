@@ -50,13 +50,17 @@ Elke maand één nieuw niveau, in een nieuw bestand `courseN.js`:
 2. Doe daarnaast hoogstens één kleine, duidelijke verbetering aan de app (bijvoorbeeld een nieuw
    oefentype of een handigheid), alleen als je die met node/jsdom en de server lokaal kunt testen.
    Niets aan accounts, wachtwoorden, opslagformaat of voortgangssleutels veranderen.
-3. Server-code (`app/server.py`, `install.sh`, `update.sh`) alleen aanpassen als een issue daarom vraagt.
+3. Server-code (`app/server.py`, `install.sh`, `update.sh`) alleen aanpassen als een issue daarom vraagt of als een goed onderbouwde beveiligings-/betrouwbaarheidsfout dat noodzakelijk maakt. Documenteer zo'n wijziging en test de deployscripts.
 4. Leren uit onderzoek: zoek met web search naar recent onderzoek over taal leren en geheugen (bijvoorbeeld spaced
    repetition/FSRS, retrieval practice, interleaving, dual coding, desirable difficulties, luistervaardigheid,
    tweede-taalverwerving bij kinderen). Kies hoogstens één inzicht dat de app nog niet gebruikt en dat als kleine
    verbetering past (dit mag de verbetering van stap 2 zijn). Noem de bron (link) in de commit en in het bericht
    aan Halil, in één zin uitgelegd. Houd de sectie "Leerlogica" hieronder bij. Geen hypes of losse blogs als bron:
    liefst peer-reviewed onderzoek of een overzichtsartikel.
+
+## Reviewoverdracht december 2026
+
+Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit document beschrijft de gemaakte wijzigingen, onderzoeksinzichten, compatibiliteitsregels, tests en resterende aandachtspunten. Voer de controles uit met `bash tests/check.sh` en `node tools/check.js`.
 
 ## Server: accounts
 
@@ -70,6 +74,8 @@ Elke maand één nieuw niveau, in een nieuw bestand `courseN.js`:
 staat in `/var/lib/darija/tts_status.json` en op `voortgang.html` voor de beheerder.
 
 ## Leerlogica (niet zomaar wijzigen)
+
+- Gebruik `hear` (audio zonder tekst) niet standaard: de betrouwbaarheid van Darija-uitspraak door de computerstem moet eerst door een moedertaalspreker zijn bevestigd. `listen` toont tekst en laat tegelijk luisterbegrip oefenen.
 
 - Geheugenmodel per item in `S.srs[key]`: `s` stabiliteit (dagen), `D` moeilijkheid 1-10, `L` aantal fouten,
   `t` laatste herhaling, `d` volgende datum, `b` reeks goed. Gebaseerd op FSRS: kans op onthouden
