@@ -35,7 +35,7 @@ echo "== Python-omgeving"
 echo "== Commando darija-users"
 cat > /usr/local/bin/darija-users <<EOF
 #!/bin/sh
-exec runuser -u darija -- env DATA_DIR=$DATA $DEST/venv/bin/python $DEST/tools/users.py "\$@"
+exec sudo -u darija env DATA_DIR=$DATA $DEST/venv/bin/python $DEST/tools/users.py "\$@"
 EOF
 chmod 755 /usr/local/bin/darija-users
 
