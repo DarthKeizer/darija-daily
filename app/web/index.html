@@ -191,7 +191,7 @@ const dayN=x=>Math.round(new Date(x+"T12:00:00").getTime()/864e5);
 const norm1=v=>{if(v.s==null){v.s=Math.max(.5,INT[v.b||0]||.5);v.D=5;v.L=0;v.t=v.t||v.d}return v};
 const recall=v=>{norm1(v);const t=Math.max(0,dayN(today())-dayN(v.t||today()));return 1/(1+t/(9*v.s))};
 const due=()=>{const m=byKey(),t=today();return Object.entries(S.srs).filter(([k,v])=>m[k]&&v.d<=t).map(([k])=>m[k])};
-const known=()=>{const m=byKey();return Object.entries(S.srs).filter(([k,v])=>m[k]&&v.b>=2).length};
+const known=()=>{const m=byKey();return Object.entries(S.srs).filter(([k,v])=>m[k]&&v.b>=2&&(!CHILD_MODE||COURSE_FOR_MODE.some(l=>l.id===m[k].l))).length};
 const grade=(k,ok)=>{const v=norm1(S.srs[k]||{b:0,d:today()});const R=recall(v);
 if(ok){v.s=Math.min(365,v.s*(1+1.6*(11-v.D)/10*(1+2*(1-R)))+.5);v.D=Math.max(1,v.D-.3);v.b=Math.min((v.b||0)+1,7)}
 else{v.L=(v.L||0)+1;v.D=Math.min(10,v.D+1.5);v.s=Math.max(.5,v.s*.3);v.b=0}
@@ -212,7 +212,7 @@ const markDay=()=>{if(!S.days.includes(today()))S.days.push(today())};
 const streak=()=>{let n=0;const d=new Date();if(!S.days.includes(ds(d)))d.setDate(d.getDate()-1);while(S.days.includes(ds(d))){n++;d.setDate(d.getDate()-1)}return n};
 const doneP=l=>Math.round(items(l).filter(i=>S.srs[i.k]).length/l.w.length*100);
 const nextLesson=()=>{const available=COURSE_FOR_MODE;return available.find(l=>doneP(l)<100)||available[available.length-1]||C[0]};
-function stats(){$("sStreak").textContent=streak();$("sXp").textContent=S.xp;$("sWords").textContent=known();$("sDue").textContent=due().length}
+function stats(){$("sStreak").textContent=streak();$("sXp").textContent=S.xp;$("sWords").textContent=known();$("sDue").textContent=due().filter(it=>!CHILD_MODE||COURSE_FOR_MODE.some(l=>l.id===it.l)).length}
 
 /* storage */
 let DOC=null,wt=null;
@@ -327,7 +327,7 @@ $("ag").onclick=()=>practice(l);$("bk").onclick=home;if($("nx"))$("nx").onclick=
 /* review */
 function review(){Object.keys(TABS).forEach(n=>$("t"+n).setAttribute("aria-pressed",n==="Review"));cur=review;const dd=due().filter(it=>!CHILD_MODE||COURSE_FOR_MODE.some(l=>l.id===it.l)).map(it=>({it,v:norm1(S.srs[it.k])})).sort((a,b)=>(recall(a.v)-recall(b.v))||((b.v.L||0)-(a.v.L||0))).slice(0,CHILD_MODE?8:20).map(x=>x.it);
 const lee=dd.length?weakOld(CHILD_MODE?1:3).filter(it=>!dd.includes(it)&&(S.srs[it.k].L||0)>=2&&(!CHILD_MODE||COURSE_FOR_MODE.some(l=>l.id===it.l))):[];const d=shuf([...dd,...lee]);
-if(!d.length){const nextD=Object.values(S.srs).map(v=>v.d).sort()[0];V.innerHTML=`<h2>Herhalen</h2><p class="lead">${Object.keys(S.srs).length?"Je bent bij. Je volgende herhaling staat op "+(nextD?esc(nextD):"binnenkort")+".":"Woorden komen hier zodra je ze in een les gehad hebt. Ze komen terug vlak voordat je ze zou vergeten: makkelijke woorden steeds later, woorden die je vaak fout doet juist vaker. Bekende woorden oefen je ook in zinnen."}</p><button class="go" id="go">Naar de cursus</button>`;$("go").onclick=()=>tab("Course");return}
+if(!d.length){const nextD=Object.entries(S.srs).filter(([k])=>!CHILD_MODE||COURSE_FOR_MODE.some(l=>l.id===k.split("|")[0])).map(([,v])=>v.d).sort()[0];V.innerHTML=`<h2>Herhalen</h2><p class="lead">${Object.keys(S.srs).length?"Je bent bij. Je volgende herhaling staat op "+(nextD?esc(nextD):"binnenkort")+".":"Woorden komen hier zodra je ze in een les gehad hebt. Ze komen terug vlak voordat je ze zou vergeten: makkelijke woorden steeds later, woorden die je vaak fout doet juist vaker. Bekende woorden oefen je ook in zinnen."}</p><button class="go" id="go">Naar de cursus</button>`;$("go").onclick=()=>tab("Course");return}
 cur=null;const pool=ALLI();const usedR=new Set(d.map(x=>x.k));const ndR=C.filter(x=>doneP(x)>=100).length,ctxP=ndR<10?.4:ndR<30?.55:.7;const qs=d.map(it=>{const v=norm1(S.srs[it.k]);const lp=pool.filter(p=>p.l===it.l).length>=4?pool.filter(p=>p.l===it.l):pool;
 let c=!CHILD_MODE&&v.s>=3&&Math.random()<ctxP&&ctxFor(it);if(c&&usedR.has(c.k))c=null;if(c){usedR.add(c.k);const q=makeQ(c,pool.filter(p=>p.l===c.l),["build"]);q.for=it.k;q.ctxw=it.lat;return q}
 return makeQ(it,lp,CHILD_MODE?["say","pic","listen"]:v.s<3?["read","say","type","listen","pic"]:["say","type","build","build",...(ndR>=30?["build"]:[]),"listen"])});
