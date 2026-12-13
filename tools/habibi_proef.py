@@ -62,6 +62,9 @@ def find_reference(work: pathlib.Path):
     """Zoek een schone voorbeeldopname (3-6 s) met exact transcript."""
     if os.environ.get("REF_WAV") and os.environ.get("REF_TEXT"):
         return os.environ["REF_WAV"], os.environ["REF_TEXT"], "eigen opname"
+    cw, ct = work / "stem.wav", work / "stem.txt"
+    if cw.exists() and ct.exists():
+        return str(cw), ct.read_text(encoding="utf-8").strip(), "echte Marokkaanse stem (" + os.environ.get("STEM", "F4") + ")"
     from huggingface_hub import HfApi, hf_hub_download
 
     api = HfApi()
@@ -98,9 +101,9 @@ def _from_dataset(api, work):
     import soundfile as sf
     from huggingface_hub import hf_hub_download
 
-    for ds in ("Jip7e/doda-darija-cosyvoice2",):
+    for ds in ("atlasia/DODa-audio-dataset", "Jip7e/doda-darija-cosyvoice2"):
         dfiles = [f for f in api.list_repo_files(ds, repo_type="dataset") if f.endswith(".parquet")]
-        for pf in sorted(dfiles)[:2]:
+        for pf in sorted(dfiles):
             table = pq.read_table(hf_hub_download(ds, pf, repo_type="dataset"))
             cols = table.column_names
             audio_col = next((c for c in cols if "audio" in c.lower() or "wav" in c.lower()), None)
@@ -113,6 +116,13 @@ def _from_dataset(api, work):
             text_cols = sorted((c for c in cols if c != audio_col), key=score, reverse=True)
             if not text_cols or score(text_cols[0]) == 0:
                 continue
+            spk = os.environ.get("STEM", "F4")
+            want = GOLDEN.get(spk, "")
+            if "darija_Arab_new" in cols:
+                text_cols = ["darija_Arab_new"] + [c for c in text_cols if c != "darija_Arab_new"]
+                rows = table.to_pylist()
+                hit = [r for r in rows if (r.get("darija_Arab_new") or "").strip() == want]
+                rows = hit + rows if hit else []
             for r in rows:
                 a, t = r.get(audio_col), r.get(text_cols[0])
                 if not isinstance(a, dict) or not a.get("bytes") or not isinstance(t, str):
@@ -121,9 +131,10 @@ def _from_dataset(api, work):
                     data, sr = sf.read(io.BytesIO(a["bytes"]))
                 except Exception:  # noqa: BLE001
                     continue
-                if 3.5 <= len(data) / sr <= 6.0 and len(t.split()) >= 4:
-                    ref = work / "voorbeeld.wav"
+                if t.strip() == want or (3.5 <= len(data) / sr <= 6.0 and len(t.split()) >= 4):
+                    ref = work / "stem.wav"
                     sf.write(ref, data, sr)
+                    (work / "stem.txt").write_text(t.strip(), encoding="utf-8")
                     print(f"Voorbeeldstem uit {ds}: {t}")
                     return str(ref), t.strip(), "echte Marokkaanse opname uit de trainingsdata"
     return None
@@ -154,7 +165,10 @@ def main():
     model = load_model(DiT, cfg, ckpt, vocab_file=vocab, device=dev)
     vocoder = load_vocoder("vocos", device=dev)
 
-    ref_wav, ref_text, ref_src = find_reference(out)
+    # gedeelde voorbeeldstem: de nachtelijke taak gebruikt dezelfde (stem.wav/stem.txt)
+    work = pathlib.Path(os.environ.get("HABIBI_DIR", "/opt/darija-habibi"))
+    work.mkdir(parents=True, exist_ok=True)
+    ref_wav, ref_text, ref_src = find_reference(work)
     ref_audio, ref_text = preprocess_ref_audio_text(ref_wav, ref_text)
 
     rows = []
