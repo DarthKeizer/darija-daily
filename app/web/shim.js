@@ -21,7 +21,7 @@ window.PREFER_TTS = true;
     const who = document.createElement("span");
     who.textContent = m.name ? "Ingelogd als " + m.name + " · " : "";
     const a = document.createElement("a");
-    a.href = "voortgang.html"; a.textContent = "Voortgang" + (m.admin ? " en accounts" : "");
+    a.href = "voortgang.html"; a.textContent = m.admin ? "Beheer: iedereen en accounts" : "Mijn voortgang";
     a.style.cssText = "color:#e0663f;font-weight:700";
     p.append(who, a);
     if (m.name) {
