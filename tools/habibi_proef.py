@@ -154,7 +154,7 @@ def _from_dataset(api, work):
 def main():
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/opt/darija/app/web/proef")
     web = pathlib.Path(os.environ.get("WEB_DIR", str(out.parent)))
-    n = int(os.environ.get("N", "20"))
+    n = int(os.environ.get("N", "5"))
     out.mkdir(parents=True, exist_ok=True)
     sentences = pick_sentences(course_items(web), n)
     print(f"{len(sentences)} zinnen gekozen")
