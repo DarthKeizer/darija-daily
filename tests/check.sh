@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+PYTHON="${PYTHON:-python3}"
 
-python3 - <<'PY'
+"$PYTHON" - <<'PY'
 from pathlib import Path
-for name in ("app/server.py", "tools/pregenerate.py", "tools/users.py"):
+for name in ("app/server.py", "tools/pregenerate.py", "tools/users.py", "tests/test_server.py"):
     source = Path(name).read_text(encoding="utf-8")
     compile(source, name, "exec")
     print(f"Python syntax OK: {name}")
@@ -16,6 +17,7 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 bash -n install.sh update.sh tests/check.sh
+"$PYTHON" -m unittest tests/test_server.py
 node tests/check_course.js
 for file in app/web/course*.js; do
   node --check "$file"
