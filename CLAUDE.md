@@ -58,3 +58,12 @@ Elke maand één nieuw niveau, in een nieuw bestand `courseN.js`:
 
 `update.sh` test elke week met `POST /api/tts-check` (alleen vanaf localhost) of de stem nog werkt; het resultaat
 staat in `/var/lib/darija/tts_status.json` en op `voortgang.html` voor de beheerder.
+
+## Leerlogica (niet zomaar wijzigen)
+
+- Geheugenmodel per item in `S.srs[key]`: `s` stabiliteit (dagen), `D` moeilijkheid 1-10, `L` aantal fouten,
+  `t` laatste herhaling, `d` volgende datum, `b` reeks goed. Gebaseerd op FSRS: kans op onthouden
+  R=(1+t/(9s))^-1, volgende herhaling na s dagen. Fout: L+1, D omhoog, s ×0,3, vandaag terug.
+- Een les-ronde: 8 nieuwe items, elk twee keer (herkennen, later produceren), plus 3-4 oude items
+  (zwakste eerst, `weakOld`) ertussen. Fout gemaakte items komen 5 vragen later terug, max. 2 keer.
+- Bekende losse woorden worden in Herhalen soms als zin geoefend (`ctxFor`).
