@@ -749,7 +749,7 @@ window.COURSE=[
 ["الطريق طويلة","ttri9 twila","Het is een lange weg"],
 ["شحال من ساعة؟","sh7al mn sa3a?","Hoeveel uur?"],
 ["وصلنا","wselna","We zijn er"],
-["الجمارك","ddiwana","De douane"],
+["الديوانة","ddiwana","De douane"],
 ["الصرف","ssarf","Geld wisselen / wisselgeld"],
 ["بغيت نصرف الأورو","bghit nsarref luru","Ik wil euro's wisselen"],
 ["رحلة زوينة","ri7la zwina","Goede reis"]]},
