@@ -94,7 +94,7 @@ De oude hoestterm is bewust niet uit het cursusbestand verwijderd: dat zou tegen
 ## 7. Tests en validatie
 
 Uitgevoerd tijdens deze review op de actuele branch:
-- Alle zes cursusbestanden geladen in een JavaScript VM: 133 lessen en 3008 oorspronkelijke items; de oude hoest-entry bleef aanwezig en er is een nieuwe vervangende vorm toegevoegd.
+- Alle zes cursusbestanden geladen in een JavaScript VM: 133 lessen; 3006 items op main en 3008 op deze branch (+2 nieuwe woordvormen). De oude hoest-entry bleef aanwezig.
 - Geen dubbele Latijnse vormen binnen een les.
 - Geen verkeerd gevormde woordrecords.
 - Het inline JavaScript in `index.html` parseert in V8.
