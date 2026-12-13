@@ -30,7 +30,7 @@ chown root:darija "$DEST/.env"; chmod 640 "$DEST/.env"
 echo "== Python-omgeving"
 [ -d "$DEST/venv" ] || python3 -m venv "$DEST/venv"
 "$DEST/venv/bin/pip" install -q --upgrade pip
-"$DEST/venv/bin/pip" install -q "fastapi==0.115.6" "uvicorn==0.34.0" "httpx==0.28.1"
+"$DEST/venv/bin/pip" install -q "fastapi==0.115.6" "uvicorn==0.34.0" "httpx==0.28.1" "edge-tts==7.4.2"
 
 echo "== Systemd-service"
 cat > /etc/systemd/system/darija.service <<EOF

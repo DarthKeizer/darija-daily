@@ -26,14 +26,16 @@ for d in (AUDIO, PROG):
     d.mkdir(parents=True, exist_ok=True)
 
 OR_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
-OR_MODEL = os.getenv("OPENROUTER_MODEL", "anthropic/claude-sonnet-4.5").strip()
+OR_MODEL = os.getenv("OPENROUTER_MODEL", "").strip()
 AZ_KEY = os.getenv("AZURE_SPEECH_KEY", "").strip()
 AZ_REGION = os.getenv("AZURE_SPEECH_REGION", "westeurope").strip()
 VOICE = os.getenv("AZURE_VOICE", "ar-MA-MounaNeural").strip()
 RATE = os.getenv("AZURE_RATE", "-10%").strip()
 PASSWORD = os.getenv("APP_PASSWORD", "").strip()
-# Stem: "openrouter" (OpenAI-stem via je OpenRouter-sleutel) of "azure"
-TTS_PROVIDER = os.getenv("TTS_PROVIDER", "openrouter").strip().lower()
+# Stem: "edge" (gratis, Marokkaanse stem Mouna, geen account), "openrouter" (OpenAI-stem, kost credits) of "azure"
+TTS_PROVIDER = os.getenv("TTS_PROVIDER", "edge").strip().lower()
+EDGE_VOICE = os.getenv("EDGE_VOICE", "ar-MA-MounaNeural").strip()
+EDGE_RATE = os.getenv("EDGE_RATE", "-10%").strip()
 OR_TTS_MODEL = os.getenv("OPENROUTER_TTS_MODEL", "openai/gpt-4o-mini-tts-2025-12-15").strip()
 OR_TTS_VOICE = os.getenv("OPENROUTER_TTS_VOICE", "coral").strip()
 OR_TTS_STYLE = os.getenv(
@@ -48,8 +50,12 @@ def use_azure() -> bool:
     return TTS_PROVIDER == "azure" and AZ_KEY != ""
 
 
+def use_edge() -> bool:
+    return TTS_PROVIDER == "edge"
+
+
 def use_openrouter_tts() -> bool:
-    return not use_azure() and OR_KEY != ""
+    return TTS_PROVIDER == "openrouter" and OR_KEY != ""
 
 
 # Latijnse uitspraak bij elke Arabische zin, als hint voor de stem
@@ -83,7 +89,9 @@ def safe(name: str) -> str:
 
 
 def audio_key(text: str) -> str:
-    if use_azure():
+    if use_edge():
+        sig = f"edge|{EDGE_VOICE}|{EDGE_RATE}"
+    elif use_azure():
         sig = f"{VOICE}|{RATE}"
     else:
         sig = f"or|{OR_TTS_MODEL}|{OR_TTS_VOICE}|{OR_TTS_STYLE}"
@@ -92,8 +100,8 @@ def audio_key(text: str) -> str:
 
 @app.get("/api/config")
 def config():
-    has_audio = use_azure() or use_openrouter_tts() or any(AUDIO.glob("*.mp3"))
-    return {"chat": OR_KEY != "", "tts": has_audio}
+    has_audio = use_edge() or use_azure() or use_openrouter_tts() or any(AUDIO.glob("*.mp3"))
+    return {"chat": OR_KEY != "" and OR_MODEL != "", "tts": has_audio}
 
 
 @app.get("/api/progress/{user}")
@@ -113,6 +121,17 @@ async def put_progress(user: str, request: Request):
     tmp.write_bytes(body)
     tmp.replace(f)
     return {"ok": True}
+
+
+async def synth_edge(text: str) -> bytes:
+    import edge_tts
+    data = b""
+    async for chunk in edge_tts.Communicate(text, EDGE_VOICE, rate=EDGE_RATE).stream():
+        if chunk["type"] == "audio":
+            data += chunk["data"]
+    if not data:
+        raise httpx.HTTPError("geen audio ontvangen")
+    return data
 
 
 async def synth_openrouter(text: str) -> bytes:
@@ -161,11 +180,16 @@ async def tts(t: str):
         raise HTTPException(400)
     f = AUDIO / f"{audio_key(text)}.mp3"
     if not f.exists():
-        if not (use_azure() or use_openrouter_tts()):
+        if not (use_edge() or use_azure() or use_openrouter_tts()):
             raise HTTPException(404)
         try:
-            data = await (synth(text) if use_azure() else synth_openrouter(text))
-        except httpx.HTTPError as e:
+            if use_edge():
+                data = await synth_edge(text)
+            elif use_azure():
+                data = await synth(text)
+            else:
+                data = await synth_openrouter(text)
+        except Exception as e:
             raise HTTPException(502, f"Stem: {e}")
         tmp = f.with_suffix(".tmp")
         tmp.write_bytes(data)
@@ -175,8 +199,8 @@ async def tts(t: str):
 
 @app.post("/api/chat")
 async def chat(request: Request):
-    if not OR_KEY:
-        raise HTTPException(503, "Geen OpenRouter-sleutel ingesteld")
+    if not OR_KEY or not OR_MODEL:
+        raise HTTPException(503, "Geen OpenRouter-sleutel of model ingesteld")
     body = await request.json()
     prompt = str(body.get("prompt", ""))[:20000]
     if not prompt:
