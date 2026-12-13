@@ -17,6 +17,7 @@ import time
 import urllib.parse
 
 REPO = "Jip7e/habibi-tts-doda-darija"
+SPEED = float(os.environ.get("SPEED", "0.8"))  # lager = langzamer; model-standaard 0.95
 DATASET = "atlasia/DODa-audio-dataset"
 # transcripten van de 'golden prompts' uit de modelpagina (sprekers F1..M3)
 GOLDEN = {
@@ -159,19 +160,26 @@ def main():
     rows = []
     for i, (ar, lat, nl) in enumerate(sentences, 1):
         t0 = time.time()
-        wav, sr, _ = infer_process(ref_audio, ref_text, ar, model, vocoder,
-                                   nfe_step=16, cfg_strength=2.0, sway_sampling_coef=-1.0,
-                                   speed=0.95, device=dev, show_info=lambda *a, **k: None)
+        # eindteken + spatie: F5-TTS schat de lengte uit de tekst en kapt anders soms het eind af
+        txt = ar.strip()
+        if txt[-1] not in ".!?؟،":
+            txt += "."
+        wav, sr, _ = infer_process(ref_audio, ref_text, txt + " ", model, vocoder,
+                                   nfe_step=int(os.environ.get("NFE", "24")), cfg_strength=2.0, sway_sampling_coef=-1.0,
+                                   speed=SPEED, device=dev, show_info=lambda *a, **k: None)
+        import numpy as np
+        wav = np.concatenate([np.asarray(wav, dtype="float32"), np.zeros(int(sr * 0.35), dtype="float32")])
         fn = f"h{i:02d}.wav"
         sf.write(out / fn, wav, sr)
         sec = time.time() - t0
         print(f"  {i}/{len(sentences)}  {sec:4.1f} s  {lat}")
         rows.append((ar, lat, nl, fn, sec))
 
+    STAMP = int(time.time())
     gem = sum(r[4] for r in rows) / max(1, len(rows))
     trs = "\n".join(
         f'<tr><td><b>{html.escape(lat)}</b><br><span class="ar">{html.escape(ar)}</span><br><small>{html.escape(nl)}</small></td>'
-        f'<td><audio controls preload="none" src="{fn}"></audio></td>'
+        f'<td><audio controls preload="none" src="{fn}?v={STAMP}"></audio></td>'
         f'<td><audio controls preload="none" src="../api/tts?t={urllib.parse.quote(ar)}"></audio></td></tr>'
         for ar, lat, nl, fn, _ in rows)
     (out / "index.html").write_text(f"""<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8">
@@ -181,7 +189,7 @@ td,th{{border-bottom:1px solid #e4dffb;padding:8px;vertical-align:middle;text-al
 audio{{width:150px}}small{{color:#6b6790}}</style></head><body>
 <h1>Stemproef: Habibi (nieuw) en Mouna (nu)</h1>
 <p>Laat je vrouw per zin luisteren: welke klinkt meer als echt Darija uit Larache?
-Voorbeeldstem: {html.escape(ref_src)}. Gemiddeld {gem:.1f} seconden rekentijd per zin op deze server.</p>
+Voorbeeldstem: {html.escape(ref_src)}. Gemiddeld {gem:.1f} seconden rekentijd per zin op deze server. Tempo {SPEED}.</p>
 <table><tr><th>Zin</th><th>Habibi</th><th>Mouna</th></tr>
 {trs}
 </table></body></html>""", encoding="utf-8")
