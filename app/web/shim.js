@@ -23,11 +23,13 @@ window.PREFER_TTS = true;
     const a = document.createElement("a");
     a.href = "voortgang.html"; a.textContent = "Voortgang" + (m.admin ? " en accounts" : "");
     a.style.cssText = "color:#e0663f;font-weight:700";
-    p.append(who, a);
+    // de beheerpagina alleen tonen aan beheerders (of als er nog geen accounts zijn)
+    if (m.admin || !m.accounts) p.append(who, a); else p.append(who);
     if (m.name) {
       const o = document.createElement("a");
       o.href = "#"; o.textContent = "Uitloggen"; o.style.cssText = "color:#e0663f;font-weight:700;margin-inline-start:12px";
       o.onclick = e => { e.preventDefault(); fetch("api/logout", { method: "POST" }).then(() => location.href = "login.html"); };
+      if (p.lastChild === who) who.textContent = who.textContent.replace(/ · $/, "");
       p.append(" · ", o);
     }
     w.appendChild(p);
