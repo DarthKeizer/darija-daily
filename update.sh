@@ -10,7 +10,7 @@ if [ "$OLD" != "$NEW" ]; then
   echo "Nieuwe versie: $NEW"
   ./install.sh
   # nieuwe audio alvast maken (alleen wat nog ontbreekt)
-  sudo -u darija /opt/darija/venv/bin/python /opt/darija/tools/pregenerate.py >/dev/null 2>&1 || true
+  runuser -u darija -- /opt/darija/venv/bin/python /opt/darija/tools/pregenerate.py >/dev/null 2>&1 || true
 else
   echo "Geen updates"
 fi
