@@ -48,6 +48,8 @@ SESSION_TTL = 30 * 24 * 60 * 60  # 30 dagen, zowel server- als browserzijde.
 TTS_PROVIDER = os.getenv("TTS_PROVIDER", "edge").strip().lower()
 EDGE_VOICE = os.getenv("EDGE_VOICE", "ar-MA-MounaNeural").strip()
 EDGE_RATE = os.getenv("EDGE_RATE", "-10%").strip()
+# Uitgefaseerde cursusvorm: nooit opnieuw audio voor deze vulgaire betekenis maken.
+RETIRED_TTS_TEXT = {"دوا د الكحبة"}
 OR_TTS_MODEL = os.getenv("OPENROUTER_TTS_MODEL", "openai/gpt-4o-mini-tts-2025-12-15").strip()
 OR_TTS_VOICE = os.getenv("OPENROUTER_TTS_VOICE", "coral").strip()
 OR_TTS_STYLE = os.getenv(
@@ -77,7 +79,9 @@ PRON = {}
 _item = re.compile(r'\["((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)"\]')
 for _f in sorted(WEB.glob("course*.js")):
     for _ar, _lat, _nl in _item.findall(_f.read_text(encoding="utf-8")):
-        PRON.setdefault(_ar.replace("…", "").strip(), _lat.replace("…", "").strip())
+        clean_ar = _ar.replace("…", "").strip()
+        if clean_ar not in RETIRED_TTS_TEXT:
+            PRON.setdefault(clean_ar, _lat.replace("…", "").strip())
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -432,6 +436,8 @@ async def tts(t: str):
     text = t.replace("…", "").strip()[:300]
     if not text:
         raise HTTPException(400)
+    if text in RETIRED_TTS_TEXT:
+        raise HTTPException(410, "Deze oude cursusvorm is uitgefaseerd.")
     f = AUDIO / f"{audio_key(text)}.mp3"
     if not f.exists():
         if not (use_edge() or use_azure() or use_openrouter_tts()):
