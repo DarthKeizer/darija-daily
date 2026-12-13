@@ -123,6 +123,19 @@ h3.lvl::before{content:"";width:18px;height:18px;flex:none;background:var(--c,va
 .picopts .pic{width:80px;height:80px;font-size:60px}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 .fb.good{color:var(--ok)}.fb.badc{color:var(--bad)}
+.fb.good,.fb.badc{border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;animation:fbin .35s cubic-bezier(.2,1.4,.5,1)}
+.fb.good{background:color-mix(in srgb,var(--ok) 14%,#fff)}.fb.badc{background:color-mix(in srgb,var(--bad) 14%,#fff)}
+.fb .fbi{font-size:24px;margin-inline-end:6px;animation:pop .4s ease-out}
+.opt.ok{animation:bounce .45s ease-out}.opt.no{animation:shake .4s}
+.opt.ok:disabled,.opt.no:disabled{opacity:1;color:var(--ink);font-weight:700}
+.ans.ok button{background:var(--ok);animation:bounce .45s ease-out}.ans.no{animation:shake .4s}.inp.ok{border-color:var(--ok)}.inp.no{border-color:var(--bad);animation:shake .4s}
+.combo{display:inline-block;background:var(--sun);color:#fff;font-weight:700;border-radius:999px;padding:2px 10px;margin-inline-start:8px;font-size:14px;animation:pop .4s ease-out}
+.cf{position:absolute;width:9px;height:9px;border-radius:2px;pointer-events:none;left:var(--x);top:var(--y);animation:cf .9s ease-out forwards}
+@keyframes cf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+@keyframes fbin{0%{transform:translateY(16px) scale(.95);opacity:0}100%{transform:none;opacity:1}}
+@keyframes bounce{0%{transform:scale(1)}40%{transform:scale(1.06)}70%{transform:scale(.98)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.fb,.opt,.ans,.inp,.fbi,.combo,.pic.qp{animation:none!important}.cf{display:none}}
 </style>
 
 <style>
@@ -172,6 +185,9 @@ const today=()=>ds(new Date());
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* eye candy: confetti en korte toon bij goed/fout */
+const burst=(el,n=16,x=.5,y=.5)=>{if(!el||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;const c=["#d23b2f","#16855f","#e9a800","#2c6bc9","#e8588c"];for(let k=0;k<n;k++){const d=document.createElement("i");d.className="cf";const a=Math.random()*Math.PI*2,r=60+Math.random()*110;d.style.cssText=`--x:${x*100}%;--y:${y*100}%;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-40}px;--r:${Math.random()*540-270}deg;background:${c[k%c.length]}`;el.appendChild(d);setTimeout(()=>d.remove(),1000)}};
+let actx=null;const ding=ok=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;(ok?[660,880]:[300,220]).forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?"sine":"triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t+k*.09);g.gain.linearRampToValueAtTime(.12,t+k*.09+.02);g.gain.exponentialRampToValueAtTime(.001,t+k*.09+.18);o.connect(g).connect(actx.destination);o.start(t+k*.09);o.stop(t+k*.09+.2)})}catch(e){}if(!ok&&navigator.vibrate)navigator.vibrate(60)};
 
 /* items */
 const mineLesson=()=>({id:"mine",t:"Mijn woorden",lv:0,w:S.mine});
@@ -275,7 +291,7 @@ return{it,type,opts:shuf(opts),words,tiles}}
 
 /* plek om een vraag opnieuw in te voegen: niet vlak naast een vraag over hetzelfde woord */
 const gapAt=(qs,p,k)=>{p=Math.min(p,qs.length);for(let j=p;j<=qs.length;j++){if(![qs[j-1],qs[j],qs[j+1]].some(x=>x&&(x.it.k===k||x.for===k)))return j}return qs.length};
-function runQuiz({qs,title,back,onDone,noRetry}){let i=0,right=0,good=0;const res=[];const first=new Set(),wrong=new Set(),tries={};
+function runQuiz({qs,title,back,onDone,noRetry}){let i=0,right=0,good=0,run=0,pw=0;const res=[];const first=new Set(),wrong=new Set(),tries={};
 const finish=()=>onDone({right,total:first.size,res,wrong,good});
 const show=()=>{if(i>=qs.length)return finish();const q=qs[i],it=q.it;
 let body="";
@@ -286,16 +302,16 @@ else if(q.type==="listen")body=`<div class="prompt">Luister. Wat hoorde je?</div
 else if(q.type==="build")body=`<div class="prompt">${q.ctxw?"Woord in een zin · "+esc(q.ctxw):q.extra?"Herhaling · maak de zin":"Maak de zin in het Darija"}</div>${picH(it,"qp")}<div class="big">${esc(it.en)}</div><div class="ans" id="an"></div><div class="tiles" id="tl">${q.tiles.map((w,k)=>`<button data-t="${k}">${esc(w)}</button>`).join("")}</div><div class="opts"><button class="go" id="ck">Controleer</button></div>`;
 else body=`<div class="prompt">Typ het in het Darija (Latijnse letters)</div>${picH(it,"qp")}<div class="big">${esc(it.en)}</div><form id="tf"><input class="inp" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="bijv. 3afak"><p class="note">Hoofdletters en spaties tellen niet mee. De cijfers 3, 7 en 9 zijn echte klanken.</p><div class="opts"><button class="go">Controleer</button></div></form>`;
 if(q.type==="read"||q.type==="say"||q.type==="listen")body+=`<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${q.type==="read"?esc(o.en):`<b>${esc(o.lat)}</b> <span class="ar">${esc(o.ar)}</span>`}</button>`).join("")}</div>`;
-V.innerHTML=`<button class="back" id="bk">← Stoppen</button><div class="prog"><i style="width:${Math.round(i/qs.length*100)}%"></i></div><p class="lv">${esc(title)}</p><div class="q">${body}<p id="fb" class="fb"></p></div>`;
-$("bk").onclick=back;
+V.innerHTML=`<button class="back" id="bk">← Stoppen</button><div class="prog"><i id="pg" style="width:${pw}%"></i></div><p class="lv">${esc(title)}</p><div class="q">${body}<p id="fb" class="fb"></p></div>`;
+$("bk").onclick=back;{const nw=Math.round(i/qs.length*100);setTimeout(()=>{if($("pg"))$("pg").style.width=nw+"%"},30);pw=nw}
 if(q.type==="listen"){speak(it.ar);$("ls").onclick=()=>speak(it.ar)}else if(q.type==="read"||q.type==="pic")speak(it.ar);
-const after=(ok,shown)=>{const fb=$("fb");fb.className="fb "+(ok?"good":"badc");fb.innerHTML=picH(it,"fbp")+esc((ok?(shown||"Mzyan! "):"Niet helemaal. ")+it.lat+" = "+it.en);
+const after=(ok,shown)=>{const fb=$("fb");run=ok?run+1:0;fb.className="fb "+(ok?"good":"badc");fb.innerHTML=`<span class="fbi">${ok?"✅":"❌"}</span>`+picH(it,"fbp")+esc((ok?(shown||"Mzyan! "):"Niet helemaal. ")+it.lat+" = "+it.en)+(ok&&run>=3?`<span class="combo">🔥 ${run} op rij</span>`:"");ding(ok);fb.scrollIntoView&&fb.scrollIntoView({block:"nearest",behavior:"smooth"});if(ok)burst(V.querySelector(".q"),run>=5?28:16,.5,.75);else V.querySelector(".q").animate&&V.querySelector(".q").animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300});
 const gk=q.for||it.k;if(ok)good++;else wrong.add(gk);if(!first.has(gk)){first.add(gk);res.push({k:gk,ok,extra:!!q.extra});if(ok)right++}if(!ok&&!noRetry&&(tries[gk]=(tries[gk]||0)+1)<=1)qs.splice(gapAt(qs,i+5,it.k),0,Object.assign(makeQ(it,[it,...(q.opts||[])],["say","read"]),{for:q.for,ctxw:q.ctxw,extra:q.extra}));
 const t0=Date.now();Promise.race([speak(it.ar),wait(8000)]).then(()=>wait(Math.max(700,(ok?1100:2400)-(Date.now()-t0)))).then(()=>{i++;show()})};
 if(q.type==="build"){const pick=[];const an=$("an"),tl=$("tl");const r=()=>{an.innerHTML=pick.map((k,j)=>`<button data-a="${j}">${esc(q.tiles[k])}</button>`).join("");tl.querySelectorAll("button").forEach(b=>b.disabled=pick.includes(+b.dataset.t))};
 tl.onclick=e=>{const b=e.target.closest("[data-t]");if(b&&!b.disabled){pick.push(+b.dataset.t);r()}};an.onclick=e=>{const b=e.target.closest("[data-a]");if(b){pick.splice(+b.dataset.a,1);r()}};
-$("ck").onclick=()=>{if(!pick.length)return;$("ck").disabled=true;tl.querySelectorAll("button").forEach(b=>b.disabled=true);an.querySelectorAll("button").forEach(b=>b.disabled=true);after(norm(pick.map(k=>q.tiles[k]).join(""))===norm(it.lat))}}
-else if(q.type==="type"){$("ti").focus();$("tf").onsubmit=e=>{e.preventDefault();const v=norm($("ti").value),c=norm(it.lat);if(!v)return;$("ti").disabled=true;const d=lev(v,c);after(d<=Math.floor(c.length/6),d===0?"Mzyan! ":"Bijna! Spelling: ")}}
+$("ck").onclick=()=>{if(!pick.length)return;$("ck").disabled=true;tl.querySelectorAll("button").forEach(b=>b.disabled=true);an.querySelectorAll("button").forEach(b=>b.disabled=true);const bo=norm(pick.map(k=>q.tiles[k]).join(""))===norm(it.lat);an.classList.add(bo?"ok":"no");after(bo)}}
+else if(q.type==="type"){$("ti").focus();$("tf").onsubmit=e=>{e.preventDefault();const v=norm($("ti").value),c=norm(it.lat);if(!v)return;$("ti").disabled=true;const d=lev(v,c),to=d<=Math.floor(c.length/6);$("ti").classList.add(to?"ok":"no");after(to,d===0?"Mzyan! ":"Bijna! Spelling: ")}}
 else V.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const o=q.opts[b.dataset.k],ok=o===it;V.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(q.opts[x.dataset.k]===it)x.classList.add("ok")});if(!ok)b.classList.add("no");after(ok)})};
 show();top()}
 
@@ -316,7 +332,7 @@ set.forEach(it=>{if(!S.srs[it.k])firstSeen(it.k,!wrong.has(it.k));else if(rev)gr
 res.filter(r=>r.extra).forEach(r=>grade(r.k,r.ok));
 S.xp+=good*5;markDay();save();const p=doneP(l),nx=nextLesson(),more=its.some(it=>!S.srs[it.k]);const ow=res.filter(r=>r.extra),wn=set.filter(it=>wrong.has(it.k)).length;
 V.innerHTML=`<div class="q"><div class="ar bigar" style="color:var(--clay)">${wn<=1?"تبارك الله":"شوية بشوية"}</div><div class="big">${wn<=1?"Tbarkllah!":"Shwiya b shwiya"}</div><p>${set.length-wn} van de ${set.length} woorden foutloos${ow.length?`, en ${ow.filter(r=>r.ok).length} van de ${ow.length} oude woorden goed`:""}. +${good*5} XP. ${p>=100?(rev?"":"Les af! De woorden komen terug bij Herhalen."):`Je hebt ${p}% van deze les geleerd.`}${wn?" Wat je fout had, komt vandaag nog terug, en daarna vaker dan de rest.":""}</p><div class="opts">${more?`<button class="go" id="ag">Volgende ronde</button>`:p>=100&&nx!==l&&!rev?`<button class="go" id="nx">Volgende les: ${esc(nx.t)}</button><button class="opt" id="ag">Les nog eens herhalen</button>`:`<button class="go" id="ag">Nog een keer</button>`}<button class="opt" id="bk">Terug naar de cursus</button></div></div>`;
-$("ag").onclick=()=>practice(l);$("bk").onclick=home;if($("nx"))$("nx").onclick=()=>lesson(nx.id);top()}})}
+if(wn<=1)setTimeout(()=>burst(V.querySelector(".q"),40,.5,.3),150);$("ag").onclick=()=>practice(l);$("bk").onclick=home;if($("nx"))$("nx").onclick=()=>lesson(nx.id);top()}})}
 
 /* review */
 function review(){Object.keys(TABS).forEach(n=>$("t"+n).setAttribute("aria-pressed",n==="Review"));cur=review;const dd=due().map(it=>({it,v:norm1(S.srs[it.k])})).sort((a,b)=>(recall(a.v)-recall(b.v))||((b.v.L||0)-(a.v.L||0))).slice(0,20).map(x=>x.it);

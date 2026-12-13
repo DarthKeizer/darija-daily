@@ -1,14 +1,9 @@
 # Darija daily – onderhoud
 
 Cursus Marokkaans-Arabisch (Darija zoals in Larache) voor Halil, Nederlandstalig.
-Er zijn twee versies met dezelfde inhoud:
-
-1. **claude.ai-artifact**, slug `4f83bdc2-54e8-4917-b020-93c245c0d694` (titel "Darija daily", publiek gedeeld:
-   publiceer met `shared_live: "public"` en `artifact_title: "Darija daily"`, mode `patch`).
-   Bestanden van het artifact: `index.html` (= `app/web/index.html` ZONDER de regel
-   `<script src="shim.js"></script>`), alle `course*.js` en `pics.js`.
-2. **Debian-server** (deze repo): `app/server.py` + `app/web/`. De server doet elke week `git pull` via
-   `update.sh` en maakt daarna audio voor nieuwe zinnen.
+De app draait alleen op Halils **Debian-server** (deze repo): `app/server.py` + `app/web/`. De server doet elke
+week `git pull` via `update.sh` en maakt daarna audio voor nieuwe zinnen. De vroegere claude.ai-versie is op
+Halils verzoek verwijderd (december 2026); maak die niet opnieuw.
 
 ## Structuur van de inhoud
 
@@ -21,7 +16,7 @@ Er zijn twee versies met dezelfde inhoud:
   Bestaande lessen en hun Latijnse vormen nooit hernoemen of verwijderen: dan raakt Halil voortgang kwijt.
 - Niveaunamen staan in `index.html` in `const LV={...}`. Voeg bij een nieuw niveau een naam toe.
 - Elk nieuw bestand moet ook als `<script src="courseN.js"></script>` in `index.html` staan
-  (in de server-versie na `shim.js`), direct na het vorige course-bestand en vóór `pics.js`.
+  (na `shim.js`), direct na het vorige course-bestand en vóór `pics.js`.
 - Plaatjes: `app/web/pics.js` koppelt Nederlandse sleutelwoorden uit de betekenis aan een emoji of een eigen
   Marokkaanse svg (`svg:tajine`, `svg:stork`, ...), plus één plaatje per les (`LES`). Bij nieuwe concrete woorden
   (eten, dieren, dingen, plekken) een sleutel toevoegen als die nog ontbreekt. Geen woorden als sleutel die ook
