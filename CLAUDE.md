@@ -71,6 +71,9 @@ Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit
 - Installatie: `tools/habibi_install.sh` (venv `/opt/darija-habibi`, apart van de app). Proefpagina: `tools/habibi_proef.sh`.
 - Uitzetten: `DARIJA_VOICE=mouna` in `/opt/darija/.env`. Tempo `SPEED` (0.8) in de service.
 - Nieuwe zinnen van de maandelijkse uitbreiding krijgen vanzelf de nacht erna Habibi-audio.
+- Maandelijks: kijk (web search) of er een nieuwere versie van het Habibi/Darija-model of een beter open Darija-stemmodel is.
+  Niet stil bijwerken (dan klinken oude en nieuwe zinnen anders); meld het Halil met de link, en pas na zijn ja
+  het model verversen en `/var/lib/darija/audio-habibi` leegmaken zodat alles opnieuw gemaakt wordt.
 
 
 `update.sh` test elke week met `POST /api/tts-check` (alleen vanaf localhost) of de stem nog werkt; het resultaat
