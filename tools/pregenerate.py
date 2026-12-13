@@ -19,11 +19,13 @@ WEB = pathlib.Path(__file__).resolve().parent.parent / "app" / "web"
 PW = os.getenv("APP_PASSWORD", "")
 
 item = re.compile(r'\["((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)"\]')
+# Niet meer in nieuwe audio opnemen: een oude cursusvorm met een vulgaire betekenis.
+RETIRED_TTS_TEXT = {"دوا د الكحبة"}
 texts = []
 for f in sorted(WEB.glob("course*.js")):
     for ar, _lat, _nl in item.findall(f.read_text(encoding="utf-8")):
         t = ar.replace("…", "").strip()
-        if t and t not in texts:
+        if t and t not in RETIRED_TTS_TEXT and t not in texts:
             texts.append(t)
 
 print(f"{len(texts)} zinnen gevonden")
