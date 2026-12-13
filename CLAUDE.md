@@ -50,7 +50,7 @@ Elke maand één nieuw niveau, in een nieuw bestand `courseN.js`:
 2. Doe daarnaast hoogstens één kleine, duidelijke verbetering aan de app (bijvoorbeeld een nieuw
    oefentype of een handigheid), alleen als je die met node/jsdom en de server lokaal kunt testen.
    Niets aan accounts, wachtwoorden, opslagformaat of voortgangssleutels veranderen.
-3. Server-code (`app/server.py`, `install.sh`, `update.sh`) alleen aanpassen als een issue daarom vraagt.
+3. Server-code (`app/server.py`, `install.sh`, `update.sh`) alleen aanpassen als een issue daarom vraagt of als een goed onderbouwde beveiligings-/betrouwbaarheidsfout dat noodzakelijk maakt. Documenteer zo'n wijziging en test de deployscripts.
 4. Leren uit onderzoek: zoek met web search naar recent onderzoek over taal leren en geheugen (bijvoorbeeld spaced
    repetition/FSRS, retrieval practice, interleaving, dual coding, desirable difficulties, luistervaardigheid,
    tweede-taalverwerving bij kinderen). Kies hoogstens één inzicht dat de app nog niet gebruikt en dat als kleine
@@ -66,16 +66,21 @@ Elke maand één nieuw niveau, in een nieuw bestand `courseN.js`:
 
 ## Stem-controle
 
-`update.sh` test elke week met `POST /api/tts-check` (alleen vanaf localhost) of de stem nog werkt; het resultaat
+`update.sh` test elke week met `POST /api/tts-check` (met een aparte TTS_CHECK_TOKEN) of de stem nog werkt; het resultaat
 staat in `/var/lib/darija/tts_status.json` en op `voortgang.html` voor de beheerder.
 
 ## Leerlogica (niet zomaar wijzigen)
 
 - Geheugenmodel per item in `S.srs[key]`: `s` stabiliteit (dagen), `D` moeilijkheid 1-10, `L` aantal fouten,
-  `t` laatste herhaling, `d` volgende datum, `b` reeks goed. Gebaseerd op FSRS: kans op onthouden
+  `t` laatste herhaling, `d` volgende datum, `b` reeks goed. Gebaseerd op een eigen FSRS-geïnspireerd model (geen volledige FSRS-implementatie): kans op onthouden
   R=(1+t/(9s))^-1, volgende herhaling na s dagen. Fout: L+1, D omhoog, s ×0,3, vandaag terug.
-- Een les-ronde: 8 nieuwe items, elk twee keer (herkennen of plaatje kiezen, later produceren), plus 3-4 oude
+- Een les-ronde: 8 nieuwe items, elk twee keer (herkennen of plaatje kiezen, later produceren; de eerste productiepositie is een typevraag), plus 3-4 oude
   items (zwakste eerst, `weakOld`) ertussen. Fout gemaakte items komen één keer terug, minstens 5 vragen later en
   nooit naast een vraag over hetzelfde woord (`gapAt`). Foute antwoordopties komen deels uit eerder geleerde lessen.
 - Bekende losse woorden worden in Herhalen soms als zin geoefend (`ctxFor`), vaker naarmate meer lessen af zijn
   (kans 40%, vanaf 10 lessen 55%, vanaf 30 lessen 70%). Ook zinnen bouwen met blokjes komt vaker voor naarmate je verder bent.
+
+
+## Reviewoverdracht december 2026
+
+Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit document legt de wijzigingen, onderzoeksinzichten, compatibiliteitsregels, tests en openstaande aandachtspunten vast. Voer de controles uit met `bash tests/check.sh`.
