@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fffdf8;--ink:#1e2340;--mute:#5d6280;--blue:#2f5bd8;--deep:#2f5bd8;--green:#138a6b;--sun:#f5b301;--clay:#e0663f;--pink:#e8588c;--card:#ffffff;--line:#ece4d4;--ok:#138a6b;--bad:#e0663f}
+:root{color-scheme:light;--bg:#fffdf8;--ink:#1e2340;--mute:#5d6280;--blue:#2c6bc9;--deep:#2c6bc9;--green:#16855f;--sun:#e9a800;--clay:#d23b2f;--pink:#e8588c;--card:#ffffff;--line:#ece4d4;--ok:#138a6b;--bad:#e0663f}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
@@ -22,10 +22,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 </head>
 <body>
 <style>
-header{background:#fff6e3;color:var(--ink);position:relative;overflow:hidden}
-header svg.tile{display:block;width:100%;height:44px}
+header{background:#f4f8fd;color:var(--ink);position:relative;overflow:hidden}
+.mendil{height:34px;background:repeating-linear-gradient(180deg,#d23b2f 0 5px,#fff 5px 9px,#d23b2f 9px 12px,#fff 12px 17px),#fff}
+.mendil.thin{height:12px;background:repeating-linear-gradient(90deg,#d23b2f 0 14px,#fff 14px 20px,#16855f 20px 26px,#fff 26px 32px)}
 header .wrap{position:relative;padding-top:18px;padding-bottom:14px}
-header h1{margin:0;font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:700;color:var(--blue)}
+header h1{margin:0;font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:700;color:var(--blue);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1 svg{width:clamp(54px,12vw,72px);height:auto;flex:none}
 header h1 .ar{font-size:.8em;color:var(--clay);margin-inline-start:10px}
 header p{margin:6px 0 12px;color:var(--mute)}
 .stats{display:flex;gap:8px;flex-wrap:wrap}
@@ -35,18 +37,18 @@ header p{margin:6px 0 12px;color:var(--mute)}
 #sync{margin:8px 0 0;font-size:13px;color:var(--mute)}
 nav{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
 nav button{flex:1;background:#fff;color:var(--ink);font-weight:700;padding:8px 6px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
-nav button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 3px 0 #1f3fa6}
+nav button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 3px 0 #1d4f99}
 </style>
 <header>
-<svg class="tile" aria-hidden="true"><defs><pattern id="z" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#2f5bd8"/><path d="M22 3l5.5 13.5L41 22l-13.5 5.5L22 41l-5.5-13.5L3 22l13.5-5.5z" fill="#fff6e3"/><path d="M22 10l3.5 8.5L34 22l-8.5 3.5L22 34l-3.5-8.5L10 22l8.5-3.5z" fill="#f5b301"/><circle cx="22" cy="22" r="4" fill="#e0663f"/><path d="M0 0h7L0 7zM44 0h-7l7 7zM0 44h7l-7-7zM44 44h-7l7-7z" fill="#138a6b"/></pattern></defs><rect width="100%" height="100%" fill="url(#z)"/></svg>
+<div class="mendil" aria-hidden="true"></div>
 <div class="wrap">
-<h1>Darija daily <span class="ar">الدارجة</span></h1>
+<h1><svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="58" rx="56" ry="16" fill="#e8c77a"/><ellipse cx="60" cy="56" rx="56" ry="14" fill="none" stroke="#c9a24f" stroke-width="2"/><path d="M38 56c0-22 9-36 22-36s22 14 22 36z" fill="#f0d590"/><path d="M38 56c0-22 9-36 22-36s22 14 22 36" fill="none" stroke="#c9a24f" stroke-width="2"/><path d="M14 54q46 14 92 0" fill="none" stroke="#2c6bc9" stroke-width="4"/><g><circle cx="60" cy="18" r="7" fill="#d23b2f"/><circle cx="44" cy="30" r="6" fill="#16855f"/><circle cx="76" cy="30" r="6" fill="#16855f"/><circle cx="36" cy="46" r="6" fill="#d23b2f"/><circle cx="84" cy="46" r="6" fill="#d23b2f"/><circle cx="22" cy="60" r="5" fill="#16855f"/><circle cx="98" cy="60" r="5" fill="#16855f"/></g></svg><span>Darija daily <span class="ar">الدارجة</span></span></h1>
 <p>Marokkaans-Arabisch zoals ze het in Larache spreken. Een volledige cursus, een paar minuten per dag.</p>
 <div class="stats"><div class="stat"><b id="sStreak">0</b>dagen op rij</div><div class="stat"><b id="sXp">0</b>XP</div><div class="stat"><b id="sWords">0</b>woorden gekend</div><div class="stat"><b id="sDue">0</b>te herhalen</div></div>
 <p id="sync">Je voortgang laden…</p>
 <nav><button id="tCourse" aria-pressed="true">Cursus</button><button id="tReview" aria-pressed="false">Herhalen</button><button id="tTalk" aria-pressed="false">Praten</button><button id="tMine" aria-pressed="false">Mijn woorden</button></nav>
 </div>
-<svg class="tile" aria-hidden="true" style="height:14px"><rect width="100%" height="100%" fill="url(#z)"/></svg>
+<div class="mendil thin" aria-hidden="true"></div>
 </header>
 
 <style>
@@ -56,12 +58,12 @@ h3.lvl{margin:26px 0 8px;font-size:20px}
 .lead{color:var(--mute);margin:0 0 16px}
 .note{font-size:13px;color:var(--mute)}
 .back{background:transparent;color:var(--blue);padding-inline:0;font-weight:500}
-.go{background:var(--green);color:#fff;font-weight:700;width:100%;font-size:18px;min-height:54px;box-shadow:0 4px 0 #0c6a52}
-.go:active{transform:translateY(2px);box-shadow:0 2px 0 #0c6a52}
+.go{background:var(--green);color:#fff;font-weight:700;width:100%;font-size:18px;min-height:54px;box-shadow:0 4px 0 #0d6346}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 #0d6346}
 .sec{background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:700;box-shadow:0 3px 0 var(--line)}
 .today{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:8px}
 .today .box{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:8px}
-.today .box:first-child{border-color:#f5d27a;background:#fff9e8}
+.today .box:first-child{border-color:#bcd3f1;background:#f4f8fd}
 .today .box b{font-size:18px}
 .path{display:grid;gap:8px}
 .row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);color:var(--ink);text-align:start;border-radius:18px;padding:10px 12px}
@@ -80,7 +82,7 @@ h3.lvl::before{content:"";width:18px;height:18px;flex:none;background:var(--c,va
 <main class="wrap" id="view"></main>
 
 <style>
-.gram{background:#fff3d1;border:2px solid #f5d27a;border-radius:20px;padding:16px;margin:0 0 16px}
+.gram{background:#fdf1ec;border:2px solid #f0c2b6;border-radius:20px;padding:16px;margin:0 0 16px}
 .gram p{margin:0 0 10px}
 .gram table{border-collapse:collapse;width:100%}
 .gram td{padding:5px 8px;border-top:1px solid color-mix(in srgb,var(--sun) 45%,transparent)}
@@ -93,7 +95,7 @@ h3.lvl::before{content:"";width:18px;height:18px;flex:none;background:var(--c,va
 .play{width:44px;padding:0;background:var(--blue);color:#fff;border-radius:50%}
 .lv{font-size:12px;color:var(--mute)}
 .q{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:28px 20px 20px;text-align:center;position:relative;overflow:hidden}
-.q::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:repeating-linear-gradient(90deg,#2f5bd8 0 22px,#f5b301 22px 44px,#138a6b 44px 66px,#e0663f 66px 88px)}
+.q::before{content:"";position:absolute;inset:0 0 auto;height:12px;background:repeating-linear-gradient(180deg,#d23b2f 0 3px,#fff 3px 5px,#d23b2f 5px 7px,#fff 7px 9px,#16855f 9px 12px)}
 .q .prompt{font-size:15px;color:var(--mute)}
 .q .big{font-size:clamp(24px,6vw,36px);font-weight:700;margin:8px 0;line-height:1.2}
 .q .bigar{font-size:clamp(28px,7vw,40px)}
@@ -211,7 +213,7 @@ const top=()=>window.scrollTo(0,0);
 function home(){cur=home;const nx=nextLesson(),dn=due().length,fresh=!S.placed&&!Object.keys(S.srs).length,ni=C.indexOf(nx);
 let h=`${fresh?`<div class="today"><div class="box"><b>Ken je al wat Darija?</b><span class="note">Een test van 3 minuten bepaalt je niveau en slaat over wat je al kent.</span><button class="go" id="pl">Doe de niveautest</button></div><div class="box"><b>Helemaal nieuw?</b><span class="note">Begin met begroetingen en bouw stap voor stap op.</span><button class="sec" id="st">Begin bij les 1</button></div></div>`:
 `<div class="today"><div class="box"><b>Herhalen</b><span class="note">${dn?dn+" woorden staan vandaag klaar. Een paar minuten houdt ze vast.":"Niks te herhalen. Kom morgen terug, of oefen een les."}</span><button class="go" id="rv" ${dn?"":"disabled"}>Herhaal ${dn||""}</button></div><div class="box"><b>Volgende les</b><span class="note">${C.indexOf(nx)+1}. ${esc(nx.t)}</span><button class="sec" id="nx">Verder</button></div></div>`}`;
-const COL=["#2f5bd8","#138a6b","#e0663f","#c58a00","#e8588c","#6a4fc9"];let lv=0;C.forEach((l,i)=>{if(l.lv!==lv){lv=l.lv;h+=`<h3 class="lvl" style="--c:${COL[(lv-1)%COL.length]}">${LV[lv]}</h3>`}const p=doneP(l),d=p>=100,lk=i>ni&&!p;h+=`<button class="row ${d?"done":""} ${l===nx&&!fresh?"next":""} ${lk?"locked":""}" style="--c:${COL[(l.lv-1)%COL.length]}" data-l="${l.id}" ${lk?"disabled":""}><span class="num">${d?"✓":lk?"🔒":i+1}</span><span><span class="tt">${esc(l.t)}</span>${l.g?'<span class="tag">grammatica</span>':""}<small>${l.w.length} woorden${p&&!d?` · ${p}% geleerd`:""}</small></span><span class="ar">${l.ar}</span></button>`;});
+const COL=["#2c6bc9","#16855f","#d23b2f","#b98500","#1d8fb8","#c2477a"];let lv=0;C.forEach((l,i)=>{if(l.lv!==lv){lv=l.lv;h+=`<h3 class="lvl" style="--c:${COL[(lv-1)%COL.length]}">${LV[lv]}</h3>`}const p=doneP(l),d=p>=100,lk=i>ni&&!p;h+=`<button class="row ${d?"done":""} ${l===nx&&!fresh?"next":""} ${lk?"locked":""}" style="--c:${COL[(l.lv-1)%COL.length]}" data-l="${l.id}" ${lk?"disabled":""}><span class="num">${d?"✓":lk?"🔒":i+1}</span><span><span class="tt">${esc(l.t)}</span>${l.g?'<span class="tag">grammatica</span>':""}<small>${l.w.length} woorden${p&&!d?` · ${p}% geleerd`:""}</small></span><span class="ar">${l.ar}</span></button>`;});
 V.innerHTML=`<h2>Je cursus</h2><p class="lead">${C.length} lessen, ${C.reduce((a,l)=>a+l.w.length,0)} woorden en zinnen. Je oefent elke les in rondes van 8 woorden, en elk woord komt minstens drie keer langs. Een les is af als je alle woorden gehad hebt; dan gaat de volgende open. Geleerde woorden komen terug bij Herhalen tot ze blijven hangen.</p>${h}<p class="note" style="margin-top:20px"><button class="back" id="ky">Hoe de spelling werkt (3, 7, 9)</button></p>`;
 V.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>lesson(b.dataset.l));
 $("ky").onclick=key;
