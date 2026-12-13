@@ -32,6 +32,32 @@ AZ_REGION = os.getenv("AZURE_SPEECH_REGION", "westeurope").strip()
 VOICE = os.getenv("AZURE_VOICE", "ar-MA-MounaNeural").strip()
 RATE = os.getenv("AZURE_RATE", "-10%").strip()
 PASSWORD = os.getenv("APP_PASSWORD", "").strip()
+# Stem: "openrouter" (OpenAI-stem via je OpenRouter-sleutel) of "azure"
+TTS_PROVIDER = os.getenv("TTS_PROVIDER", "openrouter").strip().lower()
+OR_TTS_MODEL = os.getenv("OPENROUTER_TTS_MODEL", "openai/gpt-4o-mini-tts-2025-12-15").strip()
+OR_TTS_VOICE = os.getenv("OPENROUTER_TTS_VOICE", "coral").strip()
+OR_TTS_STYLE = os.getenv(
+    "OPENROUTER_TTS_STYLE",
+    "Speak Moroccan Darija (Moroccan Arabic) as a woman from Larache in northern Morocco would say it in everyday "
+    "conversation. Do not use Modern Standard Arabic pronunciation; drop short vowels the way Darija does. "
+    "Speak clearly and a little slowly, for a language learner.",
+).strip()
+
+
+def use_azure() -> bool:
+    return TTS_PROVIDER == "azure" and AZ_KEY != ""
+
+
+def use_openrouter_tts() -> bool:
+    return not use_azure() and OR_KEY != ""
+
+
+# Latijnse uitspraak bij elke Arabische zin, als hint voor de stem
+PRON = {}
+_item = re.compile(r'\["((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)"\]')
+for _f in sorted(WEB.glob("course*.js")):
+    for _ar, _lat, _nl in _item.findall(_f.read_text(encoding="utf-8")):
+        PRON.setdefault(_ar.replace("…", "").strip(), _lat.replace("…", "").strip())
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -57,12 +83,16 @@ def safe(name: str) -> str:
 
 
 def audio_key(text: str) -> str:
-    return hashlib.sha1(f"{VOICE}|{RATE}|{text}".encode()).hexdigest()
+    if use_azure():
+        sig = f"{VOICE}|{RATE}"
+    else:
+        sig = f"or|{OR_TTS_MODEL}|{OR_TTS_VOICE}|{OR_TTS_STYLE}"
+    return hashlib.sha1(f"{sig}|{text}".encode()).hexdigest()
 
 
 @app.get("/api/config")
 def config():
-    has_audio = AZ_KEY != "" or any(AUDIO.glob("*.mp3"))
+    has_audio = use_azure() or use_openrouter_tts() or any(AUDIO.glob("*.mp3"))
     return {"chat": OR_KEY != "", "tts": has_audio}
 
 
@@ -83,6 +113,25 @@ async def put_progress(user: str, request: Request):
     tmp.write_bytes(body)
     tmp.replace(f)
     return {"ok": True}
+
+
+async def synth_openrouter(text: str) -> bytes:
+    style = OR_TTS_STYLE
+    lat = PRON.get(text)
+    if lat:
+        style += f" Pronounce it like this Latin transliteration (3=ع, 7=ح, 9=ق, gh=غ, kh=خ): {lat}"
+    body = {"model": OR_TTS_MODEL, "input": text, "voice": OR_TTS_VOICE,
+            "response_format": "mp3", "instructions": style}
+    headers = {"Authorization": f"Bearer {OR_KEY}", "X-Title": "Darija daily"}
+    async with httpx.AsyncClient(timeout=60) as c:
+        r = await c.post("https://openrouter.ai/api/v1/audio/speech", headers=headers, json=body)
+        if r.status_code == 400:  # sommige modellen kennen 'instructions' niet
+            body.pop("instructions", None)
+            r = await c.post("https://openrouter.ai/api/v1/audio/speech", headers=headers, json=body)
+    r.raise_for_status()
+    if not r.headers.get("content-type", "").startswith("audio"):
+        raise httpx.HTTPError(f"geen audio terug: {r.text[:200]}")
+    return r.content
 
 
 async def synth(text: str) -> bytes:
@@ -112,12 +161,12 @@ async def tts(t: str):
         raise HTTPException(400)
     f = AUDIO / f"{audio_key(text)}.mp3"
     if not f.exists():
-        if not AZ_KEY:
+        if not (use_azure() or use_openrouter_tts()):
             raise HTTPException(404)
         try:
-            data = await synth(text)
+            data = await (synth(text) if use_azure() else synth_openrouter(text))
         except httpx.HTTPError as e:
-            raise HTTPException(502, f"Azure: {e}")
+            raise HTTPException(502, f"Stem: {e}")
         tmp = f.with_suffix(".tmp")
         tmp.write_bytes(data)
         tmp.replace(f)
