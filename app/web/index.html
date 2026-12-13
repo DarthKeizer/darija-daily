@@ -305,7 +305,7 @@ const rounds=Math.ceil(its.length/8),rn=Math.min(rounds,Math.floor((its.length-f
 const A=set.map(it=>makeQ(it,pool,["read","pic","pic","listen"]));let P=shuf(set);const lastA=set.slice(-3);while(P.length>3&&lastA.includes(P[0]))P.push(P.shift());
 /* hoe verder je bent, hoe vaker je zinnen met blokjes bouwt */
 const nd=C.filter(x=>doneP(x)>=100).length,bw=nd<10?2:nd<30?3:4;
-P=P.map(it=>makeQ(it,pool,["say","say",...Array(bw).fill("build"),"listen","hear"]));
+P=P.map(it=>makeQ(it,pool,["say","say",...Array(bw).fill("build"),"listen"]));
 /* oude woorden ertussen (interleaving): 4 uit eerdere lessen, de zwakste eerst */
 const usedC=new Set(set.map(x=>x.k));const old=weakOld(rev?3:4,l.id).map(it=>{let c=Math.random()<.5&&ctxFor(it);if(c&&usedC.has(c.k))c=null;if(c)usedC.add(c.k);const q=c?makeQ(c,ALLI().filter(p=>p.l===c.l),["build"]):makeQ(it,ALLI().filter(p=>p.l===it.l).length>=4?ALLI().filter(p=>p.l===it.l):ALLI(),["say","build","listen"]);q.extra=1;if(c){q.for=it.k;q.ctxw=it.lat}return q});
 const mix=(arr,add)=>{const o=arr.slice();add.forEach(q=>o.splice(Math.floor(Math.random()*(o.length+1)),0,q));return o};
@@ -323,7 +323,7 @@ const lee=dd.length?weakOld(3).filter(it=>!dd.includes(it)&&(S.srs[it.k].L||0)>=
 if(!d.length){const nextD=Object.values(S.srs).map(v=>v.d).sort()[0];V.innerHTML=`<h2>Herhalen</h2><p class="lead">${Object.keys(S.srs).length?"Je bent bij. Je volgende herhaling staat op "+(nextD?esc(nextD):"binnenkort")+".":"Woorden komen hier zodra je ze in een les gehad hebt. Ze komen terug vlak voordat je ze zou vergeten: makkelijke woorden steeds later, woorden die je vaak fout doet juist vaker. Bekende woorden oefen je ook in zinnen."}</p><button class="go" id="go">Naar de cursus</button>`;$("go").onclick=()=>tab("Course");return}
 cur=null;const pool=ALLI();const usedR=new Set(d.map(x=>x.k));const ndR=C.filter(x=>doneP(x)>=100).length,ctxP=ndR<10?.4:ndR<30?.55:.7;const qs=d.map(it=>{const v=norm1(S.srs[it.k]);const lp=pool.filter(p=>p.l===it.l).length>=4?pool.filter(p=>p.l===it.l):pool;
 let c=v.s>=3&&Math.random()<ctxP&&ctxFor(it);if(c&&usedR.has(c.k))c=null;if(c){usedR.add(c.k);const q=makeQ(c,pool.filter(p=>p.l===c.l),["build"]);q.for=it.k;q.ctxw=it.lat;return q}
-return makeQ(it,lp,v.s<3?["read","say","listen","pic"]:["say","build","build",...(ndR>=30?["build"]:[]),"listen","hear","hear"])});
+return makeQ(it,lp,v.s<3?["read","say","listen","pic"]:["say","build","build",...(ndR>=30?["build"]:[]),"listen"])});
 runQuiz({qs,title:"Dagelijkse herhaling",back:()=>tab("Course"),onDone:({right,total,res})=>{res.forEach(r=>grade(r.k,r.ok));S.xp+=right*10;markDay();save();
 V.innerHTML=`<div class="q"><div class="big">Herhaling klaar</div><p>${right} van de ${total} onthouden, +${right*10} XP. Wat je goed wist, komt pas over langere tijd terug; wat je miste, komt vandaag nog en daarna vaker.</p><div class="opts">${due().length?`<button class="go" id="more">Nog ${due().length} herhalen</button>`:""}<button class="opt" id="bk">Terug naar de cursus</button></div></div>`;
 if($("more"))$("more").onclick=review;$("bk").onclick=()=>tab("Course");top()}})}
