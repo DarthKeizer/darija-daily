@@ -37,8 +37,8 @@ Elke maand één nieuw niveau, in een nieuw bestand `courseN.js`:
 - Moeilijkheid loopt geleidelijk op ten opzichte van het vorige niveau.
 - Alleen Marokkaans Darija, geen fusha; noordelijke woorden waar dat natuurlijk is.
 - Nederlands zonder AI-achtige stijl; betekenissen kort.
-- Controleer met node dat alle bestanden laden, dat er geen dubbele Latijnse vormen binnen een les zijn
-  en dat de app-code nog parseert.
+- Controleer met `node tools/check.js` (laden, unieke id's, dubbele Latijnse vormen, en schrift dat niet bij de
+  uitspraak past) en dat de app-code nog parseert. Kijk elke melding "LET OP" bij nieuwe items na.
 
 ## Maandelijkse verbetering (na de uitbreiding)
 
@@ -77,5 +77,7 @@ staat in `/var/lib/darija/tts_status.json` en op `voortgang.html` voor de beheer
 - Een les-ronde: 8 nieuwe items, elk twee keer (herkennen of plaatje kiezen, later produceren), plus 3-4 oude
   items (zwakste eerst, `weakOld`) ertussen. Fout gemaakte items komen één keer terug, minstens 5 vragen later en
   nooit naast een vraag over hetzelfde woord (`gapAt`). Foute antwoordopties komen deels uit eerder geleerde lessen.
+- Oefentypes: read, pic, listen (horen, Darija kiezen), hear (alleen horen, Nederlandse betekenis kiezen),
+  say, build, type. `hear` zit in de productiefase en vaker in Herhalen bij bekende woorden.
 - Bekende losse woorden worden in Herhalen soms als zin geoefend (`ctxFor`), vaker naarmate meer lessen af zijn
   (kans 40%, vanaf 10 lessen 55%, vanaf 30 lessen 70%). Ook zinnen bouwen met blokjes komt vaker voor naarmate je verder bent.

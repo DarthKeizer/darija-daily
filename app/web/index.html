@@ -261,7 +261,7 @@ const lev=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;
 function makeQ(it,pool,types){const words=it.lat.replace(/…/g,"").split(/\s+/).filter(w=>/[a-z0-9]/i.test(w));
 const ip=picOf(it);let popts=null;
 if(types.includes("pic")&&ip){const sp=new Set([ip]);popts=[it];for(const o of [...shuf(pool),...shuf(ALLI()).slice(0,120)]){if(popts.length>=4)break;const op=picOf(o);if(op&&!sp.has(op)&&o.en!==it.en){sp.add(op);popts.push(o)}}if(popts.length<4)popts=null}
-let ok=types.filter(t=>!(t==="listen"&&(!canSay()||!it.ar))&&!(t==="build"&&words.length<3)&&!(t==="pic"&&!popts));if(!ok.length)ok=["read"];
+let ok=types.filter(t=>!((t==="listen"||t==="hear")&&(!canSay()||!it.ar))&&!(t==="build"&&words.length<3)&&!(t==="pic"&&!popts));if(!ok.length)ok=["read"];
 const type=ok[Math.floor(Math.random()*ok.length)];
 if(type==="pic")return{it,type,opts:shuf(popts),words,tiles:[]};
 /* foute antwoorden: deels uit de les, deels uit wat je al eerder leerde, zodat niet steeds dezelfde woorden langskomen */
@@ -280,14 +280,15 @@ let body="";
 if(q.type==="read")body=`<div class="prompt">Wat betekent dit?</div><div class="big">${esc(it.lat)}</div><div class="ar bigar">${esc(it.ar)}</div>`;
 else if(q.type==="say")body=`<div class="prompt">Hoe zeg je dit in het Darija?</div>${picH(it,"qp")}<div class="big">${esc(it.en)}</div>`;
 else if(q.type==="pic")body=`<div class="prompt">Welk plaatje hoort erbij?</div><div class="big">${esc(it.lat)}</div><div class="ar bigar">${esc(it.ar)}</div><div class="opts picopts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}" aria-label="${esc(o.en)}">${picH(o)}</button>`).join("")}</div>`;
+else if(q.type==="hear")body=`<div class="prompt">Luister (zonder tekst). Wat betekent het?</div><button class="listen" id="ls" aria-label="Nog eens afspelen">🔊</button>`;
 else if(q.type==="listen")body=`<div class="prompt">Luister. Wat hoorde je?</div><button class="listen" id="ls" aria-label="Nog eens afspelen">🔊</button>`;
 else if(q.type==="build")body=`<div class="prompt">${q.ctxw?"Woord in een zin · "+esc(q.ctxw):q.extra?"Herhaling · maak de zin":"Maak de zin in het Darija"}</div>${picH(it,"qp")}<div class="big">${esc(it.en)}</div><div class="ans" id="an"></div><div class="tiles" id="tl">${q.tiles.map((w,k)=>`<button data-t="${k}">${esc(w)}</button>`).join("")}</div><div class="opts"><button class="go" id="ck">Controleer</button></div>`;
 else body=`<div class="prompt">Typ het in het Darija (Latijnse letters)</div>${picH(it,"qp")}<div class="big">${esc(it.en)}</div><form id="tf"><input class="inp" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="bijv. 3afak"><div class="opts"><button class="go">Controleer</button></div></form>`;
-if(q.type==="read"||q.type==="say"||q.type==="listen")body+=`<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${q.type==="read"?esc(o.en):`<b>${esc(o.lat)}</b> <span class="ar">${esc(o.ar)}</span>`}</button>`).join("")}</div>`;
+if(q.type==="read"||q.type==="say"||q.type==="listen"||q.type==="hear")body+=`<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${q.type==="read"||q.type==="hear"?esc(o.en):`<b>${esc(o.lat)}</b> <span class="ar">${esc(o.ar)}</span>`}</button>`).join("")}</div>`;
 V.innerHTML=`<button class="back" id="bk">← Stoppen</button><div class="prog"><i style="width:${Math.round(i/qs.length*100)}%"></i></div><p class="lv">${esc(title)}</p><div class="q">${body}<p id="fb" class="fb"></p></div>`;
 $("bk").onclick=back;
-if(q.type==="listen"){speak(it.ar);$("ls").onclick=()=>speak(it.ar)}else if(q.type==="read"||q.type==="pic")speak(it.ar);
-const after=(ok,shown)=>{const fb=$("fb");fb.className="fb "+(ok?"good":"badc");fb.innerHTML=picH(it,"fbp")+esc((ok?(shown||"Mzyan! "):"Niet helemaal. ")+it.lat+" = "+it.en);
+if(q.type==="listen"||q.type==="hear"){speak(it.ar);$("ls").onclick=()=>speak(it.ar)}else if(q.type==="read"||q.type==="pic")speak(it.ar);
+const after=(ok,shown)=>{const fb=$("fb");fb.className="fb "+(ok?"good":"badc");fb.innerHTML=picH(it,"fbp")+esc((ok?(shown||"Mzyan! "):"Niet helemaal. ")+it.lat+" = "+it.en)+(q.type==="hear"||q.type==="listen"?' <span class="ar">'+esc(it.ar)+'</span>':"");
 const gk=q.for||it.k;if(ok)good++;else wrong.add(gk);if(!first.has(gk)){first.add(gk);res.push({k:gk,ok,extra:!!q.extra});if(ok)right++}if(!ok&&!noRetry&&(tries[gk]=(tries[gk]||0)+1)<=1)qs.splice(gapAt(qs,i+5,it.k),0,Object.assign(makeQ(it,[it,...q.opts],["say","read"]),{for:q.for,ctxw:q.ctxw,extra:q.extra}));
 const t0=Date.now();Promise.race([speak(it.ar),wait(8000)]).then(()=>wait(Math.max(700,(ok?1100:2400)-(Date.now()-t0)))).then(()=>{i++;show()})};
 if(q.type==="build"){const pick=[];const an=$("an"),tl=$("tl");const r=()=>{an.innerHTML=pick.map((k,j)=>`<button data-a="${j}">${esc(q.tiles[k])}</button>`).join("");tl.querySelectorAll("button").forEach(b=>b.disabled=pick.includes(+b.dataset.t))};
@@ -304,7 +305,7 @@ const rounds=Math.ceil(its.length/8),rn=Math.min(rounds,Math.floor((its.length-f
 const A=set.map(it=>makeQ(it,pool,["read","pic","pic","listen"]));let P=shuf(set);const lastA=set.slice(-3);while(P.length>3&&lastA.includes(P[0]))P.push(P.shift());
 /* hoe verder je bent, hoe vaker je zinnen met blokjes bouwt */
 const nd=C.filter(x=>doneP(x)>=100).length,bw=nd<10?2:nd<30?3:4;
-P=P.map(it=>makeQ(it,pool,["say","say",...Array(bw).fill("build"),"listen"]));
+P=P.map(it=>makeQ(it,pool,["say","say",...Array(bw).fill("build"),"listen","hear"]));
 /* oude woorden ertussen (interleaving): 4 uit eerdere lessen, de zwakste eerst */
 const usedC=new Set(set.map(x=>x.k));const old=weakOld(rev?3:4,l.id).map(it=>{let c=Math.random()<.5&&ctxFor(it);if(c&&usedC.has(c.k))c=null;if(c)usedC.add(c.k);const q=c?makeQ(c,ALLI().filter(p=>p.l===c.l),["build"]):makeQ(it,ALLI().filter(p=>p.l===it.l).length>=4?ALLI().filter(p=>p.l===it.l):ALLI(),["say","build","listen"]);q.extra=1;if(c){q.for=it.k;q.ctxw=it.lat}return q});
 const mix=(arr,add)=>{const o=arr.slice();add.forEach(q=>o.splice(Math.floor(Math.random()*(o.length+1)),0,q));return o};
@@ -322,7 +323,7 @@ const lee=dd.length?weakOld(3).filter(it=>!dd.includes(it)&&(S.srs[it.k].L||0)>=
 if(!d.length){const nextD=Object.values(S.srs).map(v=>v.d).sort()[0];V.innerHTML=`<h2>Herhalen</h2><p class="lead">${Object.keys(S.srs).length?"Je bent bij. Je volgende herhaling staat op "+(nextD?esc(nextD):"binnenkort")+".":"Woorden komen hier zodra je ze in een les gehad hebt. Ze komen terug vlak voordat je ze zou vergeten: makkelijke woorden steeds later, woorden die je vaak fout doet juist vaker. Bekende woorden oefen je ook in zinnen."}</p><button class="go" id="go">Naar de cursus</button>`;$("go").onclick=()=>tab("Course");return}
 cur=null;const pool=ALLI();const usedR=new Set(d.map(x=>x.k));const ndR=C.filter(x=>doneP(x)>=100).length,ctxP=ndR<10?.4:ndR<30?.55:.7;const qs=d.map(it=>{const v=norm1(S.srs[it.k]);const lp=pool.filter(p=>p.l===it.l).length>=4?pool.filter(p=>p.l===it.l):pool;
 let c=v.s>=3&&Math.random()<ctxP&&ctxFor(it);if(c&&usedR.has(c.k))c=null;if(c){usedR.add(c.k);const q=makeQ(c,pool.filter(p=>p.l===c.l),["build"]);q.for=it.k;q.ctxw=it.lat;return q}
-return makeQ(it,lp,v.s<3?["read","say","listen","pic"]:["say","build","build",...(ndR>=30?["build"]:[]),"listen"])});
+return makeQ(it,lp,v.s<3?["read","say","listen","pic"]:["say","build","build",...(ndR>=30?["build"]:[]),"listen","hear","hear"])});
 runQuiz({qs,title:"Dagelijkse herhaling",back:()=>tab("Course"),onDone:({right,total,res})=>{res.forEach(r=>grade(r.k,r.ok));S.xp+=right*10;markDay();save();
 V.innerHTML=`<div class="q"><div class="big">Herhaling klaar</div><p>${right} van de ${total} onthouden, +${right*10} XP. Wat je goed wist, komt pas over langere tijd terug; wat je miste, komt vandaag nog en daarna vaker.</p><div class="opts">${due().length?`<button class="go" id="more">Nog ${due().length} herhalen</button>`:""}<button class="opt" id="bk">Terug naar de cursus</button></div></div>`;
 if($("more"))$("more").onclick=review;$("bk").onclick=()=>tab("Course");top()}})}

@@ -14,6 +14,11 @@ if [ "$OLD" != "$NEW" ]; then
 else
   echo "Geen updates"
 fi
+# wekelijkse back-up van accounts en voortgang (zonder audio), de laatste 8 bewaren
+B=/var/lib/darija/backups
+mkdir -p "$B" && chmod 700 "$B"
+tar -czf "$B/darija-$(date +%F).tar.gz" -C /var/lib/darija --exclude=./audio --exclude=./backups . 2>/dev/null || true
+ls -1t "$B"/darija-*.tar.gz 2>/dev/null | tail -n +9 | xargs -r rm -f
 # wekelijks testen of de stem nog werkt (resultaat staat op de Voortgang-pagina)
 sleep 5
 curl -s -X POST http://127.0.0.1:8095/api/tts-check || true
