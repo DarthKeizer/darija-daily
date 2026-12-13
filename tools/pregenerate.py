@@ -18,9 +18,27 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8095"
 WEB = pathlib.Path(__file__).resolve().parent.parent / "app" / "web"
 PW = os.getenv("APP_PASSWORD", "")
 
+
+def env_value(name: str) -> str:
+    """Lees een waarde uit de omgeving of anders uit /opt/darija/.env (naast app/ en tools/)."""
+    if os.getenv(name):
+        return os.getenv(name, "").strip()
+    env = pathlib.Path(__file__).resolve().parent.parent / ".env"
+    try:
+        for line in env.read_text(encoding="utf-8").splitlines():
+            if line.startswith(name + "="):
+                return line.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return ""
+
+
+# Met accounts mag alleen de servertoken audio laten maken zonder in te loggen.
+TOKEN = env_value("TTS_CHECK_TOKEN")
+PW = PW or env_value("APP_PASSWORD")
+
 item = re.compile(r'\["((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)"\]')
-# Niet meer in nieuwe audio opnemen: een oude cursusvorm met een vulgaire betekenis.
-RETIRED_TTS_TEXT = {"دوا د الكحبة"}
+RETIRED_TTS_TEXT: set[str] = set()  # Arabische teksten die nooit (meer) audio krijgen
 texts = []
 for f in sorted(WEB.glob("course*.js")):
     for ar, _lat, _nl in item.findall(f.read_text(encoding="utf-8")):
@@ -30,7 +48,9 @@ for f in sorted(WEB.glob("course*.js")):
 
 print(f"{len(texts)} zinnen gevonden")
 headers = {}
-if PW:
+if TOKEN:
+    headers["Authorization"] = "Bearer " + TOKEN
+elif PW:
     headers["Authorization"] = "Basic " + base64.b64encode(f"darija:{PW}".encode()).decode()
 
 done = fail = 0

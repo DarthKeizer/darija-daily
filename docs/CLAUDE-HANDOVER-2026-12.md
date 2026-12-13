@@ -2,7 +2,7 @@
 
 **Datum:** 13 december 2026
 **Werkbranch:** `review/improvements-dec-2026`
-**Status:** wijzigingen staan op een aparte branch; `main` is niet rechtstreeks aangepast.
+**Status:** wijzigingen staan op een aparte branch; `main` is niet rechtstreeks aangepast. Zie sectie 10 voor aanpassingen na de tweede review.
 
 ## Samenvatting
 
@@ -122,3 +122,23 @@ sudo journalctl -u darija -n 50
 ```
 
 De update roept `install.sh` aan wanneer er een nieuwe commit is; daarmee wordt een ontbrekende healthcheck-token aangemaakt en de service opnieuw gestart. De voortgangsdata blijft in `/var/lib/darija`.
+
+## 10. Aanpassingen na de tweede review (13 december 2026)
+
+Na controle door Claude en op verzoek van Halil:
+
+- **Kindmodus verwijderd.** Niet nodig voorlopig; bovendien leunde hij sterk op luistervragen, terwijl Halils
+  Marokkaanse vrouw hoorde dat de computerstem vaak verkeerd uitspreekt. Sectie 2 hierboven geldt niet meer.
+- **Audio-script werkte niet meer met accounts.** Door het weghalen van de localhost-uitzondering kreeg
+  `tools/pregenerate.py` op elke zin 401. Nu mag `/api/tts` (net als `/api/tts-check`) met de servertoken
+  `TTS_CHECK_TOKEN`; het script leest die uit `/opt/darija/.env`. `/api/tts` blijft voor browsers achter de login.
+- **Uitfasering van `pharmacy|dwa d lk7ba` teruggedraaid.** كحبة (k7ba) is het gewone Marokkaanse woord voor
+  hoest; het vulgaire woord is قحبة (9a7ba). De toegevoegde vorm `dwa dyal lk7a` is weer weg (stond nooit op main).
+  Het mechanisme `DARIJA_RETIRED_ITEMS` blijft bestaan maar is leeg.
+- **Lesvoortgang telt alleen actieve items.** Daardoor kan een uitgefaseerd item een les nooit meer op 95% vastzetten
+  (dat blokkeerde eerder de laatste vier lessen).
+- **Vertalingen teruggezet naar de oorspronkelijke versie** (in afwachting van controle door de familie):
+  `kul 3otla fiha khir` = elk oponthoud heeft zijn goede kant; `lm9abla` = ontvangst, gastvrijheid;
+  `bghit n7essen` = ik wil me laten knippen; `7essen ll7ya` = scheer de baard. De nieuwe zin `bghit n9ess sh3ri`
+  en de overige correcties (ظهري, بالساروت, سخّن, l3washr) blijven.
+- **Wachtwoord wijzigen** stuurt je nu naar het inlogscherm, omdat de sessie wordt ingetrokken.

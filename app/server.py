@@ -48,8 +48,7 @@ SESSION_TTL = 30 * 24 * 60 * 60  # 30 dagen, zowel server- als browserzijde.
 TTS_PROVIDER = os.getenv("TTS_PROVIDER", "edge").strip().lower()
 EDGE_VOICE = os.getenv("EDGE_VOICE", "ar-MA-MounaNeural").strip()
 EDGE_RATE = os.getenv("EDGE_RATE", "-10%").strip()
-# Uitgefaseerde cursusvorm: nooit opnieuw audio voor deze vulgaire betekenis maken.
-RETIRED_TTS_TEXT = {"دوا د الكحبة"}
+RETIRED_TTS_TEXT: set[str] = set()  # Arabische teksten die nooit (meer) audio krijgen
 OR_TTS_MODEL = os.getenv("OPENROUTER_TTS_MODEL", "openai/gpt-4o-mini-tts-2025-12-15").strip()
 OR_TTS_VOICE = os.getenv("OPENROUTER_TTS_VOICE", "coral").strip()
 OR_TTS_STYLE = os.getenv(
@@ -88,7 +87,7 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 @app.middleware("http")
 async def basic_auth(request: Request, call_next):
-    if request.url.path == "/api/tts-check" and valid_tts_check_token(request):
+    if request.url.path in ("/api/tts", "/api/tts-check") and valid_tts_check_token(request):
         return await call_next(request)
     if PASSWORD:
         ok = False
@@ -217,7 +216,8 @@ def valid_tts_check_token(request: Request) -> bool:
 async def session_auth(request: Request, call_next):
     # Alleen de healthcheck mag met een aparte, sterke server-token zonder sessie.
     # De gewone /api/tts-route blijft altijd onder account-authenticatie vallen.
-    internal_tts_check = request.url.path == "/api/tts-check" and valid_tts_check_token(request)
+    # Het audio-script (pregenerate.py) en de healthcheck gebruiken dezelfde servertoken.
+    internal_tts_check = request.url.path in ("/api/tts", "/api/tts-check") and valid_tts_check_token(request)
     if users() and request.url.path not in PUBLIC and not internal_tts_check and not current_user(request):
         if request.url.path.startswith("/api/"):
             return JSONResponse({"detail": "niet ingelogd"}, status_code=401)

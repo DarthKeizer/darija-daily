@@ -46,7 +46,6 @@ for (const lesson of current.COURSE) {
 }
 
 const retired = new Set(current.DARIJA_RETIRED_ITEMS || []);
-assert.ok(retired.has("pharmacy|dwa d lk7ba"), "Retired pharmacy progress key must remain marked");
 for (const key of retired) {
   const parts = key.split("|");
   const lesson = byId.get(parts[0]);
@@ -83,8 +82,8 @@ assert.ok(inlineScripts.length, "Expected inline application script");
 for (const source of inlineScripts) new Function(source);
 
 assert.ok(html.includes('index===0?["type"]'), "A typed recall question must be guaranteed in normal lessons");
-assert.ok(html.includes('get("kind")==="1"'), "Child mode query switch must be present");
-assert.ok(html.includes("CHILD_MAX_LEVEL=3"), "Child mode must remain limited to the first three levels");
+// Lesvoortgang telt alleen actieve (niet-uitgefaseerde) items, anders kan een les nooit 100% worden.
+assert.ok(html.includes("const doneP=l=>{const its=items(l);"), "Lesson progress must count only active items");
 
 console.log("Course valid: " + current.COURSE.length + " lessons, " + total + " source items, no duplicate Latin keys.");
 console.log("Retired items explicitly marked: " + retired.size + ".");

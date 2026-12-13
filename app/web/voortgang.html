@@ -154,7 +154,7 @@ async function users() {
   } catch (e) { msg(e.message); }
 })();
 
-$("pwf").onsubmit = async e => { e.preventDefault(); try { await api("api/password", { method: "POST", body: JSON.stringify({ old: $("old").value, new: $("new").value }) }); msg("Je wachtwoord is gewijzigd."); $("old").value = $("new").value = ""; } catch (er) { msg(er.message); } };
+$("pwf").onsubmit = async e => { e.preventDefault(); try { const r = await api("api/password", { method: "POST", body: JSON.stringify({ old: $("old").value, new: $("new").value }) }); msg("Je wachtwoord is gewijzigd. Log opnieuw in met je nieuwe wachtwoord."); $("old").value = $("new").value = ""; if (r && r.reauthenticate) setTimeout(() => { location.href = "login.html"; }, 1500); } catch (er) { msg(er.message); } };
 $("af").onsubmit = async e => { e.preventDefault(); try { const r = await api("api/users", { method: "POST", body: JSON.stringify({ name: $("an").value.trim().toLowerCase(), password: $("ap").value, admin: $("aa").checked }) }); msg("Account " + r.name + " is gemaakt."); $("an").value = $("ap").value = ""; users(); } catch (er) { msg(er.message); } };
 }
 </script>

@@ -68,6 +68,5 @@ Je sleutels en je voortgang blijven bewaard.
 - **Status en fouten bekijken:** `sudo systemctl status darija` en `sudo journalctl -u darija -n 50`.
 - **Spreken (🎤):** dat werkt alleen via https. Thuis over gewoon http zie je de knop niet; typen werkt altijd.
 - **Model:** werkt de stem of de gesprekspartner niet, kijk dan op openrouter.ai/models of de modelnamen in `.env` nog bestaan, en bekijk `sudo journalctl -u darija -n 50`.
-- **Kindmodus:** open de app met `?kind=1`. Deze modus toont alleen niveaus 1 t/m 3, korte oefenrondes met plaatjes en luisteren en verbergt de vrije AI-chat en Mijn woorden. Dezelfde account en voortgang worden gebruikt; maak een apart account als kinderen eigen voortgang nodig hebben. Gebruik dit samen met een volwassene.
 - **Openstellen:** zet de poort niet open naar internet. Gebruik WireGuard of Tailscale. Gebruik HTTPS buiten je vertrouwde thuisnetwerk; de sessiecookie krijgt dan de `Secure`-vlag.
 - **Back-up:** elke week maakt de server een back-up van accounts en voortgang in `/var/lib/darija/backups` (de laatste 8 blijven bewaard). Terugzetten: `sudo systemctl stop darija && sudo tar -xzf /var/lib/darija/backups/darija-DATUM.tar.gz -C /var/lib/darija && sudo systemctl start darija`.
