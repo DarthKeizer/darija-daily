@@ -47,6 +47,10 @@ Vanaf dat moment moet iedereen inloggen op de app. Je oude voortgang onder de na
 - **Zelf je wachtwoord wijzigen:** onderaan de Voortgang-pagina.
 - **Overzicht:** `darija-users list`
 
+## Kindmodus voor jonge beginners
+
+Open de app met `?kind=1`, bijvoorbeeld `http://192.168.178.100:8095/?kind=1`. Deze modus toont alleen de eerste drie niveaus, gebruikt korte rondes met vooral plaatjes en luisteren en verbergt de vrije AI-chat en Mijn woorden. De kindmodus gebruikt dezelfde ingelogde gebruiker en voortgang; maak een apart account als kinderen hun eigen voortgang nodig hebben. Het is een eenvoudige leerroute om samen met een volwassene te gebruiken, geen volledige ouderlijke beveiliging.
+
 ## Wensen en fouten doorgeven
 
 Zet ze als **Issue** op https://github.com/DarthKeizer/darija-daily/issues (bijvoorbeeld "mijn schoonmoeder zegt X in plaats van Y" of "ik wil een oefening met …"). Bij de maandelijkse update worden open issues meegenomen.
@@ -57,7 +61,7 @@ Gaat vanzelf: de server kijkt elke week op GitHub of er nieuwe lessen zijn en ma
 
     sudo /opt/darija-src/update.sh
 
-Je sleutels en je voortgang blijven bewaard.
+Je sleutels en je voortgang blijven bewaard. De update gebruikt een fast-forward; lokale wijzigingen worden niet hard overschreven.
 
 ## Handig om te weten
 
