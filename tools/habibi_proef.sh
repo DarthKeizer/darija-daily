@@ -19,6 +19,11 @@ else
   "$V/venv/bin/pip" install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
 fi
 "$V/venv/bin/pip" install -q "git+https://github.com/SWivid/F5-TTS.git" soundfile huggingface_hub vocos accelerate safetensors pyarrow
+if [ ! -e /dev/nvidia0 ]; then
+  # F5-TTS trekt een GPU-versie van torchcodec mee (zoekt libnvrtc); zet torch/torchaudio/torchcodec samen op de cpu-versie
+  "$V/venv/bin/pip" install -q --force-reinstall --no-deps torch torchaudio torchcodec --index-url https://download.pytorch.org/whl/cpu
+fi
+"$V/venv/bin/python" -c "import torch, torchaudio, torchcodec.decoders; print('   torch', torch.__version__, '| torchcodec ok')"
 echo "== Zinnen maken"
 mkdir -p "$OUT"
 WEB_DIR=/opt/darija/app/web HF_HOME="$V/hf" nice -n 15 ionice -c3 "$V/venv/bin/python" -u "$(dirname "$0")/habibi_proef.py" "$OUT"
