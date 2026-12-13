@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Zoek cursuszinnen die in atlasia/DODa-audio-dataset door een echte Marokkaan zijn ingesproken
-en zet die opnames klaar in /var/lib/darija/audio-echt/<sha1(tekst)>.mp3.
+en zet die opnames klaar in /var/lib/darija/audio-echt (ook uit andere open Darija-spraakdatasets)/<sha1(tekst)>.mp3.
 De server speelt een echte opname af als die er is, anders Habibi, anders Mouna.
 
 Afgeschermde dataset: eerst toegang op Hugging Face en eenmalig inloggen (tools/habibi_stem.sh doet dat).
@@ -21,7 +21,8 @@ import tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import habibi_proef as hp  # noqa: E402
 
-DS = "atlasia/DODa-audio-dataset"
+DATASETS = ("atlasia/DODa-audio-dataset", "BounharAbdelaziz/Morocco-Darija-Speech-35h-Fixed",
+            "atlasia/Moroccan-Darija-Wiki-Audio-Dataset", "BounharAbdelaziz/Dvoice-v2-cleaned")
 DATA = pathlib.Path(os.environ.get("DATA_DIR", "/var/lib/darija"))
 OUT = DATA / "audio-echt"
 WEB = pathlib.Path(os.environ.get("WEB_DIR", "/opt/darija/app/web"))
@@ -65,9 +66,18 @@ def main():
         os.chown(OUT, *own)
 
     found, total_rows = {}, 0
-    files = sorted(f for f in HfApi().list_repo_files(DS, repo_type="dataset") if f.endswith(".parquet"))
-    for i, pf in enumerate(files, 1):
-        path = hf_hub_download(DS, pf, repo_type="dataset")
+    files = []
+    for ds in DATASETS:
+        try:
+            files += [(ds, f) for f in sorted(HfApi().list_repo_files(ds, repo_type="dataset")) if f.endswith(".parquet")]
+        except Exception as e:  # noqa: BLE001
+            print(f"  {ds} overgeslagen (geen toegang?): {str(e).splitlines()[0][:100]}")
+    for i, (ds, pf) in enumerate(files, 1):
+        try:
+            path = hf_hub_download(ds, pf, repo_type="dataset")
+        except Exception as e:  # noqa: BLE001
+            print(f"  {ds}/{pf} overgeslagen: {str(e).splitlines()[0][:100]}")
+            continue
         cols = pq.read_schema(path).names
         audio_col = next((c for c in cols if "audio" in c.lower()), None)
         text_cols = [c for c in cols if c != audio_col and ("darija" in c.lower() or "arab" in c.lower()
@@ -106,7 +116,7 @@ def main():
                                 os.chown(mp3, *own)
                             os.chmod(mp3, 0o640)
                 found[n] = idx
-        print(f"  deel {i}/{len(files)}: {len(found)} gevonden tot nu toe")
+        print(f"  {ds} deel {i}/{len(files)}: {len(found)} gevonden tot nu toe")
 
     status = {"cursus": len(want), "gevonden": len(found), "dataset_rijen": total_rows}
     (DATA / "echt_status.json").write_text(json.dumps(status), encoding="utf-8")
