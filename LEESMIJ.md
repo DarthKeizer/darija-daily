@@ -6,7 +6,7 @@ Deze versie draait helemaal op je Debian-server:
 - de gesprekspartner via je eigen OpenRouter-sleutel,
 - je voortgang in `/var/lib/darija`.
 
-Je bereikt hem thuis of via WireGuard op `http://192.168.178.111:8095`.
+Je bereikt hem thuis of via WireGuard op `http://192.168.178.100:8095`.
 
 ## 1. Sleutels regelen
 
@@ -25,7 +25,7 @@ Maak op openrouter.ai een **nieuwe** sleutel aan. Gebruik de oude niet meer, wan
 
 Zet de zip op de server, bijvoorbeeld vanaf je pc:
 
-    scp darija-server.zip halil@192.168.178.111:~
+    scp darija-server.zip halil@192.168.178.100:~
 
 Op de server:
 
@@ -34,7 +34,7 @@ Op de server:
     sudo nano /opt/darija/.env      # sleutels invullen
     sudo systemctl restart darija
 
-Open daarna `http://192.168.178.111:8095` en zet hem op je telefoon op het startscherm.
+Open daarna `http://192.168.178.100:8095` en zet hem op je telefoon op het startscherm.
 
 ## 3. Alle audio alvast maken (eenmalig, een paar minuten)
 
@@ -53,7 +53,7 @@ Je sleutels en je voortgang blijven bewaard.
 ## Handig om te weten
 
 - **Andere stem:** zet in `.env` `AZURE_VOICE=ar-MA-JamalNeural` voor een mannenstem. Herstart daarna en draai stap 3 opnieuw.
-- **Meer gebruikers:** iemand anders in huis opent `http://192.168.178.111:8095/?profiel=naam` en krijgt dan een eigen voortgang.
+- **Meer gebruikers:** iemand anders in huis opent `http://192.168.178.100:8095/?profiel=naam` en krijgt dan een eigen voortgang.
 - **Wachtwoord:** zet `APP_PASSWORD=` in `.env` als je de app wilt afschermen.
 - **Status en fouten bekijken:** `sudo systemctl status darija` en `sudo journalctl -u darija -n 50`.
 - **Spreken (🎤):** dat werkt alleen via https. Thuis over gewoon http zie je de knop niet; typen werkt altijd.
