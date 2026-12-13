@@ -53,7 +53,7 @@ Zet ze als **Issue** op https://github.com/DarthKeizer/darija-daily/issues (bijv
 
 ## Bijwerken
 
-Gaat vanzelf: de server kijkt elke week op GitHub of er nieuwe lessen zijn en maakt dan ook de audio. Handmatig kan ook:
+Gaat vanzelf: de server kijkt elke week op GitHub of er nieuwe lessen zijn en maakt dan ook de audio. Updates gebruiken een fast-forward; lokale wijzigingen worden niet hard overschreven. Handmatig kan ook:
 
     sudo /opt/darija-src/update.sh
 
@@ -62,11 +62,12 @@ Je sleutels en je voortgang blijven bewaard.
 ## Handig om te weten
 
 - **Mannenstem:** zet in `.env` `EDGE_VOICE=ar-MA-JamalNeural`, herstart en draai stap 3 opnieuw.
-- **Werkt de gratis stem ooit niet meer:** zet `TTS_PROVIDER=openrouter` (OpenAI-stem, kost een paar cent) of `azure`.
+- **Werkt de gratis stem ooit niet meer:** bestaande MP3-bestanden blijven werken. Voor nieuwe audio moet Edge TTS weer beschikbaar zijn; betaalde Azure- en OpenRouter-TTS zijn in deze versie bewust uitgeschakeld.
 - **Meer gebruikers:** iemand anders in huis opent `http://192.168.178.100:8095/?profiel=naam` en krijgt dan een eigen voortgang.
 - **Wachtwoord:** zet `APP_PASSWORD=` in `.env` als je de app wilt afschermen.
 - **Status en fouten bekijken:** `sudo systemctl status darija` en `sudo journalctl -u darija -n 50`.
 - **Spreken (🎤):** dat werkt alleen via https. Thuis over gewoon http zie je de knop niet; typen werkt altijd.
 - **Model:** werkt de stem of de gesprekspartner niet, kijk dan op openrouter.ai/models of de modelnamen in `.env` nog bestaan, en bekijk `sudo journalctl -u darija -n 50`.
-- **Openstellen:** zet de poort niet open naar internet. Gebruik WireGuard.
+- **Kindmodus:** open de app met `?kind=1`. Deze modus toont alleen niveaus 1 t/m 3, korte oefenrondes met plaatjes en luisteren en verbergt de vrije AI-chat en Mijn woorden. Dezelfde account en voortgang worden gebruikt; maak een apart account als kinderen eigen voortgang nodig hebben. Gebruik dit samen met een volwassene.
+- **Openstellen:** zet de poort niet open naar internet. Gebruik WireGuard of Tailscale. Gebruik HTTPS buiten je vertrouwde thuisnetwerk; de sessiecookie krijgt dan de `Secure`-vlag.
 - **Back-up:** elke week maakt de server een back-up van accounts en voortgang in `/var/lib/darija/backups` (de laatste 8 blijven bewaard). Terugzetten: `sudo systemctl stop darija && sudo tar -xzf /var/lib/darija/backups/darija-DATUM.tar.gz -C /var/lib/darija && sudo systemctl start darija`.
