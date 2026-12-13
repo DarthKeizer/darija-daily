@@ -50,12 +50,13 @@ def use_azure() -> bool:
     return TTS_PROVIDER == "azure" and AZ_KEY != ""
 
 
-def use_edge() -> bool:
-    return TTS_PROVIDER == "edge"
-
-
 def use_openrouter_tts() -> bool:
     return TTS_PROVIDER == "openrouter" and OR_KEY != ""
+
+
+def use_edge() -> bool:
+    # gratis stem; ook als terugval wanneer de gekozen dienst geen sleutel heeft
+    return TTS_PROVIDER == "edge" or not (use_azure() or use_openrouter_tts())
 
 
 # Latijnse uitspraak bij elke Arabische zin, als hint voor de stem
