@@ -96,6 +96,16 @@ def find_reference(work: pathlib.Path):
     return str(mp3), text, "Mouna als voorbeeldstem (klankkleur)"
 
 
+def _normalize(wav):
+    """Zachte/fluisterende opnames op normaal volume brengen (Habibi doet het volume na)."""
+    import subprocess
+    tmp = wav.with_suffix(".norm.wav")
+    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af",
+                        "highpass=f=70,loudnorm=I=-18:TP=-1.5:LRA=11", "-ar", "24000", "-ac", "1", str(tmp)])
+    if r.returncode == 0:
+        tmp.replace(wav)
+
+
 def _from_dataset(api, work):
     import pyarrow.parquet as pq
     import soundfile as sf
@@ -134,6 +144,7 @@ def _from_dataset(api, work):
                 if t.strip() == want or (3.5 <= len(data) / sr <= 6.0 and len(t.split()) >= 4):
                     ref = work / "stem.wav"
                     sf.write(ref, data, sr)
+                    _normalize(ref)
                     (work / "stem.txt").write_text(t.strip(), encoding="utf-8")
                     print(f"Voorbeeldstem uit {ds}: {t}")
                     return str(ref), t.strip(), "echte Marokkaanse opname uit de trainingsdata"
