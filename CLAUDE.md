@@ -81,7 +81,7 @@ Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit
   (stem, vertaling, Darija/spelling, plaatje, antwoorden/tegels, iets anders), toelichting mag leeg.
 - `POST /api/melding` zet het in `/var/lib/darija/meldingen.json` (laatste 1000) met lesId|latijn, Arabisch, vraagtype en opties.
   Bij soort `audio` wordt het Habibi-bestand meteen verwijderd (nachtrun maakt het opnieuw, tot dan Mouna); echte opnames blijven.
-- De beheerder ziet de lijst op `voortgang.html` (afvinken, "Kopieer open meldingen"). Halil plakt die bij Claude:
+- De beheerder ziet de lijst op `voortgang.html`: ▶ luisteren, "✓ Klopt nu" (afvinken), "✗ Nog fout" (bij de stem: opnieuw laten maken), "Kopieer open meldingen". Halil plakt die bij Claude:
   pak alleen die meldingen aan en controleer niet de hele cursus opnieuw.
 
 ## Stem: Habibi eerst, Mouna als reserve (sinds 13 dec 2026)

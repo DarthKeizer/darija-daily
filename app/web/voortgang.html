@@ -49,7 +49,7 @@ td{padding:8px 4px;border-bottom:1px solid var(--line)}
 <form id="af" class="card"><input id="an" placeholder="Naam (bijv. jihane)" autocapitalize="off"><input id="ap" type="password" placeholder="Wachtwoord (min. 6)" autocomplete="new-password"><label><input id="aa" type="checkbox" style="flex:none"> beheerder</label><button>Account maken</button></form>
 <p class="note">Wachtwoord vergeten? Geef hier een nieuw wachtwoord. Lukt inloggen als beheerder zelf niet meer, gebruik dan op de server: <code>darija-users passwd naam</code>.</p>
 <h2>Meldingen</h2>
-<p class="note">Wat jij of anderen met "Klopt er iets niet?" melden. Kopieer de open meldingen en plak ze bij Claude: dan wordt alleen dat aangepakt.</p>
+<p class="note">Wat jij of anderen met "Klopt er iets niet?" melden. Na een update luister of kijk je met ▶ en tik je "Klopt nu" of "Nog fout". Kopieer de open meldingen en plak ze bij Claude: dan wordt alleen dat aangepakt.</p>
 <div class="card"><button class="sec" id="mk">Kopieer open meldingen</button> <span id="mn" class="note"></span><table id="mt"></table></div>
 </section>
 </main>
@@ -112,6 +112,12 @@ function render(name, S, C) {
   $("people").appendChild(box);
 }
 
+// Nog fout: melding weer open; bij de stem ook het bestand opnieuw laten maken.
+async function nogFout(m) {
+  if (m.status === "klaar") await api("api/meldingen/" + m.id + "/klaar", { method: "POST" });
+  if (m.soort === "audio") { const j = await api("api/melding", { method: "POST", body: JSON.stringify({ ...m, uitleg: "nog fout (na controle)" }) }); await api("api/meldingen/" + m.id + "/klaar", { method: "POST" }); msg(j.audio === "opnieuw" ? "De stem van deze zin wordt opnieuw gemaakt." : "Opnieuw gemeld."); }
+}
+
 async function meldingen() {
   const list = (await api("api/meldingen")).slice().reverse(), t = $("mt"); t.innerHTML = "";
   const open = list.filter(m => m.status !== "klaar");
@@ -120,10 +126,12 @@ async function meldingen() {
     const tr = document.createElement("tr"); if (m.status === "klaar") tr.style.opacity = ".5";
     const a = document.createElement("td");
     a.textContent = `#${m.id} ${m.t} · ${m.wie} · ${m.soort}${m.audio ? " (" + m.audio + ")" : ""}: ${m.lat} = ${m.nl} ${m.ar}${m.uitleg ? " · \"" + m.uitleg + "\"" : ""} [${m.key}]`;
-    const b = document.createElement("td"); b.style.textAlign = "right";
-    const k = document.createElement("button"); k.className = "sec"; k.textContent = m.status === "klaar" ? "Heropen" : "Afgehandeld";
-    k.onclick = async () => { try { await api("api/meldingen/" + m.id + "/klaar", { method: "POST" }); meldingen(); } catch (e) { msg(e.message); } };
-    b.appendChild(k); tr.append(a, b); t.appendChild(tr);
+    const b = document.createElement("td"); b.style.textAlign = "right"; b.style.whiteSpace = "nowrap";
+    const knop = (txt, f) => { const x = document.createElement("button"); x.className = "sec"; x.textContent = txt; x.style.marginInlineStart = "4px"; x.onclick = async () => { try { await f(); meldingen(); } catch (e) { msg(e.message); } }; b.appendChild(x); return x; };
+    if (m.ar) knop("▶", async () => { new Audio("api/tts?t=" + encodeURIComponent(m.ar.replace(/…/g, "").trim()) + "&v=3&m=" + Date.now()).play(); });
+    if (m.status === "klaar") knop("Toch nog fout", () => nogFout(m));
+    else { knop("✓ Klopt nu", () => api("api/meldingen/" + m.id + "/klaar", { method: "POST" })); if (m.soort === "audio") knop("✗ Nog fout", () => nogFout(m)); }
+    tr.append(a, b); t.appendChild(tr);
   });
   $("mk").onclick = async () => {
     const txt = "Meldingen Darija Daily:\n" + open.map(m => `#${m.id} ${m.soort}${m.audio ? " (" + m.audio + ")" : ""} | ${m.key} | ${m.lat} = ${m.nl} | ${m.ar} | vraag: ${m.vraag}${m.opties ? " | opties: " + m.opties : ""}${m.uitleg ? " | toelichting: " + m.uitleg : ""}`).join("\n");
