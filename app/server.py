@@ -595,12 +595,19 @@ GH_REPO = os.getenv("GITHUB_REPO", "DarthKeizer/darija-daily").strip()
 GH_TAKEN: set = set()
 
 
-async def gh_api(method: str, path: str, body: dict):
-    async with httpx.AsyncClient(timeout=15) as c:
-        r = await c.request(method, f"https://api.github.com/repos/{GH_REPO}{path}", json=body, headers={
-            "Authorization": f"Bearer {GH_TOKEN}", "Accept": "application/vnd.github+json"})
-        r.raise_for_status()
-        return r.json()
+async def gh_api(method: str, path: str, body: dict, pogingen: int = 3):
+    """GitHub-aanroep; bij een verbroken verbinding nog twee keer proberen."""
+    for poging in range(pogingen):
+        try:
+            async with httpx.AsyncClient(timeout=15) as c:
+                r = await c.request(method, f"https://api.github.com/repos/{GH_REPO}{path}", json=body, headers={
+                    "Authorization": f"Bearer {GH_TOKEN}", "Accept": "application/vnd.github+json"})
+            r.raise_for_status()
+            return r.json()
+        except httpx.TransportError:
+            if poging == pogingen - 1:
+                raise
+            await asyncio.sleep(2 * (poging + 1))
 
 
 async def melding_naar_github(m: dict) -> None:
