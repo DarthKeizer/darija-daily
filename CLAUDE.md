@@ -75,6 +75,15 @@ Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit
 - Delen buiten huis: Tailscale Funnel (`tailscale funnel --bg 8095` → https://debian-server.taila17b6.ts.net/), geen
   port forward. Verkeer met header `Tailscale-Funnel-Request` wordt geweigerd als er geen accounts zijn.
 
+## Meldingen (sinds 14 dec 2026)
+
+- Na elk antwoord (les, herhaling, gesprek) staat "⚑ Klopt er iets niet? Meld het": de gebruiker tikt een soort aan
+  (stem, vertaling, Darija/spelling, plaatje, antwoorden/tegels, iets anders), toelichting mag leeg.
+- `POST /api/melding` zet het in `/var/lib/darija/meldingen.json` (laatste 1000) met lesId|latijn, Arabisch, vraagtype en opties.
+  Bij soort `audio` wordt het Habibi-bestand meteen verwijderd (nachtrun maakt het opnieuw, tot dan Mouna); echte opnames blijven.
+- De beheerder ziet de lijst op `voortgang.html` (afvinken, "Kopieer open meldingen"). Halil plakt die bij Claude:
+  pak alleen die meldingen aan en controleer niet de hele cursus opnieuw.
+
 ## Stem: Habibi eerst, Mouna als reserve (sinds 13 dec 2026)
 
 - Cursuszinnen worden vooraf gemaakt met Habibi-TTS (open Darija-model, https://huggingface.co/Jip7e/habibi-tts-doda-darija,

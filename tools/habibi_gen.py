@@ -31,7 +31,6 @@ STATUS = DATA / "habibi_status.json"
 KORT = int(os.environ.get("KORT_BYTES", "24"))  # ongeveer 1-2 woorden in Arabisch schrift
 MINI = 10
 KORT_MERK = OUT / ".kort-v2"
-MINI_MERK = OUT / ".kort-v3"
 
 
 def gen_text(t):
@@ -84,17 +83,6 @@ def main():
                 weg += 1
         KORT_MERK.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
         print(f"{weg} korte zinnen worden opnieuw gemaakt (eind werd afgekapt)")
-    if not MINI_MERK.exists():
-        weg = 0
-        for t in todo_all:
-            f = OUT / f"{hashlib.sha1(t.encode()).hexdigest()}.mp3"
-            # alles wat met de oude regel (vaste minimumlengte, sinds .kort-v2) is gemaakt, opnieuw
-            if (len(gen_text(t).encode()) < KORT and f.exists() and KORT_MERK.exists()
-                    and f.stat().st_mtime >= KORT_MERK.stat().st_mtime):
-                f.unlink()
-                weg += 1
-        MINI_MERK.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
-        print(f"{weg} korte woorden worden opnieuw gemaakt (brabbelen na het woord)")
     todo = [t for t in todo_all if not (OUT / f"{hashlib.sha1(t.encode()).hexdigest()}.mp3").exists()]
     print(f"{len(todo_all)} zinnen, nog {len(todo)} te maken")
     if not todo:
