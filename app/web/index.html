@@ -354,7 +354,13 @@ function stats(){hud();$("sStreak").textContent=streak();$("sXp").textContent=S.
 /* storage */
 let DOC=null,wt=null;
 const note=t=>{$("sync").textContent=t};
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}stats();if(DOC){clearTimeout(wt);wt=setTimeout(()=>DOC.set(JSON.parse(JSON.stringify(S))).then(()=>note("Opgeslagen in je account")).catch(()=>note("Opslaan in je account lukte niet; bewaard op dit apparaat")),700)}};
+/* Opslaan in het account. Heeft een ander apparaat intussen opgeslagen (conflict), dan eerst de serverversie
+   ophalen en samenvoegen, en opnieuw proberen. Geeft true als het gelukt is. */
+const push=async(ok="Opgeslagen in je account",bad="Opslaan in je account lukte niet; bewaard op dit apparaat")=>{if(!DOC)return false;clearTimeout(wt);wt=null;
+for(let i=0;i<3;i++){try{await DOC.set(JSON.parse(JSON.stringify(S)));note(ok);return true}catch(e){if(!e||e.code!=="conflict")break;
+try{const snap=await DOC.get();if(snap.exists){S=merge(S,JSON.parse(JSON.stringify(snap.data())));fix();try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}stats()}}catch(x){break}}}
+note(bad);return false};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}stats();if(DOC){clearTimeout(wt);wt=setTimeout(()=>{wt=null;push()},700)}};
 /* Samenvoegen van twee versies van de voortgang (dit apparaat en de server).
    - Verschillende r (wissen of terugzetten): de nieuwste kant wint helemaal, zodat een ander apparaat oude
      voortgang niet terugzet. De verliezende kant blijft op dit apparaat bewaard als reserve (K+"-reserve").
@@ -364,7 +370,7 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}stats();
 const srsNewer=(v,w)=>{const tv=v.t||"",tw=w.t||"";if(tv&&tw&&tv!==tw)return tv>tw;if(tv&&tw&&(v.L||0)!==(w.L||0))return(v.L||0)>(w.L||0);return v.b>w.b||(v.b===w.b&&v.d>w.d)};
 const keepReserve=x=>{try{localStorage.setItem(K+"-reserve",JSON.stringify({datum:new Date().toISOString(),voortgang:x}))}catch(e){}};
 const merge=(a,b)=>{if((a.r||0)!==(b.r||0)){const win=(a.r||0)>(b.r||0)?a:b;keepReserve(win===a?b:a);return JSON.parse(JSON.stringify(win))}const srs={...a.srs};for(const[k,v]of Object.entries(b.srs||{}))if(!srs[k]||srsNewer(v,srs[k]))srs[k]=v;const done={...a.done};for(const[k,v]of Object.entries(b.done||{}))done[k]=Math.max(done[k]||0,v);const mine=[...(a.mine||[])],seen=new Set(mine.map(w=>w[1]));for(const w of b.mine||[])if(!seen.has(w[1])){seen.add(w[1]);mine.push(w)}return{xp:Math.max(a.xp||0,b.xp||0),days:[...new Set([...(a.days||[]),...(b.days||[])])],done,srs,placed:!!(a.placed||b.placed),mine,r:a.r||0}};
-window.__darijaTest={merge,state:()=>S,edit:f=>{f(S);save()}};
+window.__darijaTest={merge,push,state:()=>S,edit:f=>{f(S);save()}};
 async function sync(){try{const[db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user){note("Voortgang wordt alleen op dit apparaat bewaard");return}const id=await user.id();if(!id){note("Voortgang wordt alleen op dit apparaat bewaard");return}const d=db.doc("data/users/"+id+"/progress");
 const snap=await Promise.race([d.get(),new Promise((_,j)=>setTimeout(()=>j("timeout"),10000))]);
 if(snap.metadata&&snap.metadata.fromCache&&!snap.exists){note("Je account was niet bereikbaar; bewaard op dit apparaat");return}
@@ -524,8 +530,8 @@ V.innerHTML=`<h2>Mijn woorden <span class="ar" style="color:var(--clay)">ديا�
 $("af").onsubmit=e=>{e.preventDefault();const lat=$("aL").value.trim(),en=$("aE").value.trim();if(!lat||!en)return;S.mine.push([$("aA").value.trim(),lat,en]);S.srs["mine|"+lat]={b:0,d:today()};save();mine()};
 V.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const[x]=S.mine.splice(+b.dataset.del,1);if(x)delete S.srs["mine|"+x[1]];save();mine()});
 $("wis").onclick=()=>{const b=$("wis");if(!b.dataset.zeker){b.dataset.zeker=1;b.textContent="Zeker weten? Klik nog een keer om alles te wissen";b.style.color="var(--red,#e5484d)";setTimeout(()=>{if(b.isConnected){delete b.dataset.zeker;b.textContent="Voortgang wissen";b.style.color=""}},6000);return}
-S={xp:0,days:[],done:{},srs:{},placed:false,mine:S.mine,r:Date.now()};for(const w of S.mine)S.srs["mine|"+w[1]]={b:0,d:today()};try{localStorage.removeItem(GK)}catch(e){}save();if(DOC){clearTimeout(wt);DOC.set(JSON.parse(JSON.stringify(S))).then(()=>note("Voortgang gewist")).catch(()=>note("Wissen in je account lukte niet; probeer het opnieuw"))}home()};
-const flush=t=>{if(DOC){clearTimeout(wt);DOC.set(JSON.parse(JSON.stringify(S))).then(()=>note(t)).catch(()=>note("Opslaan in je account lukte niet; probeer het opnieuw"))}else note(t)};
+S={xp:0,days:[],done:{},srs:{},placed:false,mine:S.mine,r:Date.now()};for(const w of S.mine)S.srs["mine|"+w[1]]={b:0,d:today()};try{localStorage.removeItem(GK)}catch(e){}save();if(DOC)push("Voortgang gewist","Wissen in je account lukte niet; probeer het opnieuw");home()};
+const flush=t=>{if(DOC)push(t,"Opslaan in je account lukte niet; probeer het opnieuw");else note(t)};
 $("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"darija-daily",datum:today(),voortgang:S})],{type:"application/json"}));a.download="darija-voortgang-"+today()+".json";document.body.appendChild(a);a.click();a.remove();note("Voortgang opgeslagen als bestand")};
 $("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text()),v=j&&j.voortgang?j.voortgang:j;if(!v||typeof v!=="object"||typeof v.srs!=="object"||typeof v.done!=="object")throw 0;S=Object.assign({xp:0,days:[],done:{},srs:{},placed:false,mine:[]},v,{r:Date.now()});fix();save();flush("Voortgang teruggezet");home()}catch(x){note("Dit bestand is geen Darija-voortgang");e.target.value=""}};
 if($("qz"))$("qz").onclick=()=>{const its=items(mineLesson());const qs=shuf(its).slice(0,12).map(it=>makeQ(it,its,["read","say","build","build"]));cur=null;runQuiz({qs,title:"Mijn woorden",back:mine,onDone:({right,total,res})=>{res.forEach(r=>grade(r.k,r.ok));gain(right*10);markDay();save();setTimeout(celebrate,600);V.innerHTML=`<div class="q"><div class="big">${right} van de ${total}</div><p>+${right*10} XP</p><div class="opts"><button class="go" id="bk">Terug naar mijn woorden</button></div></div>`;$("bk").onclick=mine}})};top()}

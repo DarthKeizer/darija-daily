@@ -451,10 +451,18 @@ def progress_owner(request: Request, user: str, write: bool) -> str:
     raise HTTPException(403)
 
 
+def progress_etag(f: pathlib.Path) -> str:
+    """Versie van een voortgangsbestand: hash van de inhoud. "0" = er is nog geen bestand."""
+    if not f.exists():
+        return '"0"'
+    return '"' + hashlib.sha256(f.read_bytes()).hexdigest()[:32] + '"'
+
+
 @app.get("/api/progress/{user}")
 def get_progress(user: str, request: Request):
     f = PROG / f"{progress_owner(request, user, False)}.json"
-    return JSONResponse(json.loads(f.read_text()) if f.exists() else None)
+    body = json.loads(f.read_text()) if f.exists() else None
+    return JSONResponse(body, headers={"ETag": progress_etag(f), "Cache-Control": "no-store"})
 
 
 @app.put("/api/progress/{user}")
@@ -469,11 +477,20 @@ async def put_progress(user: str, request: Request):
     if not isinstance(value, dict):
         raise HTTPException(400, "Voortgang moet een JSON-object zijn")
     f = PROG / f"{progress_owner(request, user, True)}.json"
+    # Versiecontrole: alleen opslaan als de app de laatste versie kende. Anders zou een ander
+    # apparaat (of een oud tabblad) stilzwijgend nieuwere voortgang overschrijven.
+    want = request.headers.get("if-match")
+    have = progress_etag(f)
+    if want is None and f.exists():
+        raise HTTPException(428, "Versie ontbreekt (If-Match); herlaad de app")
+    if want is not None and want != have:
+        return JSONResponse({"detail": "Voortgang is intussen op een ander apparaat gewijzigd"}, status_code=409,
+                            headers={"ETag": have})
     tmp = f.with_suffix(".tmp")
     tmp.write_bytes(body)
     os.chmod(tmp, 0o600)
     tmp.replace(f)
-    return {"ok": True}
+    return JSONResponse({"ok": True}, headers={"ETag": progress_etag(f)})
 
 
 @app.get("/api/progress-all")

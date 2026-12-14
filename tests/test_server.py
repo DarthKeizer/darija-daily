@@ -65,7 +65,7 @@ class ServerSafetyTests(unittest.TestCase):
 
     def test_progress_accepts_object_json(self):
         body = {"xp": 10, "done": {}, "srs": {}, "days": [], "mine": []}
-        response = self.client.put("/api/progress/halil", json=body)
+        response = self.client.put("/api/progress/halil", json=body, headers={"If-Match": '"0"'})
         self.assertEqual(response.status_code, 200)
         saved = json.loads((self.server.PROG / "halil.json").read_text(encoding="utf-8"))
         self.assertEqual(saved, body)
@@ -238,6 +238,35 @@ class ServerSafetyTests(unittest.TestCase):
         self.assertIn("secure", r.headers["set-cookie"].lower())
         r = TestClient(self.server.app).post("/api/login", json={"name": "halil", "password": self.PW})
         self.assertNotIn("secure", r.headers["set-cookie"].lower())
+
+    # ---- versiecontrole voortgang (bevinding 8) ----
+    def test_progress_version_control(self):
+        c = self.client
+        r = c.get("/api/progress/halil")
+        self.assertIsNone(r.json())
+        self.assertEqual(r.headers["etag"], '"0"')
+        r = c.put("/api/progress/halil", json={"xp": 1}, headers={"If-Match": '"0"'})
+        self.assertEqual(r.status_code, 200)
+        v1 = r.headers["etag"]
+        self.assertEqual(c.get("/api/progress/halil").headers["etag"], v1)
+        # apparaat B slaat op met de juiste versie
+        r = c.put("/api/progress/halil", json={"xp": 2}, headers={"If-Match": v1})
+        self.assertEqual(r.status_code, 200)
+        v2 = r.headers["etag"]
+        # apparaat A heeft nog v1: conflict, er wordt niets overschreven
+        r = c.put("/api/progress/halil", json={"xp": 99}, headers={"If-Match": v1})
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.headers["etag"], v2)
+        self.assertEqual(c.get("/api/progress/halil").json(), {"xp": 2})
+        # zonder versie (oud tabblad) mag een bestaand bestand niet overschreven worden
+        r = c.put("/api/progress/halil", json={"xp": 0})
+        self.assertEqual(r.status_code, 428)
+        self.assertEqual(c.get("/api/progress/halil").json(), {"xp": 2})
+
+    def test_first_save_without_version_still_works(self):
+        r = self.client.put("/api/progress/nieuw", json={"xp": 5})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.client.get("/api/progress/nieuw").json(), {"xp": 5})
 
 
 if __name__ == "__main__":

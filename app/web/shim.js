@@ -49,21 +49,31 @@ window.PREFER_TTS = true;
     onState() {}, setRate() {}
   };
 
+  // Voortgang met versiecontrole: de server geeft een ETag; opslaan stuurt die terug (If-Match).
+  // Heeft een ander apparaat intussen opgeslagen, dan antwoordt de server 409 en voegt de app eerst samen.
   const db = {
-    doc: () => ({
-      get: async () => {
-        const r = await fetch("api/progress/" + encodeURIComponent(P));
-        if (!r.ok) throw new Error("load");
-        const d = await r.json();
-        return { exists: d !== null, data: () => d, metadata: { fromCache: false } };
-      },
-      set: async d => {
-        const r = await fetch("api/progress/" + encodeURIComponent(P), {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d)
-        });
-        if (!r.ok) throw new Error("save");
-      }
-    })
+    doc: () => {
+      let etag = null;
+      return {
+        get: async () => {
+          const r = await fetch("api/progress/" + encodeURIComponent(P), { cache: "no-store" });
+          if (!r.ok) throw new Error("load");
+          etag = r.headers.get("ETag");
+          const d = await r.json();
+          return { exists: d !== null, data: () => d, metadata: { fromCache: false } };
+        },
+        set: async d => {
+          const headers = { "Content-Type": "application/json" };
+          if (etag) headers["If-Match"] = etag;
+          const r = await fetch("api/progress/" + encodeURIComponent(P), {
+            method: "PUT", headers, body: JSON.stringify(d)
+          });
+          if (r.status === 409 || r.status === 428) throw { code: "conflict" };
+          if (!r.ok) throw new Error("save");
+          etag = r.headers.get("ETag") || etag;
+        }
+      };
+    }
   };
   const user = { id: async () => { await meP; return P; } };
 
