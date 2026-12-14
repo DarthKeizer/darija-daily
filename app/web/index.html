@@ -284,6 +284,7 @@ body.inq main{padding-top:14px;padding-bottom:200px}
 <script src="course5.js"></script>
 <script src="course6.js"></script>
 <script src="pics.js"></script>
+<script src="gesprek.js"></script>
 <script>
 {
 const C=window.COURSE||[];
@@ -425,8 +426,8 @@ if($("rv"))$("rv").onclick=review;if($("nx"))$("nx").onclick=()=>lesson(nx.id);s
 
 /* lesson */
 function lesson(id){quizMode(0);cur=()=>lesson(id);const l=C.find(x=>x.id===id),i=C.indexOf(l);
-V.innerHTML=`<button class="back" id="bk">← Cursus</button>${PX.html(PX.forLesson(l),"lh")}<h2>${i+1}. ${esc(l.t)} <span class="ar" style="color:var(--clay)">${esc(l.ar)}</span></h2><p class="lead">${doneP(l)?doneP(l)+"% gezien, "+masteredP(l)+"% beheerst. ":""}Lees het door, tik op ▶ om te luisteren en oefen dan.</p>${l.note?`<div class="gram"><p>${l.note}</p><table>${l.table.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></div>`:""}<div class="words">${activeWords(l).map(([a,lt,e])=>`<div class="w">${playBtn(a)}<div><div class="lat">${PX.html(PX.find(e),"sm")}${esc(lt)}</div><div class="en">${esc(e)}</div></div><div class="ar">${esc(a)}</div></div>`).join("")}</div><button class="go" id="pr">${doneP(l)>=100?"Herhaal deze les":doneP(l)?"Volgende ronde":"Begin met oefenen"}</button>${canSay()?'<p class="note">'+(window.PREFER_TTS&&tts?'De stem is de Marokkaanse computerstem van je server. Die klinkt Marokkaans, maar vertrouw voor de echte uitspraak op je familie.':arV?'De stem is de Arabische stem van je telefoon ('+esc(arV.lang)+'). Die leest het Arabische schrift, dus sommige woorden klinken meer als standaard-Arabisch dan als Darija. Vertrouw op de Latijnse spelling en op je familie.':'Geen Arabische stem gevonden op dit apparaat, dus er klinkt een algemene stem met een verkeerd accent. Samsung: Instellingen → Algemeen beheer → Tekst-naar-spraak → Spraakservices van Google → tandwiel → Spraakgegevens installeren → Arabisch.')+'</p>':""}`;
-$("bk").onclick=home;$("pr").onclick=()=>practice(l);top()}
+V.innerHTML=`<button class="back" id="bk">← Cursus</button>${PX.html(PX.forLesson(l),"lh")}<h2>${i+1}. ${esc(l.t)} <span class="ar" style="color:var(--clay)">${esc(l.ar)}</span></h2><p class="lead">${doneP(l)?doneP(l)+"% gezien, "+masteredP(l)+"% beheerst. ":""}Lees het door, tik op ▶ om te luisteren en oefen dan.</p>${l.note?`<div class="gram"><p>${l.note}</p><table>${l.table.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></div>`:""}<div class="words">${activeWords(l).map(([a,lt,e])=>`<div class="w">${playBtn(a)}<div><div class="lat">${PX.html(PX.find(e),"sm")}${esc(lt)}</div><div class="en">${esc(e)}</div></div><div class="ar">${esc(a)}</div></div>`).join("")}</div><button class="go" id="pr">${doneP(l)>=100?"Herhaal deze les":doneP(l)?"Volgende ronde":"Begin met oefenen"}</button>${G.dialogen.some(d=>d.les===l.id)?'<button class="sec" id="gs" style="margin-top:8px">Oefen als gesprek</button>':""}${canSay()?'<p class="note">'+(window.PREFER_TTS&&tts?'De stem is de Marokkaanse computerstem van je server. Die klinkt Marokkaans, maar vertrouw voor de echte uitspraak op je familie.':arV?'De stem is de Arabische stem van je telefoon ('+esc(arV.lang)+'). Die leest het Arabische schrift, dus sommige woorden klinken meer als standaard-Arabisch dan als Darija. Vertrouw op de Latijnse spelling en op je familie.':'Geen Arabische stem gevonden op dit apparaat, dus er klinkt een algemene stem met een verkeerd accent. Samsung: Instellingen → Algemeen beheer → Tekst-naar-spraak → Spraakservices van Google → tandwiel → Spraakgegevens installeren → Arabisch.')+'</p>':""}`;
+$("bk").onclick=home;$("pr").onclick=()=>practice(l);if($("gs"))$("gs").onclick=()=>dialoog(G.dialogen.find(d=>d.les===l.id),false,()=>lesson(l.id));top()}
 
 /* questions */
 const norm=s=>String(s).toLowerCase().replace(/…/g,"").replace(/[^a-z0-9]/g,"");
@@ -511,34 +512,73 @@ const nx=nextLesson();V.innerHTML=`<div class="q"><div class="big">${done.length
 $("nx").onclick=()=>lesson(nx.id);$("bk").onclick=home};
 next()}
 
-/* talk */
+/* talk: gesprekken zonder typen. Antwoorden tik je aan (of bouw je met tegels); er is geen invoerveld. */
+const G=window.GESPREK||{paren:[],dialogen:[]};let BK=null;
+const gIt=r=>Array.isArray(r)?{ar:r[0],lat:r[1],en:r[2],nieuw:1}:((BK||(BK=byKey()))[r]||null);
+const gLes=d=>C.find(l=>l.id===d.les);
 const SC=[["cafe","In het café"],["souk","Op de markt"],["taxi","In de taxi"],["fam","Op familiebezoek"],["phone","Aan de telefoon"],["free","Vrij gesprek"]];
 const SCD={cafe:"You are a waiter in a café in Larache. The learner is a customer.",souk:"You are a friendly seller in the market of Larache. The learner wants to buy fish, fruit or vegetables and should haggle.",taxi:"You are a petit-taxi driver in Larache. The learner is your passenger, going for example to the beach, the medina or Balcon Atlantico.",fam:"You are a Moroccan aunt (khalti) from Larache welcoming the learner, who married into the family and lives in the Netherlands, into the family home for tea.",phone:"You are the learner's Moroccan brother-in-law calling to arrange to meet up this week.",free:"You are a friendly Moroccan friend from Larache having a casual chat."};
-let scen="cafe",hist=[],busy=false;
+let scen="",hist=[],busy=false,kopts=null;
 /* Niveau voor de gesprekspartner: cursusvoortgang, geen CEFR-niveau (dat vraagt een echte toets). */
 function level(){const d=C.filter(l=>doneP(l)>=100);const n=d.length,lv=d.reduce((m,l)=>Math.max(m,l.lv),0),top=Math.max(...C.map(l=>l.lv)),w=known();
 const kind=w<150?"a beginner: keep it very simple":w<600?"an elementary learner":"an intermediate learner";
 return{n,label:lv?`course level ${lv} of ${top}, ${n} lessons finished, about ${w} words mastered (${kind})`:"just starting (a complete beginner: keep it very simple)",nl:lv?`niveau ${lv}, ${w} woorden beheerst`:"net begonnen",topics:C.filter(l=>masteredP(l)>=50).map(l=>l.t).join(", ")||"none yet"}}
 function talk(){quizMode(0);cur=talk;const L=level();
-V.innerHTML=`<h2>Praat in het Darija</h2><p class="lead">Kies een situatie en antwoord in het Darija, in Latijnse letters of Arabisch schrift. De gesprekspartner praat op jouw niveau (${esc(L.nl)}) en verbetert je vriendelijk.</p><div class="scen">${SC.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===scen}">${n}</button>`).join("")}</div><div class="chat" id="chat"></div><form class="say" id="f"><input class="inp" id="in" placeholder="Schrijf in het Darija… (bijv. salam, bghit atay)" autocomplete="off"><button type="button" id="mic" hidden aria-label="Inspreken">🎤</button><button id="send">Stuur</button></form><p class="note" id="tn"></p>`;
-V.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{scen=b.dataset.s;hist=[];talk()});
-$("f").onsubmit=e=>{e.preventDefault();const t=$("in").value.trim();if(t&&!busy){$("in").value="";hist.push({me:t});draw();ask()}};
-if(dict){const m=$("mic");m.hidden=false;let on=false;dict.onFinal(({text})=>{const i=$("in");if(i)i.value=(i.value+" "+text).trim()});dict.onState(({state})=>{on=state==="listening";const mm=$("mic");if(mm)mm.classList.toggle("on",on)});m.onclick=()=>{if(on)dict.stop().catch(()=>{});else dict.start().catch(()=>{})}}
-if(!sample){$("tn").textContent="De gesprekspartner is op deze server niet ingesteld. De beheerder kan een gratis Gemini-sleutel toevoegen in de instellingen van de server.";$("send").disabled=true}
-draw();if(!hist.length&&sample)ask()}
-function draw(){const c=$("chat");if(!c)return;c.innerHTML="";hist.forEach((h,i)=>{const d=document.createElement("div");if(h.me){d.className="msg me";d.textContent=h.me}else{d.className="msg bot";const add=(cls,t)=>{if(!t)return;const s=document.createElement("span");s.className=cls;s.textContent=t;d.appendChild(s)};add("ar",h.ar);add("lat",h.lat);add("en",h.en);if(h.fix)add("fix","✏️ "+h.fix);if(h.ar&&canSay()){const p=document.createElement("button");p.className="play";p.textContent="▶";p.setAttribute("aria-label","Luisteren");p.style.marginTop="6px";p.onclick=()=>speak(h.ar);d.appendChild(p)}if(h.hint&&i===hist.length-1){const b=document.createElement("button");b.className="hint";b.textContent="💡 Je kunt zeggen: "+h.hint;b.onclick=()=>{$("in").value=h.hint.split("(")[0].trim();$("in").focus()};d.appendChild(b)}}c.appendChild(d)});if(busy){const d=document.createElement("div");d.className="msg bot";d.textContent="…";c.appendChild(d)}}
-async function ask(){busy=true;draw();const L=level();
+V.innerHTML=`<h2>Praat in het Darija</h2><p class="lead">Oefen gesprekken door je antwoord aan te tikken. Typen hoeft niet.</p>
+<div class="today"><div class="box"><b>Reageren</b><span class="note">Iemand zegt iets. Kies wat je terugzegt, zoals salamu 3likum → w 3likum salam.</span><button class="go" id="rg">Oefen reageren</button></div>
+<div class="box"><b>Gesprekken</b><span class="note">Korte gesprekken uit de lessen. Eerst kiezen, daarna met tegels.</span><div class="opts" style="margin-top:0">${G.dialogen.map(d=>{const l=gLes(d);return`<button class="opt" data-dl="${esc(d.id)}"><b>${esc(d.t)}</b>${l?`<br><small class="note">Hoort bij les ${C.indexOf(l)+1}: ${esc(l.t)}${doneP(l)?"":" (nog niet geoefend)"}</small>`:""}</button>`}).join("")}</div></div></div>
+<h3 style="margin-top:22px">Vrij gesprek</h3><p class="note">De gesprekspartner praat op jouw niveau (${esc(L.nl)}) en geeft je telkens drie antwoorden om uit te kiezen. Kies een situatie om te beginnen.</p><div class="scen">${SC.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===scen}">${n}</button>`).join("")}</div><div class="chat" id="chat"></div><div class="opts" id="ko"></div><p class="note" id="tn"></p>`;
+$("rg").onclick=reageer;V.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>dialoog(G.dialogen.find(d=>d.id===b.dataset.dl),false,talk));
+V.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{if(busy)return;scen=b.dataset.s;hist=[];kopts=null;talk();if(sample)ask()});
+if(!sample){$("tn").textContent="De gesprekspartner is op deze server niet ingesteld. De beheerder kan een gratis Gemini-sleutel toevoegen in de instellingen van de server. Reageren en de gesprekken hierboven werken wel.";V.querySelectorAll("[data-s]").forEach(b=>b.disabled=true)}
+else if(scen)$("tn").textContent="Deze zinnen maakt een computer en ze zijn niet nagekeken. Vertrouw bij twijfel op je familie.";
+draw()}
+function draw(){const c=$("chat");if(!c)return;c.innerHTML="";hist.forEach(h=>{const d=document.createElement("div");const add=(cls,t)=>{if(!t)return;const s=document.createElement("span");s.className=cls;s.textContent=t;d.appendChild(s)};if(h.me){d.className="msg me";add("lat",h.me);add("ar",h.ar)}else{d.className="msg bot";add("ar",h.ar);add("lat",h.lat);add("en",h.en);if(h.ar&&canSay()){const p=document.createElement("button");p.className="play";p.textContent="▶";p.setAttribute("aria-label","Luisteren");p.style.marginTop="6px";p.onclick=()=>speak(h.ar);d.appendChild(p)}}c.appendChild(d)});if(busy){const d=document.createElement("div");d.className="msg bot";d.textContent="…";c.appendChild(d)}
+const o=$("ko");if(!o)return;o.innerHTML="";if(busy||!scen)return;
+if(!kopts){if(hist.length){const b=document.createElement("button");b.className="sec";b.id="kr";b.textContent="Opnieuw proberen";b.onclick=ask;o.appendChild(b)}return}
+kopts.forEach((k,i)=>{const b=document.createElement("button");b.className="opt";b.dataset.k=i;b.innerHTML=`<b>${esc(k.lat)}</b> <span class="ar">${esc(k.ar)}</span>`;b.onclick=()=>{if(busy)return;if(k.ok){hist.push({me:k.lat,ar:k.ar});kopts=null;ding(true);markDay();save();ask()}else{b.disabled=true;b.classList.add("no");ding(false);const w=document.createElement("small");w.className="note";w.style.display="block";w.textContent=(k.en?k.en+". ":"")+(k.why||"Dat past hier niet.");b.appendChild(w)}};o.appendChild(b)})}
+/* controleer het antwoord van de gesprekspartner: 2-4 keuzes, precies één goed */
+const okOpts=r=>{const o=r&&Array.isArray(r.opts)?r.opts.filter(x=>x&&typeof x.lat==="string"&&x.lat.trim()):[];return r&&typeof r.lat==="string"&&o.length>=2&&o.length<=4&&o.filter(x=>x.ok===true).length===1?shuf(o.map(x=>({lat:x.lat,ar:String(x.ar||""),en:String(x.en||""),why:String(x.why||""),ok:x.ok===true}))):null};
+async function ask(){busy=true;kopts=null;draw();const L=level();
 const tr=hist.map(h=>h.me?"LEARNER: "+h.me:"YOU: "+(h.lat||"")).join("\n");
 const p=`You are a patient Moroccan Darija tutor doing a role-play. ${SCD[scen]}
-Speak ONLY Moroccan Darija (never Modern Standard Arabic / fusha), the way people speak it in Larache in northern Morocco: everyday urban Darija, keep the q sound (9al, not a glottal stop), northern words only where natural.
+Speak ONLY Moroccan Darija (never Modern Standard Arabic / fusha): everyday urban Moroccan Darija, keep the q sound (9al, not a glottal stop).
 The learner's level: ${L.label}. Lessons they have finished: ${L.topics}. Use mostly words and grammar from those lessons, with at most one new word per reply. Keep replies to 1-2 short sentences and end with something they can answer.
-The learner is Dutch. If they write Dutch or English, reply in Darija anyway and show them how to say it.
+The learner does not type. They pick their answer from three options you give. Exactly one option is a natural answer to your reply. The two other options are real Darija phrases that do not fit here (for example a greeting used at the wrong moment, or the answer to a different question); explain in Dutch why each one does not fit.
 Latin spelling uses chat style: 3 = ع, 7 = ح, 9 = ق, gh = غ, kh = خ.
 ${tr?"Conversation so far:\n"+tr:"Start the conversation with a greeting that fits the situation."}
-Reply with JSON only: {"ar":"your reply in Arabic script","lat":"same reply in Latin Darija","en":"Dutch translation of your reply","fix":"if the learner's last message had a mistake or was not Darija, the correct Darija (Latin) with a short note in Dutch; otherwise empty string","hint":"one short reply the learner could give next, Latin Darija with the Dutch meaning in brackets"}`;
-try{let r;if(typeof sample.json==="function")r=await sample.json(p,{cache:false});else{const o=await sample(p,{cache:false});r=JSON.parse(o.text.replace(/^[^{]*/,"").replace(/[^}]*$/,""))}hist.push({ar:r.ar,lat:r.lat,en:r.en,fix:r.fix,hint:r.hint});markDay();save()}
-catch(e){hist.push({en:e&&e.code==="rate_limited"?"Te veel berichten tegelijk. Wacht even en stuur opnieuw.":"De gesprekspartner was even niet bereikbaar. Probeer het opnieuw."})}
+Reply with JSON only: {"ar":"your reply in Arabic script","lat":"same reply in Latin Darija","en":"Dutch translation of your reply","opts":[{"lat":"learner option in Latin Darija","ar":"same in Arabic script","en":"Dutch meaning","ok":true,"why":""},{"lat":"...","ar":"...","en":"...","ok":false,"why":"short Dutch reason why it does not fit"},{"lat":"...","ar":"...","en":"...","ok":false,"why":"..."}]}`;
+let fout="";for(let poging=0;poging<2;poging++){try{let r;if(typeof sample.json==="function")r=await sample.json(p,{cache:false});else{const o=await sample(p,{cache:false});r=JSON.parse(o.text.replace(/^[^{]*/,"").replace(/[^}]*$/,""))}const o=okOpts(r);if(o){hist.push({ar:r.ar,lat:r.lat,en:r.en});kopts=o;fout="";break}fout="De gesprekspartner gaf geen bruikbare keuzes."}
+catch(e){fout=e&&e.code==="rate_limited"?"Te veel berichten tegelijk. Wacht even en probeer opnieuw.":"De gesprekspartner was even niet bereikbaar.";if(e&&e.code==="rate_limited")break}}
+if(fout)hist.push({en:fout+" Tik op Opnieuw proberen."});
 busy=false;draw();const c=$("chat");if(c&&c.lastElementChild)c.lastElementChild.scrollIntoView({block:"nearest",behavior:"smooth"})}
+
+/* Reageren: losse zinsparen, elk als een mini-gesprek */
+function reageer(){const ps=shuf(G.paren).slice(0,8);dialoog({id:"reageren",t:"Reageren",wie:"Iemand",los:1,regels:ps.flatMap(p=>[{zin:p.zin},{doel:"Wat zeg je terug?",goed:p.goed,fout:p.fout}])},false,talk)}
+
+/* Een gesprek doorlopen: wat de ander zegt verschijnt vanzelf; bij jouw beurt kies je (of bouw je met tegels). */
+function dialoog(d,tegels,terug){if(!d)return;cur=null;quizMode(1);const R=d.regels,beurten=R.filter(r=>r.doel).length;let i=0,b=0,eerst=0;const log=[];
+const pw=()=>Math.round(b/beurten*100);
+const bubbles=()=>log.map(h=>h.nar?`<p class="note" style="text-align:center;font-style:italic">${esc(h.nar)}</p>`:`<div class="msg ${h.me?"me":"bot"}">${h.me?"":`<small class="note">${esc(d.wie||"")}</small>`}<span class="lat">${esc(h.lat)}</span><span class="ar">${esc(h.ar)}</span>${h.me?"":`<span class="en">${esc(h.en)}</span>`}${!h.me&&!h.nieuw&&canSay()?`<button class="play" data-say="${esc(h.ar)}" aria-label="Luisteren" style="margin-top:6px">▶</button>`:""}</div>`).join("");
+const step=async()=>{const praat=[];while(i<R.length&&!R[i].doel){const r=R[i++];if(r.verteller){log.push({nar:r.verteller});continue}const it=gIt(r.zin);if(!it)continue;if(d.los)log.length=0;log.push(it);praat.push(it)}
+if(i>=R.length)return klaar();const r=R[i],goed=gIt(r.goed),fo=(r.fout||[]).map(([x,why])=>Object.assign({},gIt(x),{why})).filter(x=>x.lat);
+const words=goed.lat.replace(/…/g,"").split(/\s+/).filter(w=>/[a-z0-9]/i.test(w)),bouw=tegels&&words.length>=2;
+let tl=[];if(bouw){const extra=shuf(fo.flatMap(o=>o.lat.replace(/…/g,"").split(/\s+/))).filter(w=>/[a-z0-9]/i.test(w)&&!words.includes(w));tl=shuf([...words,...[...new Set(extra)].slice(0,3)])}
+const opts=shuf([goed,...fo]);let fouten=0;
+V.innerHTML=`<div class="qbar"><button class="x" id="bk" aria-label="Stoppen">✕</button><div class="prog"><i id="pg" style="width:${pw()}%"></i></div></div><p class="lv">${esc(d.t)}${tegels?" · met tegels":""}</p>${d.intro&&!b?`<p class="note">${esc(d.intro)}</p>`:""}<div class="chat" id="chat">${bubbles()}</div><div class="q"><div class="prompt">Jij: ${esc(r.doel)}</div>${bouw?`<div class="ans" id="an"></div><div class="tiles" id="tl">${tl.map((w,k)=>`<button data-t="${k}">${esc(w)}</button>`).join("")}</div><div class="opts"><button class="go" id="ck">Controleer</button></div>`:`<div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><b>${esc(o.lat)}</b> <span class="ar">${esc(o.ar)}</span></button>`).join("")}</div>`}</div><div id="fb" class="fb"></div>`;
+$("bk").onclick=terug;const c=$("chat");if(c&&c.lastElementChild)c.lastElementChild.scrollIntoView({block:"nearest"});
+const verder=ok=>{b++;if(!fouten)eerst++;log.push(Object.assign({me:1},goed));const fb=$("fb");fb.className="fb sheet "+(ok?"good":"badc");fb.innerHTML=`<div class="sh">${bird(ok?"happy":"sad","sb")}<div class="st"><b>${ok?(fouten?"Goed zo, nu klopt het.":["Mzyan!","Top!","Tbarkllah!","Zwin!"][Math.floor(Math.random()*4)]):"Juiste antwoord:"}</b><span>${esc(goed.lat+" = "+goed.en)}</span></div></div><button class="go cont" id="cont">${ok?"Doorgaan":"Begrepen"}</button>`;ding(ok);if(ok)burst(V.querySelector(".q"),12,.5,.75);speak(goed.ar);
+let gone=false;const nxt=()=>{if(gone)return;gone=true;document.removeEventListener("keydown",kd);i++;step()};const kd=e=>{if(e.key==="Enter"){e.preventDefault();nxt()}};setTimeout(()=>document.addEventListener("keydown",kd),300);$("cont").onclick=nxt};
+if(bouw){const pick=[],an=$("an"),tb=$("tl");const rr=nw=>{an.innerHTML=pick.map((k,j)=>`<button data-a="${j}"${nw&&j===pick.length-1?' class="new"':""}>${esc(tl[k])}</button>`).join("");tb.querySelectorAll("button").forEach(x=>x.disabled=pick.includes(+x.dataset.t))};
+tb.onclick=e=>{const x=e.target.closest("[data-t]");if(x&&!x.disabled){pick.push(+x.dataset.t);rr(1)}};an.onclick=e=>{const x=e.target.closest("[data-a]");if(x){pick.splice(+x.dataset.a,1);rr()}};
+$("ck").onclick=()=>{if(!pick.length)return;const ok=norm(pick.map(k=>tl[k]).join(""))===norm(goed.lat);$("ck").disabled=true;V.querySelectorAll(".tiles button,.ans button").forEach(x=>x.disabled=true);an.classList.add(ok?"ok":"no");if(!ok)fouten++;verder(ok)}}
+else V.querySelectorAll(".opt").forEach(x=>x.onclick=()=>{const o=opts[x.dataset.k];if(o===goed){V.querySelectorAll(".opt").forEach(y=>y.disabled=true);x.classList.add("ok");verder(true)}else{fouten++;x.disabled=true;x.classList.add("no");ding(false);x.insertAdjacentHTML("beforeend",`<small class="note" style="display:block">${esc(o.en)}. ${esc(o.why||"")}</small>`)}});
+for(const it of praat)if(!it.nieuw)await speak(it.ar)};
+const klaar=()=>{const xp=eerst*5+(eerst===beurten?20:0);gain(xp);markDay();save();
+V.innerHTML=`<div class="q">${bird(eerst===beurten?"happy":"","eb")}<div class="big">${eerst===beurten?"Tbarkllah!":"Shwiya b shwiya"}</div><p>${eerst} van de ${beurten} antwoorden in één keer goed. +${xp} XP${eerst===beurten?" (met 20 bonus)":""}.</p><div class="chat">${bubbles()}</div><div class="opts">${d.los?`<button class="go" id="ag">Nieuwe ronde</button>`:tegels?`<button class="go" id="ag">Nog eens met tegels</button>`:`<button class="go" id="tg">Nu met tegels</button><button class="opt" id="ag">Nog eens kiezen</button>`}<button class="opt" id="bk">Terug</button></div></div>`;
+if(eerst===beurten)setTimeout(()=>burst(V.querySelector(".q"),40,.5,.3),150);setTimeout(celebrate,700);
+$("ag").onclick=()=>d.los?reageer():dialoog(d,tegels,terug);if($("tg"))$("tg").onclick=()=>dialoog(d,true,terug);$("bk").onclick=terug;top()};
+step();top()}
 
 /* my words */
 function mine(){quizMode(0);cur=mine;const L=S.mine;

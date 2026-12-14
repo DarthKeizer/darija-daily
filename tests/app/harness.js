@@ -18,7 +18,7 @@ class Loader extends ResourceLoader {
 }
 
 // Nep-server die zich gedraagt als app/server.py (alleen wat de app nodig heeft).
-function makeServer({ accounts = true } = {}) {
+function makeServer({ accounts = true, chat = null } = {}) {
   const files = {}; // naam -> JSON-tekst
   const etag = name => (name in files ? '"' + crypto.createHash("sha256").update(files[name]).digest("hex").slice(0, 32) + '"' : '"0"');
   return {
@@ -31,7 +31,8 @@ function makeServer({ accounts = true } = {}) {
       const json = (body, status = 200, headers = {}) =>
         new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...headers } });
       this.log.push(method + " " + u.pathname);
-      if (u.pathname === "/api/config") return json({ chat: false, tts: false });
+      if (u.pathname === "/api/config") return json({ chat: !!chat, tts: false });
+      if (u.pathname === "/api/chat" && chat) return json({ text: await chat(JSON.parse(opts.body).prompt) });
       if (u.pathname === "/api/me") return json({ name: device.user, admin: false, accounts: this.accounts });
       if (u.pathname === "/api/logout") { device.loggedOut = true; return json({ ok: true }); }
       const m = u.pathname.match(/^\/api\/progress\/(.+)$/);
