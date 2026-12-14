@@ -117,9 +117,16 @@ def main(argv):
         save(USERS_F, us)
         print(f"{name} is nu beheerder.")
     elif cmd == "del":
+        if len(us) <= 1:
+            print("Het laatste account kan niet weg: dan is de app voor iedereen open. Er is niets veranderd.")
+            return 1
+        if us[name].get("admin") and sum(1 for u in us.values() if u.get("admin")) <= 1:
+            print("De laatste beheerder kan niet weg. Maak eerst iemand anders beheerder (admin NAAM).")
+            return 1
         del us[name]
         save(USERS_F, us)
-        print(f"{name} verwijderd (voortgang blijft bewaard).")
+        save(SESS_F, {k: v for k, v in load_sessions().items() if not (isinstance(v, dict) and v.get("user") == name)})
+        print(f"{name} verwijderd en uitgelogd (voortgang blijft bewaard).")
     return 0
 
 

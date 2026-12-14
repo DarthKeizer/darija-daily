@@ -342,6 +342,23 @@ async def change_own_password(request: Request):
     return response
 
 
+def revoke_sessions(name: str) -> None:
+    """Trek alle sessies van deze gebruiker in (ook als later iemand met dezelfde naam komt)."""
+    sess = load_sessions()
+    keep = {k: v for k, v in sess.items() if isinstance(v, dict) and v.get("user") != name}
+    if keep != sess:
+        save_json(SESS_F, keep)
+
+
+def delete_blocked(us: dict, name: str) -> str:
+    """Zonder accounts is de app open; zonder beheerder kan niemand accounts beheren."""
+    if len(us) <= 1:
+        return "Het laatste account kan niet weg: dan is de app voor iedereen open"
+    if us.get(name, {}).get("admin") and sum(1 for u in us.values() if u.get("admin")) <= 1:
+        return "De laatste beheerder kan niet weg"
+    return ""
+
+
 def require_admin(request: Request) -> str:
     name = current_user(request)
     if not is_admin(name):
@@ -381,8 +398,7 @@ async def reset_password(name: str, request: Request):
         raise HTTPException(400, "Onbekende gebruiker of te kort wachtwoord")
     us[name]["pw"] = hash_pw(pw)
     save_json(USERS_F, us)
-    sess = {k: v for k, v in load_sessions().items() if v.get("user") != name}
-    save_json(SESS_F, sess)
+    revoke_sessions(name)
     return {"ok": True}
 
 
@@ -392,8 +408,12 @@ def delete_user(name: str, request: Request):
     us = users()
     if name == me_ or name not in us:
         raise HTTPException(400, "Kan deze gebruiker niet verwijderen")
+    reason = delete_blocked(us, name)
+    if reason:
+        raise HTTPException(400, reason)
     del us[name]
     save_json(USERS_F, us)
+    revoke_sessions(name)
     return {"ok": True}
 
 

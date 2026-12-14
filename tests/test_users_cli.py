@@ -57,6 +57,29 @@ class UsersCliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertTrue(json.loads(users.USERS_F.read_text())["halil"]["admin"])
 
+    def write_users(self, **spec):
+        users.USERS_F.write_text(json.dumps({n: {"pw": "x$y", "admin": a} for n, a in spec.items()}))
+
+    def test_del_refuses_last_account(self):
+        self.write_users(halil=True)
+        code, _ = self.run_cli("del", "halil")
+        self.assertEqual(code, 1)
+        self.assertIn("halil", json.loads(users.USERS_F.read_text()))
+
+    def test_del_refuses_last_admin(self):
+        self.write_users(halil=True, thomas=False)
+        code, _ = self.run_cli("del", "halil")
+        self.assertEqual(code, 1)
+        self.assertIn("halil", json.loads(users.USERS_F.read_text()))
+
+    def test_del_revokes_sessions(self):
+        self.write_users(halil=True, thomas=False)
+        users.SESS_F.write_text(json.dumps({"a": {"user": "thomas", "t": 1}, "b": {"user": "halil", "t": 1}}))
+        code, _ = self.run_cli("del", "thomas")
+        self.assertEqual(code, 0)
+        self.assertEqual(list(json.loads(users.SESS_F.read_text())), ["b"])
+        self.assertNotIn("thomas", json.loads(users.USERS_F.read_text()))
+
 
 if __name__ == "__main__":
     unittest.main()
