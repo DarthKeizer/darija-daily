@@ -26,5 +26,7 @@ jobs:
           node-version: "22"
       - name: Install server test dependencies
         run: python3 -m pip install "fastapi==0.115.6" "httpx==0.28.1" "edge-tts==7.4.2"
+      - name: Install app test dependencies (jsdom)
+        run: npm ci --no-audit --no-fund
       - name: Run checks
         run: bash tests/check.sh

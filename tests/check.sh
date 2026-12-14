@@ -19,6 +19,12 @@ fi
 bash -n install.sh update.sh tests/check.sh tools/backup.sh
 "$PYTHON" -m unittest discover -s tests -p "test_*.py"
 node tests/check_course.js
+# App-tests in jsdom (voortgang, synchronisatie, uitloggen). Eenmalig: npm ci
+if [ ! -d node_modules/jsdom ]; then
+  echo "jsdom ontbreekt: draai eerst 'npm ci' (alleen nodig voor de tests)." >&2
+  exit 1
+fi
+node --test tests/app/test_*.js
 for file in app/web/course*.js; do
   node --check "$file"
 done

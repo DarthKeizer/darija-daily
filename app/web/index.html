@@ -355,7 +355,16 @@ function stats(){hud();$("sStreak").textContent=streak();$("sXp").textContent=S.
 let DOC=null,wt=null;
 const note=t=>{$("sync").textContent=t};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}stats();if(DOC){clearTimeout(wt);wt=setTimeout(()=>DOC.set(JSON.parse(JSON.stringify(S))).then(()=>note("Opgeslagen in je account")).catch(()=>note("Opslaan in je account lukte niet; bewaard op dit apparaat")),700)}};
-const merge=(a,b)=>{if((a.r||0)!==(b.r||0))return JSON.parse(JSON.stringify((a.r||0)>(b.r||0)?a:b));const srs={...a.srs};for(const[k,v]of Object.entries(b.srs||{}))if(!srs[k]||v.b>srs[k].b||(v.b===srs[k].b&&v.d>srs[k].d))srs[k]=v;const done={...a.done};for(const[k,v]of Object.entries(b.done||{}))done[k]=Math.max(done[k]||0,v);return{xp:Math.max(a.xp||0,b.xp||0),days:[...new Set([...(a.days||[]),...(b.days||[])])],done,srs,placed:!!(a.placed||b.placed),mine:(b.mine&&b.mine.length>=a.mine.length?b.mine:a.mine)||[],r:a.r||0}};
+/* Samenvoegen van twee versies van de voortgang (dit apparaat en de server).
+   - Verschillende r (wissen of terugzetten): de nieuwste kant wint helemaal, zodat een ander apparaat oude
+     voortgang niet terugzet. De verliezende kant blijft op dit apparaat bewaard als reserve (K+"-reserve").
+   - Per woord wint de recentste herhaling (t); op dezelfde dag die met de meeste fouten (L), daarna de oude
+     regel (hoogste reeks b, dan latere datum d). Zo verdwijnt een fout van vandaag niet onder een oudere score.
+   - Eigen woorden: samengevoegd op de Latijnse vorm (de sleutel), zodat woorden van beide apparaten blijven. */
+const srsNewer=(v,w)=>{const tv=v.t||"",tw=w.t||"";if(tv&&tw&&tv!==tw)return tv>tw;if(tv&&tw&&(v.L||0)!==(w.L||0))return(v.L||0)>(w.L||0);return v.b>w.b||(v.b===w.b&&v.d>w.d)};
+const keepReserve=x=>{try{localStorage.setItem(K+"-reserve",JSON.stringify({datum:new Date().toISOString(),voortgang:x}))}catch(e){}};
+const merge=(a,b)=>{if((a.r||0)!==(b.r||0)){const win=(a.r||0)>(b.r||0)?a:b;keepReserve(win===a?b:a);return JSON.parse(JSON.stringify(win))}const srs={...a.srs};for(const[k,v]of Object.entries(b.srs||{}))if(!srs[k]||srsNewer(v,srs[k]))srs[k]=v;const done={...a.done};for(const[k,v]of Object.entries(b.done||{}))done[k]=Math.max(done[k]||0,v);const mine=[...(a.mine||[])],seen=new Set(mine.map(w=>w[1]));for(const w of b.mine||[])if(!seen.has(w[1])){seen.add(w[1]);mine.push(w)}return{xp:Math.max(a.xp||0,b.xp||0),days:[...new Set([...(a.days||[]),...(b.days||[])])],done,srs,placed:!!(a.placed||b.placed),mine,r:a.r||0}};
+window.__darijaTest={merge,state:()=>S,edit:f=>{f(S);save()}};
 async function sync(){try{const[db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user){note("Voortgang wordt alleen op dit apparaat bewaard");return}const id=await user.id();if(!id){note("Voortgang wordt alleen op dit apparaat bewaard");return}const d=db.doc("data/users/"+id+"/progress");
 const snap=await Promise.race([d.get(),new Promise((_,j)=>setTimeout(()=>j("timeout"),10000))]);
 if(snap.metadata&&snap.metadata.fromCache&&!snap.exists){note("Je account was niet bereikbaar; bewaard op dit apparaat");return}
