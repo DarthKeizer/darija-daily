@@ -32,6 +32,17 @@ for (const l of C) for (const [a, t, e] of l.w) {
   const d = lev(x, y) / Math.max(x.length, y.length);
   if (d > 0.45 && (Math.max(x.length, y.length) >= 4 || d >= 0.75)) { console.log(`LET OP schrift/uitspraak (${d.toFixed(2)}) ${l.id}: ${t} | ${a} | ${e}`); warn++; }
 }
+// Zelfde Arabische tekst voor een andere uitspraak: de audio hangt aan de Arabische tekst, dus die woorden delen
+// één geluidsbestand. Schrijf de verdubbeling dan met shadda (نقّي n99i tegenover نقي n9i).
+const SAME_AR_OK = new Set(["بعد", "الراديو"]); // b3d/b3ed: geen shadda mogelijk; rradyo/rradyu: zelfde woord en klank
+const byAr = {};
+for (const l of C) for (const [a, t] of l.w) {
+  const k = a.replace(/…/g, "").trim();
+  (byAr[k] = byAr[k] || new Set()).add(t.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim());
+}
+for (const [a, s] of Object.entries(byAr)) if (s.size > 1 && !SAME_AR_OK.has(a)) {
+  console.log(`LET OP zelfde Arabisch voor andere uitspraak: ${a} = ${[...s].join(" / ")} (shadda of andere spelling?)`); warn++;
+}
 const n = C.reduce((s, l) => s + l.w.length, 0);
 console.log(`${C.length} lessen, ${n} items, ${errors} fouten, ${warn} om na te kijken.`);
 process.exit(errors ? 1 : 0);

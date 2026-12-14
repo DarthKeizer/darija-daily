@@ -14,6 +14,10 @@ Halils verzoek verwijderd (december 2026); maak die niet opnieuw.
 - Latijnse spelling in chatstijl: 3=ع, 7=ح, 9=ق, gh=غ, kh=خ, sh=ش, dubbele medeklinker = lang.
 - Binnen één les moet elke Latijnse vorm uniek zijn (die vorm is de sleutel voor de voortgang).
   Bestaande lessen en hun Latijnse vormen nooit hernoemen of verwijderen: dan raakt Halil voortgang kwijt.
+- De audio hangt aan de Arabische tekst. Krijgen twee woorden hetzelfde Arabisch maar een andere uitspraak
+  (n99i maak schoon, n9i schoon), zet dan een shadda bij de verdubbeling (نقّي tegenover نقي). `node tools/check.js`
+  waarschuwt hiervoor. Een gewijzigde Arabische tekst krijgt de nacht erna nieuwe Habibi-audio; een echte DODa-opname
+  die op de oude tekst matchte, valt dan weg (check `/var/lib/darija/audio-echt` vóór zo'n wijziging).
 - Niveaunamen staan in `index.html` in `const LV={...}`. Voeg bij een nieuw niveau een naam toe.
 - Elk nieuw bestand moet ook als `<script src="courseN.js"></script>` in `index.html` staan
   (na `shim.js`), direct na het vorige course-bestand en vóór `pics.js`.
@@ -101,7 +105,7 @@ staat in `/var/lib/darija/tts_status.json` en op `voortgang.html` voor de beheer
   items (zwakste eerst, `weakOld`) ertussen. Fout gemaakte items komen één keer terug, minstens 5 vragen later en
   nooit naast een vraag over hetzelfde woord (`gapAt`). Foute antwoordopties komen deels uit eerder geleerde lessen.
 - Oefentypes: read, pic, listen (horen, Darija kiezen, met tekst), say, build. Halil wil alleen klikvragen: `type` (zelf typen) wordt sinds december 2026 NIET meer gevraagd. Het type `hear` (alleen
-  horen, zonder tekst) bestaat in de code maar wordt NIET gebruikt: Halils Marokkaanse vrouw hoorde dat de
+  horen, zonder tekst) is uit de code gehaald en wordt NIET gebruikt: Halils Marokkaanse vrouw hoorde dat de
   computerstem vaak verkeerd uitspreekt, dus geen oefeningen die alleen op de stem leunen.
 - Na elk antwoord komt onderin een balk met de mascotte (ooievaar met fez) en een knop Doorgaan/Begrepen; de les gaat niet meer vanzelf verder. Level (uit totale XP) en dagdoel (50 XP, alleen lokaal in `darija-daily-v1-dag`) zijn afgeleid en veranderen het opslagformaat niet.
 - Voortgang synchroniseren (sinds 14 dec 2026): `merge` neemt per woord de recentste herhaling (`t`; zelfde dag: meeste
