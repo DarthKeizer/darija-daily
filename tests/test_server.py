@@ -176,6 +176,69 @@ class ServerSafetyTests(unittest.TestCase):
         r = admin.post("/api/password", json={"old": self.PW, "new": "z" * 6})
         self.assertEqual(r.status_code, 200)
 
+    # ---- toegangscontrole (bevinding 5) ----
+    def api_routes(self):
+        for route in self.server.app.routes:
+            path = getattr(route, "path", "")
+            if path.startswith("/api/"):
+                for method in sorted(route.methods - {"HEAD"}):
+                    yield method, path.replace("{name}", "thomas").replace("{user}", "thomas")
+
+    def test_every_api_route_needs_login_when_accounts_exist(self):
+        self.make_users(halil=True, thomas=False)
+        c = TestClient(self.server.app)
+        checked = 0
+        for method, path in self.api_routes():
+            if path == "/api/login":
+                continue
+            r = c.request(method, path, params={"t": "salam"}, json={})
+            self.assertEqual(r.status_code, 401, f"{method} {path}")
+            checked += 1
+        self.assertGreaterEqual(checked, 12)
+
+    def test_admin_routes_refuse_normal_user(self):
+        self.make_users(halil=True, thomas=False)
+        c = self.login("thomas")
+        for method, path in (("GET", "/api/users"), ("POST", "/api/users"), ("POST", "/api/users/halil/password"),
+                             ("DELETE", "/api/users/halil"), ("GET", "/api/progress-all"), ("GET", "/api/progress/halil")):
+            self.assertEqual(c.request(method, path, json={"name": "x", "password": "abcdef"}).status_code, 403, path)
+
+    def test_tts_token_only_opens_tts_routes(self):
+        from unittest import mock
+        self.make_users(halil=True)
+        with mock.patch.object(self.server, "TTS_CHECK_TOKEN", "geheim-token"):
+            c = TestClient(self.server.app, headers={"Authorization": "Bearer geheim-token"})
+            for method, path in self.api_routes():
+                if path in ("/api/login", "/api/tts", "/api/tts-check"):
+                    continue
+                self.assertEqual(c.request(method, path, json={}).status_code, 401, f"{method} {path}")
+            self.assertEqual(c.get("/index.html", follow_redirects=False).status_code, 303)
+            bad = TestClient(self.server.app, headers={"Authorization": "Bearer fout"})
+            self.assertEqual(bad.post("/api/tts-check").status_code, 401)
+
+    def test_tts_token_not_in_web_files(self):
+        import re
+        web = ROOT / "app" / "web"
+        for f in web.rglob("*"):
+            if f.is_file() and f.suffix in (".html", ".js"):
+                self.assertNotRegex(f.read_text(encoding="utf-8", errors="ignore"), re.compile("TTS_CHECK_TOKEN|Bearer "), str(f))
+
+    def test_funnel_without_accounts_refuses_everything(self):
+        self.server.USERS_F.unlink()
+        c = TestClient(self.server.app, headers={"Tailscale-Funnel-Request": "?1"})
+        for path in ("/", "/index.html", "/api/config", "/api/progress/halil", "/login.html"):
+            self.assertEqual(c.get(path).status_code, 403, path)
+        self.assertEqual(TestClient(self.server.app).get("/api/config").status_code, 200)  # thuisnetwerk: open
+
+    def test_session_cookie_is_secure_via_funnel(self):
+        self.make_users(halil=True)
+        c = TestClient(self.server.app, headers={"Tailscale-Funnel-Request": "?1"})
+        r = c.post("/api/login", json={"name": "halil", "password": self.PW})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("secure", r.headers["set-cookie"].lower())
+        r = TestClient(self.server.app).post("/api/login", json={"name": "halil", "password": self.PW})
+        self.assertNotIn("secure", r.headers["set-cookie"].lower())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -318,7 +318,9 @@ async def login(request: Request):
     sess[tok] = {"user": name, "t": now}
     save_json(SESS_F, sess)
     r = JSONResponse({"ok": True})
-    r.set_cookie(COOKIE, tok, max_age=SESSION_TTL, httponly=True, samesite="lax", secure=request.url.scheme == "https")
+    # Via Funnel is de verbinding https, maar tailscaled praat met ons over http.
+    secure = request.url.scheme == "https" or bool(request.headers.get("tailscale-funnel-request"))
+    r.set_cookie(COOKIE, tok, max_age=SESSION_TTL, httponly=True, samesite="lax", secure=secure)
     return r
 
 
