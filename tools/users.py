@@ -60,10 +60,13 @@ def hash_pw(pw):
     return salt.hex() + "$" + hashlib.scrypt(pw.encode(), salt=salt, n=2**14, r=8, p=1).hex()
 
 
+MIN_PW = 6  # zelfde als de server
+
+
 def ask_pw():
     while True:
-        a = getpass.getpass("Wachtwoord (min. 6 tekens): ")
-        if len(a) < 6:
+        a = getpass.getpass(f"Wachtwoord (min. {MIN_PW} tekens): ")
+        if len(a) < MIN_PW:
             print("Te kort.")
             continue
         if getpass.getpass("Nog een keer: ") != a:

@@ -152,9 +152,13 @@ def config():
 USERS_F = DATA / "users.json"
 SESS_F = DATA / "sessions.json"
 COOKIE = "darija_session"
+# Mislukte inlogpogingen per sleutel: (aantal, begin van het venster). Alleen in het geheugen.
 LOGIN_FAILURES: dict[str, tuple[int, float]] = {}
 LOGIN_WINDOW = 10 * 60
-LOGIN_MAX_FAILURES = 5
+LOGIN_MAX_FAILURES = 5  # zelfde apparaat (IP) en dezelfde naam
+LOGIN_LIMITS = {"pair": LOGIN_MAX_FAILURES, "ip": 20, "user": 30}  # per 10 minuten
+LOGIN_MAX_KEYS = 10_000  # begrenst het geheugen bij veel verschillende namen of IP's
+MIN_PW = 6  # Halil wil bewust geen strengere regels (14 december 2026)
 
 
 def load_json(f: pathlib.Path, default):
@@ -172,28 +176,39 @@ def load_sessions() -> dict:
     return value if isinstance(value, dict) else {}
 
 
+def _now() -> float:
+    return time.monotonic()
+
+
+def login_keys(request: Request, name: str) -> dict[str, str]:
+    ip = request.client.host if request.client else "unknown"
+    return {"pair": f"pair|{ip}|{name}", "ip": f"ip|{ip}", "user": f"user|{name}"}
+
+
+def prune_login_failures(now: float) -> None:
+    for k in [k for k, (_, start) in LOGIN_FAILURES.items() if now - start >= LOGIN_WINDOW]:
+        del LOGIN_FAILURES[k]
+    if len(LOGIN_FAILURES) > LOGIN_MAX_KEYS:  # oudste eerst weg
+        for k, _ in sorted(LOGIN_FAILURES.items(), key=lambda kv: kv[1][1])[: len(LOGIN_FAILURES) - LOGIN_MAX_KEYS]:
+            del LOGIN_FAILURES[k]
+
+
 def login_limited(request: Request, name: str) -> bool:
-    key = f"{request.client.host if request.client else 'unknown'}|{name}"
-    now = time.monotonic()
-    count, until = LOGIN_FAILURES.get(key, (0, 0))
-    if until and now < until:
-        return True
-    if until and now >= until:
-        LOGIN_FAILURES.pop(key, None)
+    now = _now()
+    prune_login_failures(now)
+    for kind, key in login_keys(request, name).items():
+        count, _ = LOGIN_FAILURES.get(key, (0, now))
+        if count >= LOGIN_LIMITS[kind]:
+            return True
     return False
 
 
 def record_login_failure(request: Request, name: str) -> None:
-    key = f"{request.client.host if request.client else 'unknown'}|{name}"
-    now = time.monotonic()
-    count, until = LOGIN_FAILURES.get(key, (0, 0))
-    if until and now >= until:
-        count = 0
-        until = 0
-    count += 1
-    if count >= LOGIN_MAX_FAILURES:
-        until = now + LOGIN_WINDOW
-    LOGIN_FAILURES[key] = (count, until)
+    now = _now()
+    for key in login_keys(request, name).values():
+        count, start = LOGIN_FAILURES.get(key, (0, now))
+        LOGIN_FAILURES[key] = (count + 1, start)
+    prune_login_failures(now)
 
 
 def save_json(f: pathlib.Path, obj) -> None:
@@ -207,6 +222,9 @@ def hash_pw(pw: str) -> str:
     salt = secrets.token_bytes(16)
     h = hashlib.scrypt(pw.encode(), salt=salt, n=2**14, r=8, p=1)
     return salt.hex() + "$" + h.hex()
+
+
+DUMMY_HASH = "00" * 16 + "$" + "00" * 64
 
 
 def check_pw(pw: str, stored: str) -> bool:
@@ -286,11 +304,13 @@ async def login(request: Request):
     if login_limited(request, name):
         raise HTTPException(429, "Te veel mislukte pogingen")
     u = users().get(name)
-    if not u or not check_pw(str(b.get("password", "")), u["pw"]):
+    # Ook bij een onbekende naam een wachtwoord-hash uitrekenen: zelfde responstijd.
+    ok = check_pw(str(b.get("password", "")), u["pw"] if u else DUMMY_HASH)
+    if not u or not ok:
         record_login_failure(request, name)
         await asyncio.sleep(1.5)
         raise HTTPException(401, "Naam of wachtwoord klopt niet")
-    LOGIN_FAILURES.pop(f"{request.client.host if request.client else 'unknown'}|{name}", None)
+    LOGIN_FAILURES.pop(login_keys(request, name)["pair"], None)
     tok = secrets.token_urlsafe(32)
     sess = load_sessions()
     now = int(time.time())
@@ -330,8 +350,8 @@ async def change_own_password(request: Request):
     if not check_pw(str(b.get("old", "")), us[name]["pw"]):
         raise HTTPException(400, "Huidig wachtwoord klopt niet")
     new = str(b.get("new", ""))
-    if len(new) < 6:
-        raise HTTPException(400, "Kies minstens 6 tekens")
+    if len(new) < MIN_PW:
+        raise HTTPException(400, f"Kies minstens {MIN_PW} tekens")
     us[name]["pw"] = hash_pw(new)
     save_json(USERS_F, us)
     # Trek alle bestaande sessies in, ook die van andere apparaten.
@@ -378,8 +398,8 @@ async def add_user(request: Request):
     b = await request.json()
     name = safe(str(b.get("name", "")))
     pw = str(b.get("password", ""))
-    if name == "default" or len(pw) < 6:
-        raise HTTPException(400, "Geef een naam en een wachtwoord van minstens 6 tekens")
+    if name == "default" or len(pw) < MIN_PW:
+        raise HTTPException(400, f"Geef een naam en een wachtwoord van minstens {MIN_PW} tekens")
     us = users()
     if name in us:
         raise HTTPException(400, "Die naam bestaat al")
@@ -394,8 +414,8 @@ async def reset_password(name: str, request: Request):
     b = await request.json()
     pw = str(b.get("password", ""))
     us = users()
-    if name not in us or len(pw) < 6:
-        raise HTTPException(400, "Onbekende gebruiker of te kort wachtwoord")
+    if name not in us or len(pw) < MIN_PW:
+        raise HTTPException(400, f"Onbekende gebruiker of te kort wachtwoord (minstens {MIN_PW} tekens)")
     us[name]["pw"] = hash_pw(pw)
     save_json(USERS_F, us)
     revoke_sessions(name)

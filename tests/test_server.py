@@ -119,6 +119,63 @@ class ServerSafetyTests(unittest.TestCase):
         self.assertEqual(admin.delete("/api/users/halil").status_code, 400)
         self.assertIn("halil", json.loads(self.server.USERS_F.read_text()))
 
+    # ---- loginlimiet en wachtwoordlengte (bevinding 4) ----
+    def fail_login(self, name, ip="1.2.3.4"):
+        from unittest import mock
+        with mock.patch.object(self.server.asyncio, "sleep", self._nosleep):
+            async def met_ip(scope, receive, send):  # dit Starlette kent TestClient(client=...) nog niet
+                scope["client"] = (ip, 5000)
+                await self.server.app(scope, receive, send)
+
+            c = TestClient(met_ip)
+            return c.post("/api/login", json={"name": name, "password": "fout"}).status_code
+
+    @staticmethod
+    async def _nosleep(_):
+        return None
+
+    def test_login_limit_per_ip_over_many_names(self):
+        codes = [self.fail_login(f"naam{i}") for i in range(21)]
+        self.assertNotIn(429, codes[:20])
+        self.assertEqual(codes[20], 429)
+        self.assertEqual(self.fail_login("nogeen", ip="5.6.7.8"), 401)  # ander IP mag nog
+
+    def test_login_limit_per_account_over_many_ips(self):
+        codes = [self.fail_login("halil", ip=f"10.0.0.{i}") for i in range(31)]
+        self.assertNotIn(429, codes[:30])
+        self.assertEqual(codes[30], 429)
+
+    def test_login_failures_expire_and_are_pruned(self):
+        from unittest import mock
+        t = [1000.0]
+        with mock.patch.object(self.server, "_now", lambda: t[0]):
+            for _ in range(5):
+                self.fail_login("halil")
+            self.assertEqual(self.fail_login("halil"), 429)
+            t[0] += self.server.LOGIN_WINDOW + 1
+            self.assertEqual(self.fail_login("halil"), 401)
+            t[0] += self.server.LOGIN_WINDOW + 1
+            self.server.prune_login_failures(t[0])
+            self.assertEqual(self.server.LOGIN_FAILURES, {})
+
+    def test_login_failure_store_is_bounded(self):
+        from unittest import mock
+        with mock.patch.object(self.server, "LOGIN_MAX_KEYS", 50):
+            for i in range(40):
+                self.fail_login(f"n{i}", ip=f"10.1.0.{i}")
+            self.assertLessEqual(len(self.server.LOGIN_FAILURES), 50)
+
+    def test_passwords_need_six_characters(self):
+        self.make_users(halil=True, thomas=False)
+        admin = self.login("halil")
+        self.assertEqual(admin.post("/api/users", json={"name": "piet", "password": "x" * 5}).status_code, 400)
+        self.assertEqual(admin.post("/api/users", json={"name": "piet", "password": "x" * 6}).status_code, 200)
+        self.assertEqual(admin.post("/api/users/thomas/password", json={"password": "y" * 5}).status_code, 400)
+        r = admin.post("/api/password", json={"old": self.PW, "new": "z" * 5})
+        self.assertEqual(r.status_code, 400)
+        r = admin.post("/api/password", json={"old": self.PW, "new": "z" * 6})
+        self.assertEqual(r.status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main()
