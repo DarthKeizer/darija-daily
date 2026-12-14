@@ -160,7 +160,7 @@ h3.lvl::before{content:"";width:18px;height:18px;flex:none;background:var(--c,va
 .scen{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .scen button{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 .scen button[aria-pressed=true]{border-color:var(--clay);color:var(--clay);font-weight:700}
-form.say{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+form.say{display:flex;gap:8px;position:sticky;bottom:var(--bot-h,0px);background:var(--bg);padding:10px 0}
 form.say input{flex:1}
 form.say button{background:var(--blue);color:#fff}
 #mic[hidden]{display:none}
@@ -219,8 +219,10 @@ h3.lvl::before{clip-path:none;border-radius:6px;transform:rotate(45deg)}
 .tcard{position:relative;overflow:hidden;background:#fff;border-radius:28px;padding:28px 36px;text-align:center;display:grid;gap:4px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .45s cubic-bezier(.2,1.5,.5,1)}
 .tcard .tic{font-size:64px;line-height:1;animation:flick 1.2s ease-in-out infinite}.tcard b{font-size:26px;font-weight:800;color:var(--blue)}.tcard span{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.st-fire .si,.row.next,.goal.done,.tcard .tic,.xpf{animation:none!important}}
+/* vaste balk onderin: inhoud en scrollen houden rekening met de echte hoogte (--bot-h, gezet door barRuimte) */
+html{scroll-padding-bottom:calc(var(--bot-h,110px) + 16px)}
 /* ===== v2: app-gevoel: witte bovenbalk, tabbalk onder, lespad, les op vol scherm ===== */
-header{position:sticky;top:0;z-index:20;background:#fff;color:var(--ink);border-radius:0;box-shadow:0 2px 0 var(--line)}
+header{position:relative;z-index:20;background:#fff;color:var(--ink);border-radius:0;box-shadow:0 2px 0 var(--line)}
 header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 header h1{font-size:22px;color:var(--blue);gap:6px;flex:0 0 auto;flex-wrap:nowrap;white-space:nowrap}.stats{margin-inline-start:auto}
 @media (max-width:480px){header h1 .ar{display:none}header h1{font-size:19px}header h1 svg{width:34px}.stat:nth-child(3){display:none}.stat{padding:4px 4px}}header h1 svg{width:40px}header h1 .ar{color:var(--pink);font-size:18px;margin:0}
@@ -233,7 +235,7 @@ nav.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;g
 nav.tabbar button .ti{font-size:24px;line-height:1.1;filter:grayscale(.6);transition:transform .15s}
 nav.tabbar button[aria-pressed=true]{background:#f1ecff;color:var(--blue);border-color:#d6ccff;box-shadow:none}
 nav.tabbar button[aria-pressed=true] .ti{filter:none;transform:scale(1.12)}
-main{padding-bottom:110px}
+main.wrap{padding-bottom:calc(var(--bot-h,110px) + 28px)}
 .hero{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#5b3df0,#9b4dff 55%,#ff5fa2);color:#fff;border-radius:26px;padding:14px;margin:4px 0 18px;box-shadow:0 10px 28px rgba(91,61,240,.25)}
 .hero .hb{width:74px;flex:none;animation:bob 3s ease-in-out infinite}.hero .hud{flex:1;margin:0;flex-wrap:wrap}
 .bird{display:block;width:100%;height:auto;overflow:visible}
@@ -257,11 +259,11 @@ main{padding-bottom:110px}
 .bub::after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:#fff;border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
 .nbird{position:absolute;top:28px;left:calc(50% + var(--side)*120px - 40px);width:80px;animation:bob 3s ease-in-out infinite}
 body.inq header,body.inq nav.tabbar{display:none}
-body.inq main{padding-top:14px;padding-bottom:200px}
+body.inq main{padding-top:14px;padding-bottom:max(200px,calc(var(--bot-h,0px) + 28px))}
 .qbar{display:flex;align-items:center;gap:12px;margin-bottom:6px}.qbar .prog{flex:1;margin:0}
 .qbar .x{background:transparent;color:var(--mute);font-size:24px;padding:0 6px;min-height:40px}
 .qc{font-weight:800;color:#c9c4da;font-size:15px;min-width:44px;text-align:end;transition:color .2s}.qc.on{color:#f76707;animation:pop .35s}
-.fb.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border-radius:24px 24px 0 0;padding:16px max(16px,calc(50% - 394px)) calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;justify-content:stretch;text-align:start;animation:sheetup .3s cubic-bezier(.2,1.2,.4,1);box-shadow:0 -6px 24px rgba(27,22,64,.12)}
+.fb.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border-radius:24px 24px 0 0;padding:16px max(16px,calc(50% - 394px)) calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;justify-content:stretch;text-align:start;animation:sheetup .3s cubic-bezier(.2,1.2,.4,1);box-shadow:0 -6px 24px rgba(27,22,64,.12);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain}
 .fb:empty{display:none}
 .fb.sheet.good{background:#d3f9e8;color:#087f5b}.fb.sheet.badc{background:#ffe3e3;color:#c92a2a}
 .sh{display:flex;gap:12px;align-items:center}.sh .bird{width:62px;flex:none}.st{display:grid}.st b{font-size:21px;font-weight:800}.st span{font-weight:600;color:var(--ink)}
@@ -337,7 +339,12 @@ const learnLesson=l=>{items(l).forEach(i=>{if(!S.srs[i.k])S.srs[i.k]={b:1,d:addD
 const markDay=()=>{if(!S.days.includes(today()))S.days.push(today())};
 /* mascotte: ooievaar met fez (eigen tekening) */
 const bird=(m="",c="")=>`<svg class="bird ${c}" viewBox="0 0 100 112" aria-hidden="true"><path d="M42 92v15M58 92v15" stroke="#ff8a3d" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="50" cy="68" rx="30" ry="27" fill="#fff" stroke="#e4dffb" stroke-width="3"/><path d="M22 60q-7 22 15 31q-11-15-3-32z" fill="#2b2257"/><path d="M78 60q7 22-15 31q11-15 3-32z" fill="#2b2257"/><circle cx="50" cy="36" r="21" fill="#fff" stroke="#e4dffb" stroke-width="3"/><path d="M37 21l3-15h20l3 15z" fill="#e8364b"/><path d="M37 21h26" stroke="#b81f35" stroke-width="3"/><path d="M60 7q9 2 8 13" stroke="#2b2257" stroke-width="2.5" fill="none"/><circle cx="68" cy="21" r="2.5" fill="#2b2257"/>${m==="happy"?'<path d="M39 35q4-6 8 0M53 35q4-6 8 0" stroke="#2b2257" stroke-width="3.2" fill="none" stroke-linecap="round"/>':m==="sad"?'<path d="M39 34q4 0 8-4M53 30q4 4 8 4" stroke="#2b2257" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="44" cy="39" r="2.5" fill="#2b2257"/><circle cx="56" cy="39" r="2.5" fill="#2b2257"/>':'<circle cx="43" cy="35" r="4" fill="#2b2257"/><circle cx="57" cy="35" r="4" fill="#2b2257"/><circle cx="44.5" cy="33.5" r="1.4" fill="#fff"/><circle cx="58.5" cy="33.5" r="1.4" fill="#fff"/>'}<circle cx="37" cy="43" r="3.5" fill="#ff8fb1" opacity=".55"/><circle cx="63" cy="43" r="3.5" fill="#ff8fb1" opacity=".55"/><path d="M45 43l5 ${m==="sad"?16:20} 5-${m==="sad"?16:20}z" fill="#ff8a3d"/></svg>`;
-const quizMode=on=>document.body.classList.toggle("inq",!!on);
+const quizMode=on=>{document.body.classList.toggle("inq",!!on);barRuimte()};
+/* meet wat er onderin vast staat (tabbalk of antwoordbalk) zodat knoppen er nooit onder blijven zitten */
+function barRuimte(){const vis=e=>e&&getComputedStyle(e).display!=="none"&&getComputedStyle(e).position==="fixed"?e.getBoundingClientRect().height:0;const h=Math.ceil(Math.max(vis(document.querySelector("nav.tabbar")),vis($("fb"))));document.documentElement.style.setProperty("--bot-h",h+"px")}
+/* de antwoordbalk (#fb) wordt bij elke vraag opnieuw gemaakt: steeds de nieuwe volgen */
+if(window.ResizeObserver){let ob=null;const ro=new ResizeObserver(()=>barRuimte());ro.observe(document.querySelector("nav.tabbar"));new MutationObserver(()=>{const f=$("fb");if(f!==ob){if(ob)ro.unobserve(ob);ob=f;if(f)ro.observe(f);barRuimte()}}).observe($("view"),{childList:true,subtree:true})}
+addEventListener("resize",barRuimte);
 /* spel-laag: level uit totale XP, dagdoel (alleen op dit apparaat), viering bij level-up en dagdoel */
 const GOAL=50,GK=K+"-dag",xpAt=n=>25*n*(n-1),lvOf=x=>{let n=1;while(xpAt(n+1)<=x)n++;return n};
 const dayXp=()=>{try{const g=JSON.parse(localStorage.getItem(GK)||"{}");return g.d===today()?g.x||0:0}catch(e){return 0}};
