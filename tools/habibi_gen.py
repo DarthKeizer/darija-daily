@@ -23,6 +23,11 @@ WEB = pathlib.Path(os.environ.get("WEB_DIR", "/opt/darija/app/web"))
 WORK = pathlib.Path(os.environ.get("HABIBI_DIR", "/opt/darija-habibi"))
 MAX_HOURS = float(os.environ.get("MAX_HOURS", "5"))
 STATUS = DATA / "habibi_status.json"
+# Korte woorden en zinnen (minder dan KORT bytes) kreeg Habibi te kort: het eind viel weg ("ana mzowwej" zonder j).
+# Daarom krijgen ze een vaste, ruimere lengte. Het merkbestand zorgt dat bestaande korte bestanden één keer
+# opnieuw worden gemaakt.
+KORT = int(os.environ.get("KORT_BYTES", "24"))  # ongeveer 1-2 woorden in Arabisch schrift
+KORT_MERK = OUT / ".kort-v2"
 
 
 def owner():
@@ -62,6 +67,15 @@ def main():
     if own:
         os.chown(OUT, *own)
     todo_all = texts()
+    if not KORT_MERK.exists():
+        weg = 0
+        for t in todo_all:
+            f = OUT / f"{hashlib.sha1(t.encode()).hexdigest()}.mp3"
+            if len(t.encode()) + 2 < KORT and f.exists():
+                f.unlink()
+                weg += 1
+        KORT_MERK.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
+        print(f"{weg} korte zinnen worden opnieuw gemaakt (eind werd afgekapt)")
     todo = [t for t in todo_all if not (OUT / f"{hashlib.sha1(t.encode()).hexdigest()}.mp3").exists()]
     print(f"{len(todo_all)} zinnen, nog {len(todo)} te maken")
     if not todo:
@@ -86,6 +100,17 @@ def main():
     ref_wav, ref_text, _src = hp.find_reference(WORK)
     ref_audio, ref_text = preprocess_ref_audio_text(ref_wav, ref_text)
     nfe = int(os.environ.get("NFE", "24"))
+    info = sf.info(ref_audio)
+    ref_sec = info.frames / info.samplerate
+    ref_bytes = len(ref_text.encode()) + (1 if len(ref_text[-1].encode()) == 1 else 0)
+
+    def lengte(gen):
+        """Totale lengte (referentie + nieuwe zin) voor korte zinnen; None = F5 schat zelf."""
+        b = len(gen.encode())
+        if b >= KORT:
+            return None
+        schatting = ref_sec / ref_bytes * b / hp.SPEED
+        return ref_sec + max(schatting + 0.5, 1.5)
 
     done = 0
     for t in todo:
@@ -96,6 +121,7 @@ def main():
         try:
             wav, sr, _ = infer_process(ref_audio, ref_text, txt + " ", model, vocoder, nfe_step=nfe, cfg_strength=2.0,
                                        sway_sampling_coef=-1.0, speed=hp.SPEED, device=dev,
+                                       fix_duration=lengte(txt + " "),
                                        show_info=lambda *a, **k: None)
         except Exception as e:  # noqa: BLE001
             print("  fout bij", t, ":", e)
