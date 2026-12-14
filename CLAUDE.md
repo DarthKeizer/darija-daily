@@ -80,7 +80,9 @@ Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit
 - Na elk antwoord (les, herhaling, gesprek) staat "⚑ Klopt er iets niet? Meld het": de gebruiker tikt een soort aan
   (stem, vertaling, Darija/spelling, plaatje, antwoorden/tegels, iets anders), toelichting mag leeg.
 - `POST /api/melding` zet het in `/var/lib/darija/meldingen.json` (laatste 1000) met lesId|latijn, Arabisch, vraagtype en opties.
-  Bij soort `audio` wordt het Habibi-bestand meteen verwijderd (nachtrun maakt het opnieuw, tot dan Mouna); echte opnames blijven.
+  Bij soort `audio` wordt het Habibi-bestand meteen verwijderd (nachtrun maakt het opnieuw, tot dan Mouna). Een foute echte
+  opname wordt hernoemd naar `.mp3.fout`; `doda_echt.py` zet die niet terug. "Nog fout" (`/api/meldingen/{id}/nogfout`)
+  houdt dezelfde melding open in plaats van een nieuwe te maken.
 - De beheerder ziet de lijst op `voortgang.html`: ▶ luisteren, "✓ Klopt nu" (afvinken), "✗ Nog fout" (bij de stem: opnieuw laten maken), "Kopieer open meldingen". Halil plakt die bij Claude:
   pak alleen die meldingen aan en controleer niet de hele cursus opnieuw.
 - Met `GITHUB_TOKEN` in `/opt/darija/.env` wordt elke melding ook een GitHub-issue (label `melding`, zonder naam van de

@@ -114,8 +114,8 @@ function render(name, S, C) {
 
 // Nog fout: melding weer open; bij de stem ook het bestand opnieuw laten maken.
 async function nogFout(m) {
-  if (m.status === "klaar") await api("api/meldingen/" + m.id + "/klaar", { method: "POST" });
-  if (m.soort === "audio") { const j = await api("api/melding", { method: "POST", body: JSON.stringify({ ...m, uitleg: "nog fout (na controle)" }) }); await api("api/meldingen/" + m.id + "/klaar", { method: "POST" }); msg(j.audio === "opnieuw" ? "De stem van deze zin wordt opnieuw gemaakt." : "Opnieuw gemeld."); }
+  const x = await api("api/meldingen/" + m.id + "/nogfout", { method: "POST" });
+  msg(x.audio === "opnieuw" ? "De stem van deze zin wordt opnieuw gemaakt." : x.audio === "echte opname weggezet" ? "Deze opname wordt niet meer gebruikt." : "Melding staat weer open.");
 }
 
 async function meldingen() {
@@ -125,13 +125,13 @@ async function meldingen() {
   list.forEach(m => {
     const tr = document.createElement("tr"); if (m.status === "klaar") tr.style.opacity = ".5";
     const a = document.createElement("td");
-    a.textContent = `#${m.id} ${m.t} · ${m.wie} · ${m.soort}${m.audio ? " (" + m.audio + ")" : ""}: ${m.lat} = ${m.nl} ${m.ar}${m.uitleg ? " · \"" + m.uitleg + "\"" : ""} [${m.key}]`;
-    const b = document.createElement("td"); b.style.textAlign = "right"; b.style.whiteSpace = "nowrap";
-    const knop = (txt, f) => { const x = document.createElement("button"); x.className = "sec"; x.textContent = txt; x.style.marginInlineStart = "4px"; x.onclick = async () => { try { await f(); meldingen(); } catch (e) { msg(e.message); } }; b.appendChild(x); return x; };
+    a.textContent = `#${m.id} ${m.t} · ${m.wie} · ${m.soort}${m.audio ? " (" + m.audio + ")" : ""}: ${m.lat} = ${m.nl} ${m.ar}${m.uitleg ? " · \"" + m.uitleg + "\"" : ""}${m.nogfout ? " · " + m.nogfout + "× nog fout" : ""} [${m.key}]`;
+    const b = document.createElement("div"); b.style.marginTop = "6px";
+    const knop = (txt, f) => { const x = document.createElement("button"); x.className = "sec"; x.textContent = txt; x.style.marginInlineEnd = "6px"; x.onclick = async () => { try { await f(); meldingen(); } catch (e) { msg(e.message); } }; b.appendChild(x); return x; };
     if (m.ar) knop("▶", async () => { new Audio("api/tts?t=" + encodeURIComponent(m.ar.replace(/…/g, "").trim()) + "&v=3&m=" + Date.now()).play(); });
     if (m.status === "klaar") knop("Toch nog fout", () => nogFout(m));
     else { knop("✓ Klopt nu", () => api("api/meldingen/" + m.id + "/klaar", { method: "POST" })); if (m.soort === "audio") knop("✗ Nog fout", () => nogFout(m)); }
-    tr.append(a, b); t.appendChild(tr);
+    a.appendChild(b); tr.append(a); t.appendChild(tr);
   });
   $("mk").onclick = async () => {
     const txt = "Meldingen Darija Daily:\n" + open.map(m => `#${m.id} ${m.soort}${m.audio ? " (" + m.audio + ")" : ""} | ${m.key} | ${m.lat} = ${m.nl} | ${m.ar} | vraag: ${m.vraag}${m.opties ? " | opties: " + m.opties : ""}${m.uitleg ? " | toelichting: " + m.uitleg : ""}`).join("\n");

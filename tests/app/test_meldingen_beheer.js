@@ -23,6 +23,8 @@ test("meldingen op de beheerpagina", async () => {
         if (u.endsWith("api/meldingen")) return j(lijst);
         const k = u.match(/api\/meldingen\/(\d+)\/klaar/);
         if (k) { const x = lijst.find(y => y.id === +k[1]); x.status = x.status === "klaar" ? "open" : "klaar"; return j(x); }
+        const nf = u.match(/api\/meldingen\/(\d+)\/nogfout/);
+        if (nf) { const x = lijst.find(y => y.id === +nf[1]); x.status = "open"; x.nogfout = (x.nogfout || 0) + 1; return j({ ...x, audio: "opnieuw" }); }
         if (u.endsWith("api/melding")) { lijst = lijst.concat({ ...JSON.parse(opt.body), id: 2, status: "open" }); return j({ ok: true, id: 2, audio: "opnieuw" }); }
         if (/api\/progress/.test(u)) return j({});
         if (u.endsWith("index.html")) return new Response("<script>window.COURSE=[]</script>", { status: 200 });
@@ -40,11 +42,11 @@ test("meldingen op de beheerpagina", async () => {
   assert.ok(calls.some(c => c.startsWith("audio api/tts?t=")));
   knop("Nog fout").click();
   await new Promise(r => setTimeout(r, 100));
-  assert.equal(lijst.length, 2);
-  assert.equal(lijst[0].status, "klaar");
-  assert.match(lijst[1].uitleg, /nog fout/);
+  assert.equal(lijst.length, 1, "geen dubbele melding");
+  assert.equal(lijst[0].nogfout, 1);
+  assert.match(rij()[0].textContent, /1× nog fout/);
   knop("Klopt nu").click();
   await new Promise(r => setTimeout(r, 100));
-  assert.equal(lijst[1].status, "klaar");
+  assert.equal(lijst[0].status, "klaar");
   dom.window.close();
 });
