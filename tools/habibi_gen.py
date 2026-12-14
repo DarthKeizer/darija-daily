@@ -26,8 +26,15 @@ STATUS = DATA / "habibi_status.json"
 # Korte woorden en zinnen (minder dan KORT bytes) kreeg Habibi te kort: het eind viel weg ("ana mzowwej" zonder j).
 # Daarom krijgen ze een vaste, ruimere lengte. Het merkbestand zorgt dat bestaande korte bestanden één keer
 # opnieuw worden gemaakt.
+# Heel korte woorden (minder dan MINI bytes, zoals أنا) laat het script aan F5 zelf over: met een vaste
+# minimumlengte ging Habibi daar na het woord verder brabbelen ("ana merizerwi").
 KORT = int(os.environ.get("KORT_BYTES", "24"))  # ongeveer 1-2 woorden in Arabisch schrift
+MINI = 10
 KORT_MERK = OUT / ".kort-v2"
+
+
+def gen_text(t):
+    return (t if t[-1] in ".!?؟،" else t + ".") + " "
 
 
 def owner():
@@ -107,21 +114,21 @@ def main():
     def lengte(gen):
         """Totale lengte (referentie + nieuwe zin) voor korte zinnen; None = F5 schat zelf."""
         b = len(gen.encode())
-        if b >= KORT:
+        if b >= KORT or b < MINI:
             return None
         schatting = ref_sec / ref_bytes * b / hp.SPEED
-        return ref_sec + max(schatting + 0.5, 1.5)
+        return ref_sec + schatting + 0.4
 
     done = 0
     for t in todo:
         if time.time() - t_start > MAX_HOURS * 3600:
             print("Tijd op voor deze nacht; morgen verder.")
             break
-        txt = t if t[-1] in ".!?؟،" else t + "."
+        txt = gen_text(t)
         try:
-            wav, sr, _ = infer_process(ref_audio, ref_text, txt + " ", model, vocoder, nfe_step=nfe, cfg_strength=2.0,
+            wav, sr, _ = infer_process(ref_audio, ref_text, txt, model, vocoder, nfe_step=nfe, cfg_strength=2.0,
                                        sway_sampling_coef=-1.0, speed=hp.SPEED, device=dev,
-                                       fix_duration=lengte(txt + " "),
+                                       fix_duration=lengte(txt),
                                        show_info=lambda *a, **k: None)
         except Exception as e:  # noqa: BLE001
             print("  fout bij", t, ":", e)

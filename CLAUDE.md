@@ -75,12 +75,21 @@ Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit
 - Delen buiten huis: Tailscale Funnel (`tailscale funnel --bg 8095` → https://debian-server.taila17b6.ts.net/), geen
   port forward. Verkeer met header `Tailscale-Funnel-Request` wordt geweigerd als er geen accounts zijn.
 
+## Meldingen (sinds 14 dec 2026)
+
+- Na elk antwoord (les, herhaling, gesprek) staat "⚑ Klopt er iets niet? Meld het": de gebruiker tikt een soort aan
+  (stem, vertaling, Darija/spelling, plaatje, antwoorden/tegels, iets anders), toelichting mag leeg.
+- `POST /api/melding` zet het in `/var/lib/darija/meldingen.json` (laatste 1000) met lesId|latijn, Arabisch, vraagtype en opties.
+  Bij soort `audio` wordt het Habibi-bestand meteen verwijderd (nachtrun maakt het opnieuw, tot dan Mouna); echte opnames blijven.
+- De beheerder ziet de lijst op `voortgang.html`: ▶ luisteren, "✓ Klopt nu" (afvinken), "✗ Nog fout" (bij de stem: opnieuw laten maken), "Kopieer open meldingen". Halil plakt die bij Claude:
+  pak alleen die meldingen aan en controleer niet de hele cursus opnieuw.
+
 ## Stem: Habibi eerst, Mouna als reserve (sinds 13 dec 2026)
 
 - Cursuszinnen worden vooraf gemaakt met Habibi-TTS (open Darija-model, https://huggingface.co/Jip7e/habibi-tts-doda-darija,
   Apache-2.0) door `tools/habibi_gen.py` (systemd `darija-habibi.timer`, elke nacht 01:15, max 5 uur, hervatbaar).
   Bestanden: `/var/lib/darija/audio-habibi/<sha1(tekst)>.mp3`. `/api/tts` geeft die als ze bestaan, anders Mouna (Edge).
-- Korte woorden (minder dan 24 bytes Arabisch) krijgen in `habibi_gen.py` een vaste, ruimere lengte (`fix_duration`), anders kapte Habibi het eind af (14 dec 2026).
+- Korte woorden (10-23 bytes Arabisch) krijgen in `habibi_gen.py` een iets ruimere lengte (`fix_duration` = schatting + 0,4 s), anders kapte Habibi het eind af. Geen minimumlengte en niets bij heel korte woorden (onder 10 bytes): dan gaat Habibi brabbelen na het woord (14 dec 2026).
 - Installatie: `tools/habibi_install.sh` (venv `/opt/darija-habibi`, apart van de app). Proefpagina: `tools/habibi_proef.sh`.
 - Echte opnames: `tools/doda_echt.sh` zoekt cursuszinnen die letterlijk in de afgeschermde dataset
   atlasia/DODa-audio-dataset staan en zet die in `/var/lib/darija/audio-echt/<sha1(tekst)>.mp3`. Volgorde in

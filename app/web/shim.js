@@ -46,11 +46,26 @@ window.PREFER_TTS = true;
   document.addEventListener("DOMContentLoaded", () => meP.then(bar));
 
   let audio = null;
+  // Gemelde audio: andere URL, zodat de browser de oude (foute) versie niet uit zijn cache speelt.
+  const GM = "darija-gemeld";
+  const gemeldAlle = () => { try { return JSON.parse(localStorage.getItem(GM) || "{}"); } catch (e) { return {}; } };
+  const gemeld = t => { const v = gemeldAlle()[String(t).replace(/…/g, "").trim()]; return v ? "&m=" + v : ""; };
+  // Melding over een oefening (audio, vertaling, spelling, plaatje, opties, anders) naar de server.
+  window.darijaMeld = async m => {
+    const r = await fetch("api/melding", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(m) });
+    if (!r.ok) throw new Error("melding mislukt");
+    const j = await r.json();
+    if (m.soort === "audio" && m.ar) {
+      const g = gemeldAlle(); g[String(m.ar).replace(/…/g, "").trim()] = Date.now();
+      try { localStorage.setItem(GM, JSON.stringify(g)); } catch (e) {}
+    }
+    return j;
+  };
   const tts = {
     speak: t => new Promise((res, rej) => {
       try {
         if (audio) audio.pause();
-        audio = new Audio("api/tts?t=" + encodeURIComponent(t) + "&v=3");
+        audio = new Audio("api/tts?t=" + encodeURIComponent(t) + "&v=3" + gemeld(t));
         audio.onended = () => res();
         audio.onerror = () => rej({ code: "failed" });
         audio.play().catch(() => rej({ code: "failed" }));

@@ -587,6 +587,62 @@ async def tts(t: str):
     return FileResponse(f, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=86400"})
 
 
+MELD_F = DATA / "meldingen.json"
+MELD_SOORTEN = {"audio", "vertaling", "spelling", "plaatje", "opties", "anders"}
+MELD_VELDEN = ("key", "ar", "lat", "nl", "vraag", "opties")
+
+
+@app.post("/api/melding")
+async def melding(request: Request):
+    """Een gebruiker meldt wat er mis is met een oefening (audio, vertaling, ...). Komt in meldingen.json;
+    de beheerder ziet de lijst op voortgang.html. Bij audio gaat het Habibi-bestand weg: tot de nachtrun het
+    opnieuw maakt, speelt Mouna. Echte opnames (audio-echt) blijven staan."""
+    try:
+        body = await request.json()
+    except ValueError:
+        raise HTTPException(400)
+    if not isinstance(body, dict) or body.get("soort") not in MELD_SOORTEN:
+        raise HTTPException(400, "onbekende soort")
+    m = {k: str(body.get(k) or "")[:300] for k in MELD_VELDEN}
+    m.update(soort=body["soort"], uitleg=str(body.get("uitleg") or "")[:500].strip(),
+             wie=current_user(request) or "-", t=time.strftime("%Y-%m-%d %H:%M"), status="open")
+    if m["soort"] == "audio":
+        text = m["ar"].replace("…", "").strip()
+        if text and echt_file(text).exists():
+            m["audio"] = "echte opname"
+        elif text and habibi_file(text).exists():
+            habibi_file(text).unlink(missing_ok=True)
+            m["audio"] = "opnieuw"
+        else:
+            m["audio"] = "geen habibi-bestand"
+    lijst = load_json(MELD_F, [])
+    if not isinstance(lijst, list):
+        lijst = []
+    m["id"] = max((x.get("id", 0) for x in lijst if isinstance(x, dict)), default=0) + 1
+    lijst = (lijst + [m])[-1000:]
+    save_json(MELD_F, lijst)
+    return {"ok": True, "id": m["id"], "audio": m.get("audio", "")}
+
+
+@app.get("/api/meldingen")
+def meldingen(request: Request):
+    require_admin(request)
+    lijst = load_json(MELD_F, [])
+    return lijst if isinstance(lijst, list) else []
+
+
+@app.post("/api/meldingen/{mid}/klaar")
+def melding_klaar(mid: int, request: Request):
+    require_admin(request)
+    lijst = load_json(MELD_F, [])
+    for x in lijst if isinstance(lijst, list) else []:
+        if isinstance(x, dict) and x.get("id") == mid:
+            x["status"] = "klaar" if x.get("status") != "klaar" else "open"
+            save_json(MELD_F, lijst)
+            return x
+    raise HTTPException(404)
+
+
 @app.post("/api/tts-check")
 async def tts_check(request: Request):
     """Test de stem met een aparte token; loopback-IP is geen betrouwbare auth achter een proxy."""

@@ -216,6 +216,32 @@ class ServerSafetyTests(unittest.TestCase):
             bad = TestClient(self.server.app, headers={"Authorization": "Bearer fout"})
             self.assertEqual(bad.post("/api/tts-check").status_code, 401)
 
+    def test_melding_saved_and_audio_removed(self):
+        self.make_users(halil=True, thomas=False)
+        c = self.login("thomas")
+        self.server.HABIBI.mkdir(parents=True, exist_ok=True)
+        self.server.ECHT.mkdir(parents=True, exist_ok=True)
+        self.server.MELD_F.unlink(missing_ok=True)
+        hf = self.server.habibi_file("أنا")
+        hf.write_bytes(b"x")
+        r = c.post("/api/melding", json={"soort": "audio", "key": "pron|ana", "ar": "أنا", "lat": "ana", "nl": "Ik", "uitleg": "brabbelt"})
+        self.assertEqual(r.json()["audio"], "opnieuw")
+        self.assertFalse(hf.exists())
+        self.server.echt_file("لا").write_bytes(b"x")
+        self.server.habibi_file("لا").write_bytes(b"x")
+        self.assertEqual(c.post("/api/melding", json={"soort": "audio", "ar": "لا"}).json()["audio"], "echte opname")
+        self.assertTrue(self.server.habibi_file("لا").exists())
+        self.assertEqual(c.post("/api/melding", json={"soort": "vertaling", "key": "greet|bslama", "nl": "Doei"}).json()["id"], 3)
+        self.assertEqual(c.post("/api/melding", json={"soort": "hack"}).status_code, 400)
+        self.assertEqual(c.get("/api/meldingen").status_code, 403)
+        self.assertEqual(TestClient(self.server.app).post("/api/melding", json={"soort": "anders"}).status_code, 401)
+        a = self.login("halil")
+        lijst = a.get("/api/meldingen").json()
+        self.assertEqual([m["soort"] for m in lijst], ["audio", "audio", "vertaling"])
+        self.assertEqual(lijst[0]["wie"], "thomas")
+        self.assertEqual(a.post("/api/meldingen/1/klaar").json()["status"], "klaar")
+        self.assertEqual(a.get("/api/meldingen").json()[0]["status"], "klaar")
+
     def test_tts_token_not_in_web_files(self):
         import re
         web = ROOT / "app" / "web"
