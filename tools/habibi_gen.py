@@ -43,6 +43,18 @@ def texts():
     return out
 
 
+def cleanup_override():
+    """Eenmalige "nu alles maken"-override weg zodra alles klaar is; daarna weer alleen 's nachts max 5 uur."""
+    nu = pathlib.Path("/etc/systemd/system/darija-habibi.service.d/nu.conf")
+    if nu.exists():
+        try:
+            nu.unlink()
+            subprocess.run(["systemctl", "daemon-reload"], check=False)
+            print("Alles klaar: tijdgrens terug naar 5 uur per nacht.")
+        except OSError as e:
+            print("Kon nu.conf niet weghalen:", e)
+
+
 def main():
     t_start = time.time()
     own = owner()
@@ -53,6 +65,7 @@ def main():
     todo = [t for t in todo_all if not (OUT / f"{hashlib.sha1(t.encode()).hexdigest()}.mp3").exists()]
     print(f"{len(todo_all)} zinnen, nog {len(todo)} te maken")
     if not todo:
+        cleanup_override()
         return
 
     import numpy as np
@@ -106,15 +119,8 @@ def main():
     STATUS.write_text(json.dumps({"klaar": len(todo_all) - left, "totaal": len(todo_all),
                                   "laatste_run": time.strftime("%Y-%m-%d %H:%M")}), encoding="utf-8")
     print(f"Klaar voor nu: {done} gemaakt, nog {left} over.")
-    # eenmalige "nu alles maken"-override weer weg zodra alles klaar is; daarna weer alleen 's nachts max 5 uur
-    nu = pathlib.Path("/etc/systemd/system/darija-habibi.service.d/nu.conf")
-    if left == 0 and nu.exists():
-        try:
-            nu.unlink()
-            subprocess.run(["systemctl", "daemon-reload"], check=False)
-            print("Alles klaar: tijdgrens terug naar 5 uur per nacht.")
-        except OSError as e:
-            print("Kon nu.conf niet weghalen:", e)
+    if left == 0:
+        cleanup_override()
 
 
 if __name__ == "__main__":
