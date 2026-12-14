@@ -5,7 +5,7 @@ PYTHON="${PYTHON:-python3}"
 
 "$PYTHON" - <<'PY'
 from pathlib import Path
-for name in ("app/server.py", "tools/pregenerate.py", "tools/users.py", "tests/test_server.py"):
+for name in ("app/server.py", "tools/pregenerate.py", "tools/users.py", *map(str, sorted(Path("tests").glob("test_*.py")))):
     source = Path(name).read_text(encoding="utf-8")
     compile(source, name, "exec")
     print(f"Python syntax OK: {name}")
@@ -17,7 +17,7 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 bash -n install.sh update.sh tests/check.sh
-"$PYTHON" -m unittest tests/test_server.py
+"$PYTHON" -m unittest discover -s tests -p "test_*.py"
 node tests/check_course.js
 for file in app/web/course*.js; do
   node --check "$file"
