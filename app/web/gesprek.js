@@ -1,0 +1,100 @@
+/* Gesprekken oefenen zonder typen (fase 1 van de didactische audit, december 2026).
+   Alles verwijst naar bestaande cursusitems als "lesId|latijn", zodat de audio en de spelling
+   dezelfde zijn als in de lessen. Een regel als [arabisch, latijn, nederlands] is nieuw en nog
+   niet door een moedertaalspreker nagekeken; die krijgt geen afspeelknop.
+   Dit bestand heet bewust niet courseN.js: het voegt geen items toe aan de voortgang. */
+window.GESPREK = {
+  /* Reageren: iemand zegt iets, jij kiest het passende antwoord. fout = [item, waarom niet]. */
+  paren: [
+    { zin: "greet|salamu 3likum", goed: "greet|w 3likum salam", fout: [["greet|bslama", "Bslama zeg je bij weggaan."], ["greet|bla jmil", "Bla jmil is het antwoord op shukran."]] },
+    { zin: "greet|labas?", goed: "greet|labas, l7amdulillah", fout: [["greet|mr7ba", "Mr7ba betekent welkom."], ["greet|sme7 liya", "Sme7 liya is sorry."]] },
+    { zin: "greet|ki dayr?", goed: "greet|bikhir", fout: [["greet|3afak", "3afak gebruik je als je iets vraagt."], ["greet|mr7ba", "Mr7ba betekent welkom."]] },
+    { zin: "greet|shukran", goed: "greet|bla jmil", fout: [["greet|3afak", "3afak gebruik je als je iets vraagt."], ["greet|wakha", "Wakha betekent oké."]] },
+    { zin: "expr|mbruk", goed: "expr|llah ybarek fik", fout: [["greet|bla jmil", "Bla jmil is het antwoord op shukran."], ["expr|llah yr7mu", "Llah yr7mu zeg je als iemand overleden is."]] },
+    { zin: "expr|3la slamtek", goed: "expr|llah yselmek", fout: [["greet|bslama", "Bslama zeg je bij weggaan."], ["expr|mbruk", "Mbruk is gefeliciteerd."]] },
+    { zin: "expr|bssa77a w rra7a", goed: "react|llah y3tik sse77a", fout: [["expr|llah yr7mu", "Llah yr7mu zeg je als iemand overleden is."], ["greet|wakha", "Wakha betekent oké."]] },
+    { zin: "expr|shnu khbarek?", goed: "react|ma kayn ghir lkhir", fout: [["visit|nwliw njiw", "Nwliw njiw is: we komen weer."], ["greet|bla jmil", "Bla jmil is het antwoord op shukran."]] },
+    { zin: "greet|tsba7 3la khir", goed: "evening|w nta mn ahlu", fout: [["greet|sba7 lkhir", "Sba7 lkhir zeg je 's ochtends."], ["greet|msa lkhir", "Msa lkhir is een groet als je ergens binnenkomt."]] },
+    { zin: "visit|kif dayrin kamlin?", goed: "visit|kulshi bikhir", fout: [["visit|twe7shnakum", "Twe7shnakum is: we hebben jullie gemist."], ["react|nshufu", "Nshufu is: we zien wel."]] },
+    { zin: "visit|bghiti atay?", goed: "react|iyeh, 3afak", fout: [["greet|bla jmil", "Bla jmil is het antwoord op shukran."], ["react|ma kayn 3lash", "Ma kayn 3lash is: graag gedaan."]] },
+    { zin: "visit|zid kul", goed: "visit|shb3t, llah ykhlef", fout: [["greet|bla jmil", "Bla jmil is het antwoord op shukran."], ["cafe|l7sab 3afak", "Bij familie vraag je niet om de rekening."]] },
+    { zin: "invite|wash t9der tji?", goed: "invite|inshallah nji", fout: [["invite|aji 3ndna", "Aji 3ndna is zelf een uitnodiging."], ["invite|khassna nmshiw", "Khassna nmshiw is: we moeten gaan."]] },
+    { zin: "market|shi 7aja khra?", goed: "market|safi, hadshi", fout: [["market|ghali bzzaf", "Ghali bzzaf is: heel duur."], ["market|rkhis", "Rkhis is: goedkoop."]] },
+    { zin: "inlaws|fu9ash ghadi trj3u?", goed: "inlaws|l3am jay inshallah", fout: [["visit|jina lbare7", "Jina lbare7 is: we zijn gisteren gekomen."], ["greet|nshufek mn b3d", "Nshufek mn b3d is: tot later."]] },
+    { zin: "inlaws|3lash ma jitush l3am lli fat?", goed: "inlaws|kant 3ndi bzzaf d lkhdma", fout: [["inlaws|l3am jay inshallah", "Dat zegt wanneer je komt, niet waarom je niet kwam."], ["expr|mashi mushkil", "Mashi mushkil is: geen probleem."]] },
+  ],
+
+  /* Korte dialogen. wie = wie er praat; jij-beurten hebben een opdracht (doel), het goede antwoord
+     en foute keuzes met uitleg. verteller = een zin tussendoor in het Nederlands. */
+  dialogen: [
+    {
+      id: "bezoek", t: "Op familiebezoek", les: "visit", wie: "Je tante",
+      intro: "Je komt met je vrouw bij haar tante in Larache.",
+      regels: [
+        { zin: "visit|mr7ba bikum" },
+        { zin: "visit|tfeddlu" },
+        { doel: "Groet iedereen", goed: "greet|salamu 3likum", fout: [["greet|bslama", "Bslama zeg je bij weggaan."], ["greet|tsba7 3la khir", "Tsba7 3la khir is welterusten."]] },
+        { zin: "greet|w 3likum salam" },
+        { doel: "Vraag hoe het met iedereen gaat", goed: "visit|kif dayrin kamlin?", fout: [["visit|fu9ash jitu?", "Dat vraagt wanneer ze gekomen zijn."], ["greet|labas, l7amdulillah", "Dat is een antwoord, geen vraag."]] },
+        { zin: "visit|kulshi bikhir" },
+        { zin: "visit|bghiti atay?" },
+        { doel: "Zeg: ja, graag", goed: "react|iyeh, 3afak", fout: [["react|la, shukran", "Dat is: nee, dank je."], ["greet|bla jmil", "Bla jmil is het antwoord op shukran."]] },
+        { verteller: "Je krijgt thee. Later zet ze eten op tafel." },
+        { zin: "visit|zid kul" },
+        { doel: "Zeg dat je vol zit en bedank haar", goed: "visit|shb3t, llah ykhlef", fout: [["greet|bla jmil", "Bla jmil is het antwoord op shukran."], ["cafe|l7sab 3afak", "Bij familie vraag je niet om de rekening."]] },
+        { zin: "visit|fu9ash jitu?" },
+        { doel: "Zeg dat jullie gisteren kwamen", goed: "visit|jina lbare7", fout: [["inlaws|l3am jay inshallah", "Dat is: volgend jaar."], ["visit|nwliw njiw", "Dat is: we komen weer."]] },
+        { zin: "inlaws|kif jatek l3rayesh?" },
+        { doel: "Zeg dat Larache heel mooi is", goed: "visit|l3rayesh zwina bzzaf", fout: [["market|ghali bzzaf", "Dat is: heel duur."], ["visit|twe7shnakum", "Dat is: we hebben jullie gemist."]] },
+        { verteller: "Het is laat. Jullie gaan naar huis." },
+        { doel: "Zeg dat jullie weer komen", goed: "visit|nwliw njiw", fout: [["visit|jina lbare7", "Dat is: we zijn gisteren gekomen."], ["greet|mr7ba", "Mr7ba zegt de gastvrouw als je binnenkomt."]] },
+        { zin: "greet|bslama" },
+      ],
+    },
+    {
+      id: "markt", t: "Op de markt", les: "market", wie: "De verkoper",
+      intro: "Je koopt tomaten op de markt.",
+      regels: [
+        { doel: "Groet de verkoper", goed: "greet|salamu 3likum", fout: [["greet|tsba7 3la khir", "Tsba7 3la khir is welterusten."], ["greet|bla jmil", "Bla jmil is het antwoord op shukran."]] },
+        { zin: "greet|w 3likum salam" },
+        { zin: "gwant|shnu bghiti?" },
+        { doel: "Vraag om een kilo tomaten", goed: "market|3tini kilu d ttmatim", fout: [["market2|3tini lkis", "Dat is: geef me een zakje."], ["market|ghali bzzaf", "Dat is: heel duur."]] },
+        { zin: "market|shi 7aja khra?" },
+        { doel: "Zeg dat dat alles is", goed: "market|safi, hadshi", fout: [["market|3ndek…?", "Dan vraag je juist om meer."], ["market|rkhis", "Dat is: goedkoop."]] },
+        { verteller: "Je wilt weten wat het kost." },
+        { doel: "Vraag wat het per kilo kost", goed: "market2|sh7al lkilu?", fout: [["market|akher tamen?", "Naar de laatste prijs vraag je pas bij het afdingen."], ["market2|hada tri?", "Dat vraagt of het vers is."]] },
+        { zin: "num|3ishrin derhem" },
+        { doel: "Zeg dat het heel duur is", goed: "market|ghali bzzaf", fout: [["market|rkhis", "Dat is: goedkoop."], ["market2|tri dyal lyum", "Dat is: vers van vandaag."]] },
+        { zin: "market2|tri dyal lyum" },
+        { doel: "Vraag of hij er wat vanaf doet", goed: "market|n9es shwiya", fout: [["market|shi 7aja khra?", "Dat vraagt de verkoper."], ["market2|3tini juj kilu", "Dan koop je juist meer."]] },
+        { zin: "num|khmstash" },
+        { doel: "Ga akkoord", goed: "market2|wakha, safi", fout: [["market|ghali bzzaf", "Dan blijf je afdingen."], ["react|nshufu", "Dat is: we zien wel."]] },
+        { verteller: "Je betaalt en pakt je tas." },
+        { doel: "Neem afscheid zoals op de markt", goed: "market2|llah yrbe7", fout: [["expr|llah yr7mu", "Dat zeg je als iemand overleden is."], ["cafe|bse77tek", "Dat zeg je bij eten of drinken."]] },
+        { zin: "greet|bslama" },
+      ],
+    },
+    {
+      id: "restaurant", t: "In het restaurant", les: "resto", wie: "De ober",
+      intro: "Je gaat met z'n tweeën uit eten.",
+      regels: [
+        { zin: "greet|mr7ba" },
+        { doel: "Vraag of er een tafel vrij is", goed: "resto|wash kayna shi tebla?", fout: [["resto|fin bit lma?", "Dat vraagt waar het toilet is."], ["resto|l7sab 3afak", "De rekening vraag je aan het eind."]] },
+        { zin: "gimp|tfeddel" },
+        { doel: "Vraag om de menukaart", goed: "resto|lmenu 3afak", fout: [["resto|l7sab 3afak", "De rekening vraag je aan het eind."], ["resto|zidna lkhobz", "Dat is: nog wat brood graag."]] },
+        { zin: "ask|shnu bghiti takul?" },
+        { doel: "Vraag wat hij aanraadt", goed: "resto|shnu katnse7ni?", fout: [["resto|wash fih lle7m?", "Dat vraagt of er vlees in zit."], ["resto|lmakla barda", "Dat is: het eten is koud."]] },
+        { zin: ["عندنا الطاجين ديال الحوت", "3ndna ttajin dyal l7ut", "We hebben tajine met vis"] },
+        { doel: "Bestel dat", goed: "resto|bghit hada", fout: [["market|n9es shwiya", "Afdingen doe je op de markt."], ["resto|khelli ssarf", "Dat zeg je bij het betalen."]] },
+        { zin: ["حار ولا لا؟", "7arr wella la?", "Pittig of niet?"] },
+        { doel: "Zeg: niet pittig", goed: "resto|bla 7arr", fout: [["resto|7arr shwiya", "Dat is: een beetje pittig."], ["cafe|bla sukkar", "Dat is: zonder suiker."]] },
+        { verteller: "Jullie eten. Het is heerlijk." },
+        { doel: "Vraag om de rekening", goed: "resto|l7sab 3afak", fout: [["resto|lmenu 3afak", "Dat is de menukaart."], ["resto|zidna lkhobz", "Dat is: nog wat brood graag."]] },
+        { zin: ["تفضل، هاهو الحساب", "tfeddel, hahwa l7sab", "Alstublieft, hier is de rekening"] },
+        { doel: "Vraag of je kunt pinnen", goed: "resto|wash n9der nkhelles b lkart?", fout: [["market2|ma 3ndish ssarf", "Dat is: ik heb geen kleingeld."], ["resto|khelli ssarf", "Dat is: laat het wisselgeld maar."]] },
+        { zin: "expr|mashi mushkil" },
+        { doel: "Zeg dat jullie terugkomen", goed: "resto|nrj3u inshallah", fout: [["resto|lmakla barda", "Dat is: het eten is koud."], ["greet|w 3likum salam", "Dat is het antwoord op een groet."]] },
+      ],
+    },
+  ],
+};

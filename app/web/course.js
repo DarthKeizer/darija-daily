@@ -250,7 +250,7 @@ window.COURSE=[
 ["زربة","zerba","Snel, haast je"],
 ["بشوية","bshwiya","Rustig, langzaam"]]},
 
-{lv:2,id:"gpast",g:1,t:"Grammatica: verleden tijd",ar:"كليت",note:"De verleden tijd heeft geen <b>ka-</b>; je verandert de uitgang. Leer de 'hij'-vorm (kla = hij at) en plak er uitgangen aan: <b>-it</b> ik, <b>-iti</b> jij, <b>-at</b> zij, <b>-ina</b> wij, <b>-itu</b> jullie, <b>-aw</b> zij (mv). Bij de meeste werkwoorden werkt het zo: <b>mshit</b> ik ging, <b>shrebt</b> ik dronk, <b>khdemt</b> ik werkte. Ontkennend: <b>ma klitsh</b> (ik heb niet gegeten).",table:[["klit","ik at"],["kliti","jij at"],["kla","hij at"],["klat","zij at"],["klina","wij aten"],["klitu","jullie aten"],["klaw","zij aten"]],w:[
+{lv:2,id:"gpast",g:1,t:"Grammatica: verleden tijd",ar:"كليت",note:"De verleden tijd heeft geen <b>ka-</b>; je verandert de uitgang. Je leert de 'hij'-vorm (<b>shreb</b> = hij dronk) en plakt er uitgangen aan. Gewone werkwoorden krijgen <b>-t</b> ik, <b>-ti</b> jij, <b>-at</b> zij, <b>-na</b> wij, <b>-tu</b> jullie, <b>-u</b> zij (mv): <b>shrebt</b>, <b>khdemt</b>, <b>shrebna</b>, <b>shrbu</b>. Werkwoorden die op een klinker eindigen (<b>kla</b> at, <b>msha</b> ging, <b>shra</b> kocht) krijgen <b>-it</b>, <b>-iti</b>, <b>-at</b>, <b>-ina</b>, <b>-itu</b>, <b>-aw</b>: <b>klit</b>, <b>mshina</b>, <b>mshaw</b>. Bij een paar veelgebruikte werkwoorden verandert ook de klinker in het midden: <b>shaf</b> wordt <b>shuft</b> (ik zag), <b>9al</b> wordt <b>9elt</b> (ik zei), <b>ja</b> wordt <b>jit</b> (ik kwam). Ontkennend: <b>ma klitsh</b> (ik heb niet gegeten), <b>ma shrebtsh</b> (ik heb niet gedronken).",table:[["shrebt · klit","ik dronk · ik at"],["shrebti · kliti","jij dronk · jij at"],["shreb · kla","hij dronk · hij at"],["shrbat · klat","zij dronk · zij at"],["shrebna · klina","wij dronken · wij aten"],["shrebtu · klitu","jullie dronken · jullie aten"],["shrbu · klaw","zij dronken · zij aten"]],w:[
 ["كليت","klit","Ik at"],
 ["كلا","kla","Hij at"],
 ["كلات","klat","Zij at"],
@@ -291,7 +291,7 @@ window.COURSE=[
 ["الساروت فين؟","ssarut fin?","Waar is de sleutel?"],
 ["الدار كبيرة","ddar kbira","Het huis is groot"],
 ["الدار صغيرة","ddar sghira","Het huis is klein"],
-["نقي","n99i","Maak schoon!"],
+["نقّي","n99i","Maak schoon!"],
 ["موسخ","mwesskh","Vies"]]},
 
 {lv:2,id:"gfut",g:1,t:"Grammatica: toekomst (ghadi)",ar:"غادي",note:"Voor de toekomst zet je <b>ghadi</b> voor het werkwoord, zonder ka-: <b>ghadi nmshi</b> = ik ga gaan. In snelle spraak wordt het <b>gha-</b>: <b>ghanmshi</b>. <b>ghadi</b> alleen betekent ook 'onderweg naar': <b>ana ghadi l ddar</b> = ik ga naar huis. Ontkennend: <b>ma ghadish nmshi</b>.",table:[["ghadi nmshi","ik ga (straks)"],["ghadi tmshi","jij gaat / zij gaat"],["ghadi ymshi","hij gaat"],["ghadi nmshiw","wij gaan"],["ghadi ymshiw","zij gaan"],["ma ghadish nmshi","ik ga niet"]],w:[
@@ -316,7 +316,7 @@ window.COURSE=[
 ["الحوت","l7ut","Vis"],
 ["الخضرة","lkhodra","Groente"],
 ["الفاكية","lfakya","Fruit"],
-["الدجاج","djaj","Kip"],
+["دجاج","djaj","Kip"],
 ["اللحم","lle7m","Vlees"],
 ["البيض","lbid","Eieren"],
 ["الزيت","zzit","Olie"],
@@ -489,7 +489,7 @@ window.COURSE=[
 ["بسم الله","bismillah","In Gods naam (voor je begint)"],
 ["الله يبارك فيك","llah ybarek fik","God zegene je (bedankt)"],
 ["بالصحة","bssa77a","Gezondheid! (bij eten, nieuwe kleren, douche)"],
-["بصحة والراحة","bssa77a w rra7a","Gezondheid en rust (na douche, kapper)"],
+["بالصحة والراحة","bssa77a w rra7a","Gezondheid en rust (na douche, kapper)"],
 ["صافي","safi","Oké, genoeg, klaar"],
 ["صافي باركة","safi baraka","Zo is het genoeg"],
 ["ماشي مشكل","mashi mushkil","Geen probleem"],

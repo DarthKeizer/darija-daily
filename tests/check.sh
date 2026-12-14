@@ -25,7 +25,7 @@ if [ ! -d node_modules/jsdom ]; then
   exit 1
 fi
 node --test tests/app/test_*.js
-for file in app/web/course*.js; do
+for file in app/web/course*.js app/web/gesprek.js; do
   node --check "$file"
 done
 git diff --check origin/main...HEAD
