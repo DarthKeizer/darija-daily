@@ -588,6 +588,43 @@ async def tts(t: str):
 
 
 MELD_F = DATA / "meldingen.json"
+# Optioneel: elke melding ook als GitHub-issue, zodat Claude die kan lezen bij het onderhoud.
+# Token: fine-grained, alleen deze repo, alleen "Issues: read and write". Zet in /opt/darija/.env.
+GH_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
+GH_REPO = os.getenv("GITHUB_REPO", "DarthKeizer/darija-daily").strip()
+GH_TAKEN: set = set()
+
+
+async def gh_api(method: str, path: str, body: dict):
+    async with httpx.AsyncClient(timeout=15) as c:
+        r = await c.request(method, f"https://api.github.com/repos/{GH_REPO}{path}", json=body, headers={
+            "Authorization": f"Bearer {GH_TOKEN}", "Accept": "application/vnd.github+json"})
+        r.raise_for_status()
+        return r.json()
+
+
+async def melding_naar_github(m: dict) -> None:
+    """Maak een issue voor de melding (zonder naam van de melder: de repo is openbaar)."""
+    if not GH_TOKEN:
+        return
+    regels = [f"**Soort:** {m['soort']}" + (f" ({m['audio']})" if m.get("audio") else ""),
+              f"**Item:** `{m['key']}`", f"**Darija:** {m['lat']} · {m['ar']}", f"**Nederlands:** {m['nl']}",
+              f"**Vraag:** {m['vraag']}"]
+    if m.get("opties"):
+        regels.append(f"**Opties:** {m['opties']}")
+    if m.get("uitleg"):
+        regels.append(f"**Toelichting:** {m['uitleg']}")
+    regels.append(f"\n_Melding #{m['id']} uit de app ({m['t']})._")
+    try:
+        r = await gh_api("POST", "/issues", {"title": f"Melding: {m['soort']} · {m['lat'] or m['key']}"[:120],
+                                            "body": "\n".join(regels), "labels": ["melding", m["soort"]]})
+        lijst = load_json(MELD_F, [])
+        for x in lijst if isinstance(lijst, list) else []:
+            if isinstance(x, dict) and x.get("id") == m["id"]:
+                x["issue"] = r.get("number")
+        save_json(MELD_F, lijst)
+    except Exception as e:  # noqa: BLE001 - melding blijft lokaal bewaard
+        print("GitHub-issue maken mislukt:", e)
 MELD_SOORTEN = {"audio", "vertaling", "spelling", "plaatje", "opties", "anders"}
 MELD_VELDEN = ("key", "ar", "lat", "nl", "vraag", "opties")
 
@@ -621,6 +658,10 @@ async def melding(request: Request):
     m["id"] = max((x.get("id", 0) for x in lijst if isinstance(x, dict)), default=0) + 1
     lijst = (lijst + [m])[-1000:]
     save_json(MELD_F, lijst)
+    if GH_TOKEN:
+        task = asyncio.create_task(melding_naar_github(m))
+        GH_TAKEN.add(task)
+        task.add_done_callback(GH_TAKEN.discard)
     return {"ok": True, "id": m["id"], "audio": m.get("audio", "")}
 
 
@@ -632,13 +673,18 @@ def meldingen(request: Request):
 
 
 @app.post("/api/meldingen/{mid}/klaar")
-def melding_klaar(mid: int, request: Request):
+async def melding_klaar(mid: int, request: Request):
     require_admin(request)
     lijst = load_json(MELD_F, [])
     for x in lijst if isinstance(lijst, list) else []:
         if isinstance(x, dict) and x.get("id") == mid:
             x["status"] = "klaar" if x.get("status") != "klaar" else "open"
             save_json(MELD_F, lijst)
+            if GH_TOKEN and x.get("issue"):
+                try:
+                    await gh_api("PATCH", f"/issues/{x['issue']}", {"state": "closed" if x["status"] == "klaar" else "open"})
+                except Exception as e:  # noqa: BLE001
+                    print("GitHub-issue bijwerken mislukt:", e)
             return x
     raise HTTPException(404)
 

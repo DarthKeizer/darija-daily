@@ -83,6 +83,9 @@ Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit
   Bij soort `audio` wordt het Habibi-bestand meteen verwijderd (nachtrun maakt het opnieuw, tot dan Mouna); echte opnames blijven.
 - De beheerder ziet de lijst op `voortgang.html`: ▶ luisteren, "✓ Klopt nu" (afvinken), "✗ Nog fout" (bij de stem: opnieuw laten maken), "Kopieer open meldingen". Halil plakt die bij Claude:
   pak alleen die meldingen aan en controleer niet de hele cursus opnieuw.
+- Met `GITHUB_TOKEN` in `/opt/darija/.env` wordt elke melding ook een GitHub-issue (label `melding`, zonder naam van de
+  melder: de repo is openbaar). Afvinken op `voortgang.html` sluit het issue. Lees bij onderhoud de open issues met
+  label `melding`, los alleen die op en verwijs met `fixes #N`.
 
 ## Stem: Habibi eerst, Mouna als reserve (sinds 13 dec 2026)
 

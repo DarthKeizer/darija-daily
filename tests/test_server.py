@@ -242,6 +242,25 @@ class ServerSafetyTests(unittest.TestCase):
         self.assertEqual(a.post("/api/meldingen/1/klaar").json()["status"], "klaar")
         self.assertEqual(a.get("/api/meldingen").json()[0]["status"], "klaar")
 
+    def test_melding_becomes_github_issue_without_name(self):
+        from unittest import mock
+        self.make_users(halil=True)
+        c = self.login("halil")
+        self.server.MELD_F.unlink(missing_ok=True)
+        calls = []
+
+        async def fake(method, path, body):
+            calls.append((method, path, body))
+            return {"number": 42}
+        with mock.patch.object(self.server, "GH_TOKEN", "t"), mock.patch.object(self.server, "gh_api", fake):
+            c.post("/api/melding", json={"soort": "vertaling", "key": "greet|bslama", "lat": "bslama", "nl": "Doei", "uitleg": "klopt niet"})
+            self.assertEqual(calls[0][0:2], ("POST", "/issues"))
+            self.assertIn("greet|bslama", calls[0][2]["body"])
+            self.assertNotIn("halil", calls[0][2]["body"])
+            self.assertEqual(c.get("/api/meldingen").json()[0]["issue"], 42)
+            c.post("/api/meldingen/1/klaar")
+            self.assertEqual(calls[1], ("PATCH", "/issues/42", {"state": "closed"}))
+
     def test_tts_token_not_in_web_files(self):
         import re
         web = ROOT / "app" / "web"
