@@ -79,15 +79,17 @@ async function speelUit(app, { eerstFout = false } = {}) {
   throw new Error("gesprek eindigde niet");
 }
 
-test("Reageren: acht beurten, fout geeft uitleg, XP erbij", async () => {
+test("Reageren: acht beurten, fout geeft uitleg, XP klopt", async () => {
   const app = await openApp(makeServer(), { user: "halil" });
   toTalk(app);
   click(doc(app).getElementById("rg"));
   assert.match(doc(app).getElementById("view").textContent, /Wat zeg je terug\?/);
   const xp0 = app.state().xp;
   await speelUit(app);
-  assert.match(doc(app).getElementById("view").textContent, /van de 8 antwoorden/);
-  assert.ok(app.state().xp > xp0);
+  const eind = doc(app).getElementById("view").textContent;
+  assert.match(eind, /van de 8 antwoorden/);
+  // XP hangt af van hoeveel in één keer goed waren (de test tikt in willekeurige volgorde)
+  assert.equal(app.state().xp, xp0 + Number(eind.match(/\+(\d+) XP/)[1]));
   assert.deepEqual(app.errors.map(e => e.message), []);
   app.close();
 });
