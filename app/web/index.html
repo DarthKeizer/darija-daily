@@ -131,9 +131,6 @@ h3.lvl::before{content:"";width:18px;height:18px;flex:none;background:var(--c,va
 .pic.qp{width:96px;height:96px;font-size:72px;margin:4px auto 0;display:flex;animation:pop .35s ease-out}
 .pic.lh{width:72px;height:72px;font-size:54px;float:right;margin:0 0 6px 10px}
 .pic.fbp{width:30px;height:30px;font-size:24px;margin-inline-end:6px}
-.picopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.picopts .opt{display:flex;align-items:center;justify-content:center;min-height:110px}
-.picopts .pic{width:80px;height:80px;font-size:60px}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 .fb.good{color:var(--ok)}.fb.badc{color:var(--bad)}
 .fb.good,.fb.badc{border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;animation:fbin .35s cubic-bezier(.2,1.4,.5,1)}
@@ -453,7 +450,7 @@ const show=()=>{if(i>=qs.length)return finish();const q=qs[i],it=q.it;
 let body="";
 if(q.type==="read")body=`<div class="prompt">Wat betekent dit?</div><div class="big">${esc(it.lat)}</div><div class="ar bigar">${esc(it.ar)}</div>`;
 else if(q.type==="say")body=`<div class="prompt">Hoe zeg je dit in het Darija?</div>${picH(it,"qp")}<div class="big">${esc(it.en)}</div>`;
-else if(q.type==="pic")body=`<div class="prompt">Welk plaatje hoort erbij?</div><div class="big">${esc(it.lat)}</div><div class="ar bigar">${esc(it.ar)}</div><div class="opts picopts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}" aria-label="${esc(o.en)}">${picH(o)}</button>`).join("")}</div>`;
+else if(q.type==="pic")body=`<div class="prompt">Wat betekent dit?</div><div class="big">${esc(it.lat)}</div><div class="ar bigar">${esc(it.ar)}</div><div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${picH(o,"sm")}${esc(o.en)}</button>`).join("")}</div>`;
 else if(q.type==="listen")body=`<div class="prompt">Luister. Wat hoorde je?</div><button class="listen" id="ls" aria-label="Nog eens afspelen">🔊</button>`;
 else if(q.type==="build")body=`<div class="prompt">${q.ctxw?"Woord in een zin · "+esc(q.ctxw):q.extra?"Herhaling · maak de zin":"Maak de zin in het Darija"}</div>${picH(it,"qp")}<div class="big">${esc(it.en)}</div><div class="ans" id="an"></div><div class="tiles" id="tl">${q.tiles.map((w,k)=>`<button data-t="${k}">${esc(w)}</button>`).join("")}</div><div class="opts"><button class="go" id="ck">Controleer</button></div>`;
 else body=`<div class="prompt">Typ het in het Darija (Latijnse letters)</div>${picH(it,"qp")}<div class="big">${esc(it.en)}</div><form id="tf"><input class="inp" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="bijv. 3afak"><p class="note">Hoofdletters en spaties tellen niet mee. De cijfers 3, 7 en 9 zijn echte klanken.</p><div class="opts"><button class="go">Controleer</button></div></form>`;

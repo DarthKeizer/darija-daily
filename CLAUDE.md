@@ -104,7 +104,7 @@ staat in `/var/lib/darija/tts_status.json` en op `voortgang.html` voor de beheer
 - Een les-ronde: 8 nieuwe items, elk twee keer (herkennen of plaatje kiezen, later produceren), plus 3-4 oude
   items (zwakste eerst, `weakOld`) ertussen. Fout gemaakte items komen één keer terug, minstens 5 vragen later en
   nooit naast een vraag over hetzelfde woord (`gapAt`). Foute antwoordopties komen deels uit eerder geleerde lessen.
-- Oefentypes: read, pic, listen (horen, Darija kiezen, met tekst), say, build. Halil wil alleen klikvragen: `type` (zelf typen) wordt sinds december 2026 NIET meer gevraagd. Het type `hear` (alleen
+- Oefentypes: read, pic (sinds 14 dec 2026 geen plaatjes kiezen meer: antwoorden zijn tekst met het plaatje ernaast, Halils keuze), listen (horen, Darija kiezen, met tekst), say, build. Halil wil alleen klikvragen: `type` (zelf typen) wordt sinds december 2026 NIET meer gevraagd. Het type `hear` (alleen
   horen, zonder tekst) is uit de code gehaald en wordt NIET gebruikt: Halils Marokkaanse vrouw hoorde dat de
   computerstem vaak verkeerd uitspreekt, dus geen oefeningen die alleen op de stem leunen.
 - Na elk antwoord komt onderin een balk met de mascotte (ooievaar met fez) en een knop Doorgaan/Begrepen; de les gaat niet meer vanzelf verder. Level (uit totale XP) en dagdoel (50 XP, alleen lokaal in `darija-daily-v1-dag`) zijn afgeleid en veranderen het opslagformaat niet.
