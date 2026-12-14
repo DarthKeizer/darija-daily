@@ -16,7 +16,7 @@ if ! command -v node >/dev/null 2>&1; then
   exit 0
 fi
 
-bash -n install.sh update.sh tests/check.sh
+bash -n install.sh update.sh tests/check.sh tools/backup.sh
 "$PYTHON" -m unittest discover -s tests -p "test_*.py"
 node tests/check_course.js
 for file in app/web/course*.js; do
