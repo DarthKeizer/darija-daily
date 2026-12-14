@@ -616,8 +616,11 @@ async def melding_naar_github(m: dict) -> None:
         regels.append(f"**Toelichting:** {m['uitleg']}")
     regels.append(f"\n_Melding #{m['id']} uit de app ({m['t']})._")
     try:
-        r = await gh_api("POST", "/issues", {"title": f"Melding: {m['soort']} · {m['lat'] or m['key']}"[:120],
-                                            "body": "\n".join(regels), "labels": ["melding", m["soort"]]})
+        issue = {"title": f"Melding: {m['soort']} · {m['lat'] or m['key']}"[:120], "body": "\n".join(regels)}
+        try:
+            r = await gh_api("POST", "/issues", {**issue, "labels": ["melding", m["soort"]]})
+        except httpx.HTTPStatusError:
+            r = await gh_api("POST", "/issues", issue)  # labels mogen niet met deze sleutel: zonder
         lijst = load_json(MELD_F, [])
         for x in lijst if isinstance(lijst, list) else []:
             if isinstance(x, dict) and x.get("id") == m["id"]:
@@ -627,6 +630,20 @@ async def melding_naar_github(m: dict) -> None:
         print("GitHub-issue maken mislukt:", e)
 MELD_SOORTEN = {"audio", "vertaling", "spelling", "plaatje", "opties", "anders"}
 MELD_VELDEN = ("key", "ar", "lat", "nl", "vraag", "opties")
+
+
+def audio_weg(ar: str) -> str:
+    """Foute audio van een zin weghalen: Habibi opnieuw laten maken, een foute echte opname wegzetten (.fout)."""
+    text = ar.replace("…", "").strip()
+    if text and echt_file(text).exists():
+        # doda_echt zet een .fout-opname niet terug; daarna speelt Habibi of Mouna
+        ef = echt_file(text)
+        ef.replace(ef.with_suffix(".mp3.fout"))
+        return "echte opname weggezet"
+    if text and habibi_file(text).exists():
+        habibi_file(text).unlink(missing_ok=True)
+        return "opnieuw"
+    return "geen habibi-bestand"
 
 
 @app.post("/api/melding")
@@ -644,14 +661,7 @@ async def melding(request: Request):
     m.update(soort=body["soort"], uitleg=str(body.get("uitleg") or "")[:500].strip(),
              wie=current_user(request) or "-", t=time.strftime("%Y-%m-%d %H:%M"), status="open")
     if m["soort"] == "audio":
-        text = m["ar"].replace("…", "").strip()
-        if text and echt_file(text).exists():
-            m["audio"] = "echte opname"
-        elif text and habibi_file(text).exists():
-            habibi_file(text).unlink(missing_ok=True)
-            m["audio"] = "opnieuw"
-        else:
-            m["audio"] = "geen habibi-bestand"
+        m["audio"] = audio_weg(m["ar"])
     lijst = load_json(MELD_F, [])
     if not isinstance(lijst, list):
         lijst = []
@@ -670,6 +680,27 @@ def meldingen(request: Request):
     require_admin(request)
     lijst = load_json(MELD_F, [])
     return lijst if isinstance(lijst, list) else []
+
+
+@app.post("/api/meldingen/{mid}/nogfout")
+async def melding_nog_fout(mid: int, request: Request):
+    """Na controle nog fout: dezelfde melding blijft open (geen dubbele), bij de stem opnieuw weghalen."""
+    require_admin(request)
+    lijst = load_json(MELD_F, [])
+    for x in lijst if isinstance(lijst, list) else []:
+        if isinstance(x, dict) and x.get("id") == mid:
+            x["status"] = "open"
+            x["nogfout"] = x.get("nogfout", 0) + 1
+            if x.get("soort") == "audio":
+                x["audio"] = audio_weg(x.get("ar", ""))
+            save_json(MELD_F, lijst)
+            if GH_TOKEN and x.get("issue"):
+                try:
+                    await gh_api("PATCH", f"/issues/{x['issue']}", {"state": "open"})
+                except Exception as e:  # noqa: BLE001
+                    print("GitHub-issue bijwerken mislukt:", e)
+            return x
+    raise HTTPException(404)
 
 
 @app.post("/api/meldingen/{mid}/klaar")

@@ -108,6 +108,8 @@ def main():
                     sf.write(tmp.name, data, sr)
                     for t in want[n]:
                         mp3 = OUT / f"{hashlib.sha1(t.encode()).hexdigest()}.mp3"
+                        if mp3.with_suffix(".mp3.fout").exists():
+                            continue  # in de app als fout gemeld: niet opnieuw neerzetten
                         r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp.name, "-af",
                                             "highpass=f=70,loudnorm=I=-18:TP=-1.5:LRA=11,apad=pad_dur=0.3",
                                             "-ac", "1", "-c:a", "libmp3lame", "-q:a", "4", str(mp3)])

@@ -229,7 +229,9 @@ class ServerSafetyTests(unittest.TestCase):
         self.assertFalse(hf.exists())
         self.server.echt_file("لا").write_bytes(b"x")
         self.server.habibi_file("لا").write_bytes(b"x")
-        self.assertEqual(c.post("/api/melding", json={"soort": "audio", "ar": "لا"}).json()["audio"], "echte opname")
+        self.assertEqual(c.post("/api/melding", json={"soort": "audio", "ar": "لا"}).json()["audio"], "echte opname weggezet")
+        self.assertFalse(self.server.echt_file("لا").exists())
+        self.assertTrue(self.server.echt_file("لا").with_suffix(".mp3.fout").exists())
         self.assertTrue(self.server.habibi_file("لا").exists())
         self.assertEqual(c.post("/api/melding", json={"soort": "vertaling", "key": "greet|bslama", "nl": "Doei"}).json()["id"], 3)
         self.assertEqual(c.post("/api/melding", json={"soort": "hack"}).status_code, 400)
@@ -241,6 +243,12 @@ class ServerSafetyTests(unittest.TestCase):
         self.assertEqual(lijst[0]["wie"], "thomas")
         self.assertEqual(a.post("/api/meldingen/1/klaar").json()["status"], "klaar")
         self.assertEqual(a.get("/api/meldingen").json()[0]["status"], "klaar")
+        hf.write_bytes(b"x")
+        x = a.post("/api/meldingen/1/nogfout").json()
+        self.assertEqual((x["status"], x["nogfout"], x["audio"]), ("open", 1, "opnieuw"))
+        self.assertFalse(hf.exists())
+        self.assertEqual(len(a.get("/api/meldingen").json()), 3)
+        self.assertEqual(c.post("/api/meldingen/1/nogfout").status_code, 403)
 
     def test_melding_becomes_github_issue_without_name(self):
         from unittest import mock
