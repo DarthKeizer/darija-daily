@@ -106,6 +106,15 @@ def main():
     STATUS.write_text(json.dumps({"klaar": len(todo_all) - left, "totaal": len(todo_all),
                                   "laatste_run": time.strftime("%Y-%m-%d %H:%M")}), encoding="utf-8")
     print(f"Klaar voor nu: {done} gemaakt, nog {left} over.")
+    # eenmalige "nu alles maken"-override weer weg zodra alles klaar is; daarna weer alleen 's nachts max 5 uur
+    nu = pathlib.Path("/etc/systemd/system/darija-habibi.service.d/nu.conf")
+    if left == 0 and nu.exists():
+        try:
+            nu.unlink()
+            subprocess.run(["systemctl", "daemon-reload"], check=False)
+            print("Alles klaar: tijdgrens terug naar 5 uur per nacht.")
+        except OSError as e:
+            print("Kon nu.conf niet weghalen:", e)
 
 
 if __name__ == "__main__":
