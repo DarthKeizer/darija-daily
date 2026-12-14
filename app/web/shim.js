@@ -27,7 +27,18 @@ window.PREFER_TTS = true;
     if (m.name) {
       const o = document.createElement("a");
       o.href = "#"; o.textContent = "Uitloggen"; o.style.cssText = "color:#e0663f;font-weight:700;margin-inline-start:12px";
-      o.onclick = e => { e.preventDefault(); fetch("api/logout", { method: "POST" }).then(() => location.href = "login.html"); };
+      let force = false;
+      o.onclick = async e => {
+        e.preventDefault();
+        if (window.darijaLogout) {
+          // cursuspagina: eerst opslaan, dan lokale voortgang van dit apparaat wissen
+          if (!(await window.darijaLogout(force))) { force = true; return; }
+        } else {
+          try { for (const k of ["", "-dag", "-reserve", "-eigenaar"]) localStorage.removeItem("darija-daily-v1" + k); } catch (x) {}
+        }
+        await fetch("api/logout", { method: "POST" }).catch(() => {});
+        location.href = "login.html";
+      };
       p.append(" · ", o);
     }
     w.appendChild(p);

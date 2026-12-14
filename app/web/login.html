@@ -34,7 +34,21 @@ document.getElementById("f").onsubmit = async e => {
   err.textContent = "";
   const r = await fetch("api/login", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name: document.getElementById("n").value.trim().toLowerCase(), password: document.getElementById("p").value }) });
-  if (r.ok) location.href = "./";
+  if (r.ok) {
+    // Gedeeld apparaat: lokale voortgang van een ander account hier niet laten staan.
+    try {
+      const K = "darija-daily-v1";
+      const name = document.getElementById("n").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40) || "default";
+      const own = localStorage.getItem(K + "-eigenaar"), cur = localStorage.getItem(K);
+      if (own !== name) {
+        localStorage.removeItem(K + "-reserve");
+        // apparaat van vóór deze regel: lokale voortgang als reserve bewaren, niet in een account mengen
+        if (own === null && cur) localStorage.setItem(K + "-reserve", JSON.stringify({ datum: new Date().toISOString(), voortgang: JSON.parse(cur) }));
+        for (const k of [K, K + "-dag", K + "-eigenaar"]) localStorage.removeItem(k);
+      }
+    } catch (x) {}
+    location.href = "./";
+  }
   else err.textContent = "Naam of wachtwoord klopt niet.";
 };
 </script>

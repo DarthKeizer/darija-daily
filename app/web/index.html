@@ -360,7 +360,12 @@ const push=async(ok="Opgeslagen in je account",bad="Opslaan in je account lukte 
 for(let i=0;i<3;i++){try{await DOC.set(JSON.parse(JSON.stringify(S)));note(ok);return true}catch(e){if(!e||e.code!=="conflict")break;
 try{const snap=await DOC.get();if(snap.exists){S=merge(S,JSON.parse(JSON.stringify(snap.data())));fix();try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}stats()}}catch(x){break}}}
 note(bad);return false};
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}stats();if(DOC){clearTimeout(wt);wt=setTimeout(()=>{wt=null;push()},700)}};
+let OUT=false;
+/* Uitloggen: eerst de laatste voortgang opslaan, dan de lokale kopie (en dagdoel) van dit apparaat wissen.
+   Lukt opslaan niet, dan pas bij de tweede klik (force) toch uitloggen. */
+window.darijaLogout=async force=>{const ok=DOC?await push():false;if(!ok&&!force){note("Je laatste voortgang is nog niet opgeslagen in je account. Klik nog een keer op Uitloggen om toch uit te loggen.");return false}
+OUT=true;clearTimeout(wt);DOC=null;try{for(const k of[K,GK,K+"-reserve",K+"-eigenaar"])localStorage.removeItem(k)}catch(e){}return true};
+const save=()=>{if(OUT)return;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}stats();if(DOC){clearTimeout(wt);wt=setTimeout(()=>{wt=null;push()},700)}};
 /* Samenvoegen van twee versies van de voortgang (dit apparaat en de server).
    - Verschillende r (wissen of terugzetten): de nieuwste kant wint helemaal, zodat een ander apparaat oude
      voortgang niet terugzet. De verliezende kant blijft op dit apparaat bewaard als reserve (K+"-reserve").
@@ -374,6 +379,11 @@ window.__darijaTest={merge,push,state:()=>S,edit:f=>{f(S);save()}};
 async function sync(){try{const[db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user){note("Voortgang wordt alleen op dit apparaat bewaard");return}const id=await user.id();if(!id){note("Voortgang wordt alleen op dit apparaat bewaard");return}const d=db.doc("data/users/"+id+"/progress");
 const snap=await Promise.race([d.get(),new Promise((_,j)=>setTimeout(()=>j("timeout"),10000))]);
 if(snap.metadata&&snap.metadata.fromCache&&!snap.exists){note("Je account was niet bereikbaar; bewaard op dit apparaat");return}
+/* Lokale voortgang hoort bij één account. Is die van iemand anders (gedeeld apparaat) of van onbekende eigenaar
+   (apparaat van voor deze regel), dan niet samenvoegen: de serverversie geldt. Onbekende eigenaar: lokaal
+   bewaard als reserve, zodat niets wat nog niet was opgeslagen verloren gaat. */
+const OWN=K+"-eigenaar";let own=null;try{own=localStorage.getItem(OWN)}catch(e){}
+if(own!==id){const had=Object.keys(S.srs||{}).length||S.xp||(S.mine||[]).length;try{if(own!==null)localStorage.removeItem(K+"-reserve");localStorage.removeItem(GK)}catch(e){}if(own===null&&had)keepReserve(S);S={xp:0,days:[],done:{},srs:{},placed:false,mine:[]};try{localStorage.setItem(OWN,id)}catch(e){}}
 DOC=d;const local=JSON.parse(JSON.stringify(S));if(snap.exists){S=merge(local,JSON.parse(JSON.stringify(snap.data())));fix()}
 try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
 if(!snap.exists||JSON.stringify(S)!==JSON.stringify(snap.data()))save();else note("Opgeslagen in je account");stats();if(cur)cur()}catch(e){note("Je account was niet bereikbaar; bewaard op dit apparaat")}}
