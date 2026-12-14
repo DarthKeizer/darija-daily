@@ -269,6 +269,9 @@ async def session_auth(request: Request, call_next):
     # De gewone /api/tts-route blijft altijd onder account-authenticatie vallen.
     # Het audio-script (pregenerate.py) en de healthcheck gebruiken dezelfde servertoken.
     internal_tts_check = request.url.path in ("/api/tts", "/api/tts-check") and valid_tts_check_token(request)
+    # Via Tailscale Funnel (internet) nooit een open app: zonder accounts alles weigeren.
+    if request.headers.get("tailscale-funnel-request") and not users():
+        return Response("Maak eerst een account (darija-users add NAAM).", status_code=403)
     if users() and request.url.path not in PUBLIC and not internal_tts_check and not current_user(request):
         if request.url.path.startswith("/api/"):
             return JSONResponse({"detail": "niet ingelogd"}, status_code=401)

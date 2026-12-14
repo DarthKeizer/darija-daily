@@ -62,6 +62,8 @@ Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit
 - `users.json` en `sessions.json` in `/var/lib/darija`; wachtwoorden met scrypt.
 - `darija-users add|passwd|admin|del|list` op de server; beheerders kunnen dat ook op `voortgang.html`.
 - Zonder accounts is de app open (profiel via `?profiel=`); zodra er één account is, moet iedereen inloggen.
+- Delen buiten huis: Tailscale Funnel (`tailscale funnel --bg 8095` → https://debian-server.taila17b6.ts.net/), geen
+  port forward. Verkeer met header `Tailscale-Funnel-Request` wordt geweigerd als er geen accounts zijn.
 
 ## Stem: Habibi eerst, Mouna als reserve (sinds 13 dec 2026)
 
