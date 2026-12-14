@@ -152,9 +152,13 @@ def config():
 USERS_F = DATA / "users.json"
 SESS_F = DATA / "sessions.json"
 COOKIE = "darija_session"
+# Mislukte inlogpogingen per sleutel: (aantal, begin van het venster). Alleen in het geheugen.
 LOGIN_FAILURES: dict[str, tuple[int, float]] = {}
 LOGIN_WINDOW = 10 * 60
-LOGIN_MAX_FAILURES = 5
+LOGIN_MAX_FAILURES = 5  # zelfde apparaat (IP) en dezelfde naam
+LOGIN_LIMITS = {"pair": LOGIN_MAX_FAILURES, "ip": 20, "user": 30}  # per 10 minuten
+LOGIN_MAX_KEYS = 10_000  # begrenst het geheugen bij veel verschillende namen of IP's
+MIN_PW = 6  # Halil wil bewust geen strengere regels (14 december 2026)
 
 
 def load_json(f: pathlib.Path, default):
@@ -172,28 +176,39 @@ def load_sessions() -> dict:
     return value if isinstance(value, dict) else {}
 
 
+def _now() -> float:
+    return time.monotonic()
+
+
+def login_keys(request: Request, name: str) -> dict[str, str]:
+    ip = request.client.host if request.client else "unknown"
+    return {"pair": f"pair|{ip}|{name}", "ip": f"ip|{ip}", "user": f"user|{name}"}
+
+
+def prune_login_failures(now: float) -> None:
+    for k in [k for k, (_, start) in LOGIN_FAILURES.items() if now - start >= LOGIN_WINDOW]:
+        del LOGIN_FAILURES[k]
+    if len(LOGIN_FAILURES) > LOGIN_MAX_KEYS:  # oudste eerst weg
+        for k, _ in sorted(LOGIN_FAILURES.items(), key=lambda kv: kv[1][1])[: len(LOGIN_FAILURES) - LOGIN_MAX_KEYS]:
+            del LOGIN_FAILURES[k]
+
+
 def login_limited(request: Request, name: str) -> bool:
-    key = f"{request.client.host if request.client else 'unknown'}|{name}"
-    now = time.monotonic()
-    count, until = LOGIN_FAILURES.get(key, (0, 0))
-    if until and now < until:
-        return True
-    if until and now >= until:
-        LOGIN_FAILURES.pop(key, None)
+    now = _now()
+    prune_login_failures(now)
+    for kind, key in login_keys(request, name).items():
+        count, _ = LOGIN_FAILURES.get(key, (0, now))
+        if count >= LOGIN_LIMITS[kind]:
+            return True
     return False
 
 
 def record_login_failure(request: Request, name: str) -> None:
-    key = f"{request.client.host if request.client else 'unknown'}|{name}"
-    now = time.monotonic()
-    count, until = LOGIN_FAILURES.get(key, (0, 0))
-    if until and now >= until:
-        count = 0
-        until = 0
-    count += 1
-    if count >= LOGIN_MAX_FAILURES:
-        until = now + LOGIN_WINDOW
-    LOGIN_FAILURES[key] = (count, until)
+    now = _now()
+    for key in login_keys(request, name).values():
+        count, start = LOGIN_FAILURES.get(key, (0, now))
+        LOGIN_FAILURES[key] = (count + 1, start)
+    prune_login_failures(now)
 
 
 def save_json(f: pathlib.Path, obj) -> None:
@@ -207,6 +222,9 @@ def hash_pw(pw: str) -> str:
     salt = secrets.token_bytes(16)
     h = hashlib.scrypt(pw.encode(), salt=salt, n=2**14, r=8, p=1)
     return salt.hex() + "$" + h.hex()
+
+
+DUMMY_HASH = "00" * 16 + "$" + "00" * 64
 
 
 def check_pw(pw: str, stored: str) -> bool:
@@ -286,11 +304,13 @@ async def login(request: Request):
     if login_limited(request, name):
         raise HTTPException(429, "Te veel mislukte pogingen")
     u = users().get(name)
-    if not u or not check_pw(str(b.get("password", "")), u["pw"]):
+    # Ook bij een onbekende naam een wachtwoord-hash uitrekenen: zelfde responstijd.
+    ok = check_pw(str(b.get("password", "")), u["pw"] if u else DUMMY_HASH)
+    if not u or not ok:
         record_login_failure(request, name)
         await asyncio.sleep(1.5)
         raise HTTPException(401, "Naam of wachtwoord klopt niet")
-    LOGIN_FAILURES.pop(f"{request.client.host if request.client else 'unknown'}|{name}", None)
+    LOGIN_FAILURES.pop(login_keys(request, name)["pair"], None)
     tok = secrets.token_urlsafe(32)
     sess = load_sessions()
     now = int(time.time())
@@ -298,7 +318,9 @@ async def login(request: Request):
     sess[tok] = {"user": name, "t": now}
     save_json(SESS_F, sess)
     r = JSONResponse({"ok": True})
-    r.set_cookie(COOKIE, tok, max_age=SESSION_TTL, httponly=True, samesite="lax", secure=request.url.scheme == "https")
+    # Via Funnel is de verbinding https, maar tailscaled praat met ons over http.
+    secure = request.url.scheme == "https" or bool(request.headers.get("tailscale-funnel-request"))
+    r.set_cookie(COOKIE, tok, max_age=SESSION_TTL, httponly=True, samesite="lax", secure=secure)
     return r
 
 
@@ -330,8 +352,8 @@ async def change_own_password(request: Request):
     if not check_pw(str(b.get("old", "")), us[name]["pw"]):
         raise HTTPException(400, "Huidig wachtwoord klopt niet")
     new = str(b.get("new", ""))
-    if len(new) < 6:
-        raise HTTPException(400, "Kies minstens 6 tekens")
+    if len(new) < MIN_PW:
+        raise HTTPException(400, f"Kies minstens {MIN_PW} tekens")
     us[name]["pw"] = hash_pw(new)
     save_json(USERS_F, us)
     # Trek alle bestaande sessies in, ook die van andere apparaten.
@@ -340,6 +362,23 @@ async def change_own_password(request: Request):
     response = JSONResponse({"ok": True, "reauthenticate": True})
     response.delete_cookie(COOKIE)
     return response
+
+
+def revoke_sessions(name: str) -> None:
+    """Trek alle sessies van deze gebruiker in (ook als later iemand met dezelfde naam komt)."""
+    sess = load_sessions()
+    keep = {k: v for k, v in sess.items() if isinstance(v, dict) and v.get("user") != name}
+    if keep != sess:
+        save_json(SESS_F, keep)
+
+
+def delete_blocked(us: dict, name: str) -> str:
+    """Zonder accounts is de app open; zonder beheerder kan niemand accounts beheren."""
+    if len(us) <= 1:
+        return "Het laatste account kan niet weg: dan is de app voor iedereen open"
+    if us.get(name, {}).get("admin") and sum(1 for u in us.values() if u.get("admin")) <= 1:
+        return "De laatste beheerder kan niet weg"
+    return ""
 
 
 def require_admin(request: Request) -> str:
@@ -361,8 +400,8 @@ async def add_user(request: Request):
     b = await request.json()
     name = safe(str(b.get("name", "")))
     pw = str(b.get("password", ""))
-    if name == "default" or len(pw) < 6:
-        raise HTTPException(400, "Geef een naam en een wachtwoord van minstens 6 tekens")
+    if name == "default" or len(pw) < MIN_PW:
+        raise HTTPException(400, f"Geef een naam en een wachtwoord van minstens {MIN_PW} tekens")
     us = users()
     if name in us:
         raise HTTPException(400, "Die naam bestaat al")
@@ -377,12 +416,11 @@ async def reset_password(name: str, request: Request):
     b = await request.json()
     pw = str(b.get("password", ""))
     us = users()
-    if name not in us or len(pw) < 6:
-        raise HTTPException(400, "Onbekende gebruiker of te kort wachtwoord")
+    if name not in us or len(pw) < MIN_PW:
+        raise HTTPException(400, f"Onbekende gebruiker of te kort wachtwoord (minstens {MIN_PW} tekens)")
     us[name]["pw"] = hash_pw(pw)
     save_json(USERS_F, us)
-    sess = {k: v for k, v in load_sessions().items() if v.get("user") != name}
-    save_json(SESS_F, sess)
+    revoke_sessions(name)
     return {"ok": True}
 
 
@@ -392,8 +430,12 @@ def delete_user(name: str, request: Request):
     us = users()
     if name == me_ or name not in us:
         raise HTTPException(400, "Kan deze gebruiker niet verwijderen")
+    reason = delete_blocked(us, name)
+    if reason:
+        raise HTTPException(400, reason)
     del us[name]
     save_json(USERS_F, us)
+    revoke_sessions(name)
     return {"ok": True}
 
 
@@ -409,10 +451,18 @@ def progress_owner(request: Request, user: str, write: bool) -> str:
     raise HTTPException(403)
 
 
+def progress_etag(f: pathlib.Path) -> str:
+    """Versie van een voortgangsbestand: hash van de inhoud. "0" = er is nog geen bestand."""
+    if not f.exists():
+        return '"0"'
+    return '"' + hashlib.sha256(f.read_bytes()).hexdigest()[:32] + '"'
+
+
 @app.get("/api/progress/{user}")
 def get_progress(user: str, request: Request):
     f = PROG / f"{progress_owner(request, user, False)}.json"
-    return JSONResponse(json.loads(f.read_text()) if f.exists() else None)
+    body = json.loads(f.read_text()) if f.exists() else None
+    return JSONResponse(body, headers={"ETag": progress_etag(f), "Cache-Control": "no-store"})
 
 
 @app.put("/api/progress/{user}")
@@ -427,11 +477,20 @@ async def put_progress(user: str, request: Request):
     if not isinstance(value, dict):
         raise HTTPException(400, "Voortgang moet een JSON-object zijn")
     f = PROG / f"{progress_owner(request, user, True)}.json"
+    # Versiecontrole: alleen opslaan als de app de laatste versie kende. Anders zou een ander
+    # apparaat (of een oud tabblad) stilzwijgend nieuwere voortgang overschrijven.
+    want = request.headers.get("if-match")
+    have = progress_etag(f)
+    if want is None and f.exists():
+        raise HTTPException(428, "Versie ontbreekt (If-Match); herlaad de app")
+    if want is not None and want != have:
+        return JSONResponse({"detail": "Voortgang is intussen op een ander apparaat gewijzigd"}, status_code=409,
+                            headers={"ETag": have})
     tmp = f.with_suffix(".tmp")
     tmp.write_bytes(body)
     os.chmod(tmp, 0o600)
     tmp.replace(f)
-    return {"ok": True}
+    return JSONResponse({"ok": True}, headers={"ETag": progress_etag(f)})
 
 
 @app.get("/api/progress-all")

@@ -22,10 +22,10 @@ else
 fi
 echo "== Back-up maken"
 # wekelijkse back-up van accounts en voortgang (zonder audio), de laatste 8 bewaren
-B=/var/lib/darija/backups
-mkdir -p "$B" && chmod 700 "$B"
-tar -czf "$B/darija-$(date +%F).tar.gz" -C /var/lib/darija --exclude=./audio --exclude=./backups . 2>/dev/null || true
-ls -1t "$B"/darija-*.tar.gz 2>/dev/null | tail -n +9 | xargs -r rm -f
+# tools/backup.sh controleert het archief vóór het opruimen; een fout wordt getoond en
+# laat de update aan het eind als mislukt eindigen (de stemtest draait gewoon door).
+BACKUP_OK=1
+./tools/backup.sh /var/lib/darija /var/lib/darija/backups || { BACKUP_OK=0; echo "BACK-UP MISLUKT (zie melding hierboven)" >&2; }
 echo "== Stem testen"
 # wekelijks testen of de stem nog werkt (resultaat staat op de Voortgang-pagina)
 sleep 5
@@ -34,5 +34,9 @@ if [ -n "$TOKEN" ]; then
   curl --fail --silent --show-error -X POST -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8095/api/tts-check && echo || echo "TTS-controle mislukt" >&2
 else
   echo "TTS-checktoken ontbreekt in /opt/darija/.env; controle overgeslagen" >&2
+fi
+if [ "$BACKUP_OK" != 1 ]; then
+  echo "== Klaar, maar de back-up is mislukt" >&2
+  exit 1
 fi
 echo "== Alles klaar"

@@ -21,9 +21,29 @@ USERS_F = DATA / "users.json"
 SESS_F = DATA / "sessions.json"
 
 
-def load(f):
+class Kapot(Exception):
+    pass
+
+
+def load_users():
+    """Ontbrekend bestand = nog geen accounts. Een bestaand maar onleesbaar of ongeldig
+    bestand nooit als leeg behandelen: dan zou een nieuw account alle andere overschrijven."""
+    if not USERS_F.exists():
+        return {}
     try:
-        return json.loads(f.read_text())
+        data = json.loads(USERS_F.read_text())
+    except (OSError, ValueError) as exc:
+        raise Kapot(f"Kan {USERS_F} niet lezen ({exc}).") from exc
+    if not isinstance(data, dict):
+        raise Kapot(f"{USERS_F} heeft een ongeldig formaat.")
+    return data
+
+
+def load_sessions():
+    # Sessies mogen bij een fout wel leeg: dan moet iedereen alleen opnieuw inloggen.
+    try:
+        data = json.loads(SESS_F.read_text())
+        return data if isinstance(data, dict) else {}
     except Exception:
         return {}
 
@@ -40,10 +60,13 @@ def hash_pw(pw):
     return salt.hex() + "$" + hashlib.scrypt(pw.encode(), salt=salt, n=2**14, r=8, p=1).hex()
 
 
+MIN_PW = 6  # zelfde als de server
+
+
 def ask_pw():
     while True:
-        a = getpass.getpass("Wachtwoord (min. 6 tekens): ")
-        if len(a) < 6:
+        a = getpass.getpass(f"Wachtwoord (min. {MIN_PW} tekens): ")
+        if len(a) < MIN_PW:
             print("Te kort.")
             continue
         if getpass.getpass("Nog een keer: ") != a:
@@ -57,7 +80,12 @@ def main(argv):
         print(__doc__)
         return 1
     cmd = argv[0]
-    us = load(USERS_F)
+    try:
+        us = load_users()
+    except Kapot as exc:
+        print(f"{exc} Er is niets veranderd. Zet eerst een back-up terug "
+              "(zie LEESMIJ, Back-up) of herstel het bestand met de hand.", file=sys.stderr)
+        return 2
     if cmd == "list":
         for n, u in sorted(us.items()):
             print(n + ("  (beheerder)" if u.get("admin") else ""))
@@ -85,16 +113,23 @@ def main(argv):
     elif cmd == "passwd":
         us[name]["pw"] = hash_pw(ask_pw())
         save(USERS_F, us)
-        save(SESS_F, {k: v for k, v in load(SESS_F).items() if v.get("user") != name})
+        save(SESS_F, {k: v for k, v in load_sessions().items() if not (isinstance(v, dict) and v.get("user") == name)})
         print("Wachtwoord gewijzigd; oude inlogsessies zijn uitgelogd.")
     elif cmd == "admin":
         us[name]["admin"] = True
         save(USERS_F, us)
         print(f"{name} is nu beheerder.")
     elif cmd == "del":
+        if len(us) <= 1:
+            print("Het laatste account kan niet weg: dan is de app voor iedereen open. Er is niets veranderd.")
+            return 1
+        if us[name].get("admin") and sum(1 for u in us.values() if u.get("admin")) <= 1:
+            print("De laatste beheerder kan niet weg. Maak eerst iemand anders beheerder (admin NAAM).")
+            return 1
         del us[name]
         save(USERS_F, us)
-        print(f"{name} verwijderd (voortgang blijft bewaard).")
+        save(SESS_F, {k: v for k, v in load_sessions().items() if not (isinstance(v, dict) and v.get("user") == name)})
+        print(f"{name} verwijderd en uitgelogd (voortgang blijft bewaard).")
     return 0
 
 

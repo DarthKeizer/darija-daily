@@ -1,0 +1,8 @@
+{
+  "name": "darija-daily-tests",
+  "private": true,
+  "description": "Alleen voor de tests (jsdom); de app zelf heeft geen npm-pakketten nodig.",
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

@@ -62,6 +62,12 @@ Lees vóór verdere onderhoudswijzigingen `docs/CLAUDE-HANDOVER-2026-12.md`. Dit
 - `users.json` en `sessions.json` in `/var/lib/darija`; wachtwoorden met scrypt.
 - `darija-users add|passwd|admin|del|list` op de server; beheerders kunnen dat ook op `voortgang.html`.
 - Zonder accounts is de app open (profiel via `?profiel=`); zodra er één account is, moet iedereen inloggen.
+  Daarom kan het laatste account en de laatste beheerder niet worden verwijderd; verwijderen trekt alle sessies in.
+  `darija-users` weigert te schrijven als `users.json` onleesbaar is. Minimale wachtwoordlengte: 6 tekens (Halils
+  keuze, niet verhogen). Loginlimiet: 5 fouten per IP+naam, 20 per IP, 30 per account per 10 minuten.
+- Back-up: `tools/backup.sh` (vanuit `update.sh`), zonder audio, gecontroleerd vóór het opruimen; alleen lokaal
+  (bewust geaccepteerd risico: geen bescherming tegen schijfuitval).
+- Tests: `npm ci` (alleen jsdom voor de tests) en dan `bash tests/check.sh`.
 - Delen buiten huis: Tailscale Funnel (`tailscale funnel --bg 8095` → https://debian-server.taila17b6.ts.net/), geen
   port forward. Verkeer met header `Tailscale-Funnel-Request` wordt geweigerd als er geen accounts zijn.
 
@@ -98,6 +104,14 @@ staat in `/var/lib/darija/tts_status.json` en op `voortgang.html` voor de beheer
   horen, zonder tekst) bestaat in de code maar wordt NIET gebruikt: Halils Marokkaanse vrouw hoorde dat de
   computerstem vaak verkeerd uitspreekt, dus geen oefeningen die alleen op de stem leunen.
 - Na elk antwoord komt onderin een balk met de mascotte (ooievaar met fez) en een knop Doorgaan/Begrepen; de les gaat niet meer vanzelf verder. Level (uit totale XP) en dagdoel (50 XP, alleen lokaal in `darija-daily-v1-dag`) zijn afgeleid en veranderen het opslagformaat niet.
+- Voortgang synchroniseren (sinds 14 dec 2026): `merge` neemt per woord de recentste herhaling (`t`; zelfde dag: meeste
+  fouten `L`), voegt eigen woorden samen op de Latijnse vorm, en bij verschillende `r` wint de nieuwste kant helemaal
+  (de verliezende kant blijft lokaal in `darija-daily-v1-reserve`). Opslaan gebruikt versiecontrole: ETag bij
+  ophalen, `If-Match` bij opslaan; 409/428 = eerst ophalen en samenvoegen.
+- Lokale voortgang hoort bij één account (`darija-daily-v1-eigenaar`): een ander account neemt die nooit over.
+  Uitloggen slaat eerst op en wist dan de lokale kopie en het dagdoel.
+- Lespad/ontgrendelen gebruikt "gezien" (`doneP`: elk woord gevraagd). "Beheerst" (`masteredP`, `b>=2`, gelijk aan
+  de teller Woorden) staat ernaast en bepaalt de onderwerpen voor de gesprekspartner. Geen CEFR-labels tonen.
 - Voortgang wissen: knop onderaan "Mijn woorden" (twee keer klikken). Zet `S.r` (tijdstip van wissen); `merge` neemt bij
   verschillende `r` de nieuwste kant helemaal over, zodat een ander apparaat de oude voortgang niet terugzet. Eigen woorden blijven.
 - Voortgang opslaan/terugzetten: knoppen op dezelfde plek; JSON-bestand `{app,datum,voortgang:S}`. Terugzetten vervangt S en zet `r`
