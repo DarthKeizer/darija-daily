@@ -72,33 +72,33 @@ Concrete voorbeelden die **nu al in de cursus** staan en baat hebben bij gericht
 
 **Aanbevolen volgorde (zekere winst eerst, geen nieuwe inhoud):**
 
-1. **Feedback + tweede poging (voorstel 5), minimaal**  
-   - Bij fout: rode markering op tegels die niet in de doelszin horen of op de verkeerde plek staan (vergelijking tegel-voor-tegel met de doelszin is voldoende als eerste versie).  
-   - Eén vaste korte regel uit een *kleine* tabel van patronen die de cursus al uitlegt (`ma…sh`, `ka-` vs verleden, `ghadi`, `dyali/dyalek`, `bghit/bghiti`).  
-   - Exact één herkansing met dezelfde tegels; daarna het goede antwoord zoals nu.  
+1. **Feedback + tweede poging (voorstel 5), minimaal**
+   - Bij fout: rode markering op tegels die niet in de doelszin horen of op de verkeerde plek staan (vergelijking tegel-voor-tegel met de doelszin is voldoende als eerste versie).
+   - Eén vaste korte regel uit een *kleine* tabel van patronen die de cursus al uitlegt (`ma…sh`, `ka-` vs verleden, `ghadi`, `dyali/dyalek`, `bghit/bghiti`).
+   - Exact één herkansing met dezelfde tegels; daarna het goede antwoord zoals nu.
    - **Geen** afhankelijkheid van nieuwe zinnen of native check.
 
-2. **Gerichte extra tegels (voorstel 4), regelgebaseerd op bestaande vormen**  
+2. **Gerichte extra tegels (voorstel 4), regelgebaseerd op bestaande vormen**
    Bouw een kleine, expliciete generator in JS die *alleen* vormen aanpast die al in de cursus voorkomen, bijvoorbeeld:
-   - persoon: `kan-` ↔ `kat-` ↔ `kay-` / `bghit` ↔ `bghiti` / `mshit` ↔ `mshina`  
-   - ontkenning: wel/niet `ma` + `-sh`  
-   - tijd: `ka-` vs kale verleden vs `ghadi`  
-   Als de generator niets zinnigs vindt → huidige random extra’s.  
+   - persoon: `kan-` ↔ `kat-` ↔ `kay-` / `bghit` ↔ `bghiti` / `mshit` ↔ `mshina`
+   - ontkenning: wel/niet `ma` + `-sh`
+   - tijd: `ka-` vs kale verleden vs `ghadi`
+   Als de generator niets zinnigs vindt → huidige random extra’s.
    Voorbeeld uit `visit`: bij `fu9ash jitu?` / `jina lbare7` zijn `jit` en `nmshiw` sterkere distractors dan een willekeurig woord uit `animals`.
 
-3. **Meerdere geldige volgordes voor een *whitelist* van tijd-/plaatswoorden**  
+3. **Meerdere geldige volgordes voor een *whitelist* van tijd-/plaatswoorden**
    Alleen woorden die in de cursus al vrij bewegen (`daba`, `ghedda`, `lbare7`, eventueel `inshallah`). Geen open “alles mag”. Zeker verbetering t.o.v. één stringmatch; de whitelist moet uit de bestaande lessen komen, niet uit intuïtie over Larache.
 
-4. **Homograaf-filter in optie-/tegelpools (deel van 11)**  
+4. **Homograaf-filter in optie-/tegelpools (deel van 11)**
    Gebruik betekenis zonder haakjes + lescontext. Geen nieuwe items.
 
-5. **Plaatjes: alleen schadelijke gevallen (deel van 12)**  
+5. **Plaatjes: alleen schadelijke gevallen (deel van 12)**
    Geen plaatje bij betekenissen met “niet / geen / zonder / nooit”; trefwoorden die aantoonbaar het verkeerde object tonen (Claude noemt suiker/zout — dat is controleerbaar in `pics.js` zonder native speaker). Rest uitstellen.
 
-**Vermoeden (niet zeker):**  
+**Vermoeden (niet zeker):**
 Drie extra tegels i.p.v. twee kan helpen bij langere zinnen (`long`, `stories2`), maar vergroot ook de kans op toevallig een tweede geldige zin. Beter eerst gerichte *kwaliteit* van twee tegels, dan pas aantal ophogen met een check “extra mag geen andere correcte zin vormen”.
 
-**Niet doen in fase 2:**  
+**Niet doen in fase 2:**
 Nieuwe voorbeeldzinnen met sterretje uit Claude’s tabellen als die nog niet in de cursus staan. Dat schendt de “geen native check”-regel.
 
 ---
@@ -122,42 +122,42 @@ Claude koppelt hieraan voorstellen **6** (werkwoorden in zinnen), **9** (grammat
 
 ### Wat ontbreekt of riskant is
 
-1. **“Elke maand één grammaticales” met een lange nieuwe lijst** (lidwoord/zonneletters, meervoud, aanwijzers, deelwoorden, getal+N, rah/rani, lli)  
+1. **“Elke maand één grammaticales” met een lange nieuwe lijst** (lidwoord/zonneletters, meervoud, aanwijzers, deelwoorden, getal+N, rah/rani, lli)
    Dat is inhoudswerk. Zonder native check mogen nieuwe voorbeeldzinnen en nieuwe paradigmatabellen **niet** als vanzelfsprekend worden toegevoegd. Beperk fase 3 tot: (a) herstellen van *bestaande* uitlegteksten waar de cursus zichzelf tegenspreekt, (b) herhalen van patronen die al in niveau 1–4 staan, (c) zinnen die al in de course-bestanden staan.
 
-2. **Kaart “Even herhalen” na twee keer dezelfde soort fout**  
+2. **Kaart “Even herhalen” na twee keer dezelfde soort fout**
    Goed idee, maar hangt af van betrouwbare foutdetectie uit fase 2. Zonder fase 2 eerst wordt “soort fout” geraden.
 
-3. **Verplaatsen van `kan` en `pastI`**  
+3. **Verplaatsen van `kan` en `pastI`**
    Technisch mogelijk, maar het verandert het leerpad voor iedereen die nog niet bij 17 is. Claude vraagt terecht om akkoord; ik zou het **niet** in dezelfde PR stoppen als nieuwe oefenlogica.
 
-4. **Nieuwe items “per veelgebruikt werkwoord drie zinnen”**  
+4. **Nieuwe items “per veelgebruikt werkwoord drie zinnen”**
    Dat is precies het type woordenlijstwerk dat native check zou vragen. **Niet doen** onder de huidige regel. Alternatief hieronder.
 
 ### Wat ik anders zou doen (volgorde binnen fase 3)
 
-1. **Eerst: `gpast`-uitleg in lijn brengen met wat de cursus *zelf* elders al gebruikt**  
-   Alleen tekst/table in de existing `gpast`-les. Geen nieuwe audio-afhankelijke Arabische keys wijzigen tenzij strikt nodig. Doel: stoppen met twee conflicterende regels in één app.  
+1. **Eerst: `gpast`-uitleg in lijn brengen met wat de cursus *zelf* elders al gebruikt**
+   Alleen tekst/table in de existing `gpast`-les. Geen nieuwe audio-afhankelijke Arabische keys wijzigen tenzij strikt nodig. Doel: stoppen met twee conflicterende regels in één app.
    *Zeker nuttig. De precieze formulering moet de bestaande items in `pastI`, `story`, `stories2`, `visit` (bijv. `jina lbare7`, `jitu`) als bron gebruiken — niet een externe grammatica.*
 
-2. **Kaart “Even herhalen” alleen voor patronen uit de 13 bestaande grammaticalessen**  
-   Voorbeeld: na herhaalde fouten met `ma…sh` → één regel uit `gneg` + drie contrastvragen met **bestaande** items (`ma kanshrabsh` vs `kanshreb`, etc.). Zelfde voor `ka-` (`gpres`), `ghadi` (`gfut`), `dyal-` (`gposs`).  
+2. **Kaart “Even herhalen” alleen voor patronen uit de 13 bestaande grammaticalessen**
+   Voorbeeld: na herhaalde fouten met `ma…sh` → één regel uit `gneg` + drie contrastvragen met **bestaande** items (`ma kanshrabsh` vs `kanshreb`, etc.). Zelfde voor `ka-` (`gpres`), `ghadi` (`gfut`), `dyal-` (`gposs`).
    *Zeker: herhaalt bekende stof. Vermoeden: de drempel “twee keer dezelfde soort fout” is een redelijke start; fine-tunen kan later met telemetrie als die er is.*
 
-3. **Werkwoorden in zinnen zonder nieuwe lemma’s**  
-   Gebruik `ctxFor`-achtige logica die de app al heeft: een bekend kort woord wordt geoefend binnen een **bestaande** langere zin uit dezelfde of eerdere les.  
+3. **Werkwoorden in zinnen zonder nieuwe lemma’s**
+   Gebruik `ctxFor`-achtige logica die de app al heeft: een bekend kort woord wordt geoefend binnen een **bestaande** langere zin uit dezelfde of eerdere les.
    Voorbeelden die al bestaan:
-   - `long`: `lbare7 mshit l lb7er m3a ddrari`  
-   - `visit`: `jina lbare7`, `fu9ash jitu?`  
-   - `story` / `stories2`: verhalende zinnen met verleden vormen  
+   - `long`: `lbare7 mshit l lb7er m3a ddrari`
+   - `visit`: `jina lbare7`, `fu9ash jitu?`
+   - `story` / `stories2`: verhalende zinnen met verleden vormen
    Zo oefen je `mshit` / `jina` productief met tegels zonder 3×153 nieuwe zinnen te schrijven.
 
-4. **`kan` en `pastI` pas verplaatsen na expliciet akkoord, in een aparte kleine PR**  
+4. **`kan` en `pastI` pas verplaatsen na expliciet akkoord, in een aparte kleine PR**
    Inhoudelijk eens dat ze dichter bij niveau 5–7 horen; procesmatig gescheiden houden van feedback/tegelwerk.
 
 5. **Nieuwe grammaticalessen (lidwoord, meervoud, …) uitstellen** tot er wél een betrouwbare inhoudscheck is, of tot je ze strikt opbouwt uit zinnen die **al** in niveau 13–16 staan (`ask`, `answer`, `past`, `future`, …) zonder nieuwe vormen te introduceren.
 
-**Vermoeden:**  
+**Vermoeden:**
 De grootste leerwinst in fase 3 zit niet in “meer paradigma’s”, maar in het feit dat niveau 5–12 nu maandenlang bijna geen tegelzinnen en geen terugkerende grammatica-uitleg heeft. Mini-herhaling van de 13 bestaande lessen + bestaande lange zinnen dichten dat gat sneller dan een nieuwe meervoudsles.
 
 ---
@@ -175,10 +175,10 @@ Claude koppelt hieraan voorstellen **7** (vaste combinaties), **8** (verhalenmod
 
 ### Wat ontbreekt of botst met de vaste regels
 
-1. **Ryal (10): “Eerst valideren hoe men in Larache prijzen noemt”**  
+1. **Ryal (10): “Eerst valideren hoe men in Larache prijzen noemt”**
    Dat mag onder de huidige opdracht **niet** de blokkerende stap zijn. Of je bouwt een oefening strikt op wat al in `num` staat (20 ryal = 1 dirham; `3ishrin derhem`, `mitin`, …), of je laat het liggen. Geen nieuwe prijsjargonlijst.
 
-2. **Vaste combinaties met sterretje-zinnen** (`*3tini lfershita 3afak`)  
+2. **Vaste combinaties met sterretje-zinnen** (`*3tini lfershita 3afak`)
    Als `lfershita` of de exacte combinatie niet bestaat, is dat nieuwe inhoud. Liever alleen combinaties waarvan alle tegels al als items voorkomen.
 
 3. **Verhalenmodus** is groot (UI + voortgang + drie begripsvragen + nabouwen + zinnen ordenen). Claude schat “groot (vooral inhoud)” — eens. Zonder native check moeten begripsvragen en afleiders uit bestaande Nederlandse betekenissen en bestaande Darija-zinnen komen, niet uit nieuw bedachte twists.
@@ -189,22 +189,22 @@ Claude koppelt hieraan voorstellen **7** (vaste combinaties), **8** (verhalenmod
 
 ### Wat ik anders zou doen (volgorde binnen fase 4)
 
-1. **Dunne verhalenmodus op bestaande lessen** (`story`, `stories2`, eventueel `visit` als pseudo-verhaal)  
-   - Toon items in vaste array-volgorde (zoals ze in `w:[]` staan), met tekst (+ audio zoals nu, niet audio-only).  
-   - Daarna 2–3 meerkeuze-begripsvragen waarvan vraag en opties uit de **Nederlandse** betekenissen van diezelfde items komen.  
-   - Daarna 1–2 zinnen nabouwen met tegels (fase-2-logica).  
+1. **Dunne verhalenmodus op bestaande lessen** (`story`, `stories2`, eventueel `visit` als pseudo-verhaal)
+   - Toon items in vaste array-volgorde (zoals ze in `w:[]` staan), met tekst (+ audio zoals nu, niet audio-only).
+   - Daarna 2–3 meerkeuze-begripsvragen waarvan vraag en opties uit de **Nederlandse** betekenissen van diezelfde items komen.
+   - Daarna 1–2 zinnen nabouwen met tegels (fase-2-logica).
    - Nog geen “zinnen als tegels ordenen” in v1 — dat is extra UI.
 
-2. **Vaste combinaties alleen met bestaande tegels**  
+2. **Vaste combinaties alleen met bestaande tegels**
    Voorbeeldkaders die al support hebben in de data:
-   - `3tini … 3afak` (`cafe`, `resto`)  
-   - `bghit …` / `bghiti …?`  
-   - `bsh7al …?` (`num`, `market`)  
-   - `fin …?` / `fu9ash …?` (`go`, `visit`)  
+   - `3tini … 3afak` (`cafe`, `resto`)
+   - `bghit …` / `bghiti …?`
+   - `bsh7al …?` (`num`, `market`)
+   - `fin …?` / `fu9ash …?` (`go`, `visit`)
    Extra tegels: opnieuw persoon/politeness (`3tih`, `bghiti`, `afak` vs `3afak` alleen als beide bestaan).
 
-3. **Ryal-rekenen strikt binnen `num`-feiten**  
-   Voorbeeld (geen nieuwe culturele claims): “`mitin ryal` — hoeveel dirham volgens de les?” Opties: 10 / 200 / 20. Feedback verwijst naar de zin in `num`, niet naar “zo zeggen ze het in Larache”.  
+3. **Ryal-rekenen strikt binnen `num`-feiten**
+   Voorbeeld (geen nieuwe culturele claims): “`mitin ryal` — hoeveel dirham volgens de les?” Opties: 10 / 200 / 20. Feedback verwijst naar de zin in `num`, niet naar “zo zeggen ze het in Larache”.
    *Zeker veilig t.o.v. de regels. Vermoeden: beperkte leerwinst, dus lage prioriteit.*
 
 4. **Arabisch lezen** alleen na expliciete ja van Halil; geen invloed op de hoofd-leerlijn.
@@ -258,12 +258,12 @@ Geprioriteerde aanbevelingen. **Z** = zekere verbetering op basis van code/lesse
 
 ### Voorgestelde volgorde van PR’s (alleen advies)
 
-1. `fase-2a-feedback-herkansing` (P0.1)  
-2. `fase-2b-gerichte-tegels-volgorde` (P0.2–P0.3)  
-3. `fase-2c-filters-plaatjes` (P0.4–P0.5)  
-4. `fase-3a-gpast-tekst-en-herhaalkaart` (P1.6–P1.7)  
-5. `fase-3b-werkwoorden-via-bestaande-zinnen` (P1.8)  
-6. Eventueel `fase-3c-kan-pastI-verplaatsen` na akkoord (P1.9)  
+1. `fase-2a-feedback-herkansing` (P0.1)
+2. `fase-2b-gerichte-tegels-volgorde` (P0.2–P0.3)
+3. `fase-2c-filters-plaatjes` (P0.4–P0.5)
+4. `fase-3a-gpast-tekst-en-herhaalkaart` (P1.6–P1.7)
+5. `fase-3b-werkwoorden-via-bestaande-zinnen` (P1.8)
+6. Eventueel `fase-3c-kan-pastI-verplaatsen` na akkoord (P1.9)
 7. `fase-4a-verhaal-dun` + `fase-4b-combinaties` (P2)
 
 Fase 1 (gesprekken/Reageer) blijft inhoudelijk de grootste leerwinst naast fase 2; als die parallel kan zonder nieuwe unvalidated zinnen, niet tegenhouden — maar fase 2 hoeft er niet op te wachten.
