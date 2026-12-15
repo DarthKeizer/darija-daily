@@ -72,10 +72,14 @@ if (baseline) {
   for (const oldLesson of baseline.COURSE) {
     const newLesson = latest.get(oldLesson.id);
     assert.ok(newLesson, "Existing lesson id removed: " + oldLesson.id);
-    const currentKeys = new Set(newLesson.w.map(item => item[1]));
+    const currentItems = new Map(newLesson.w.map(item => [item[1], item]));
     for (const oldItem of oldLesson.w) {
-      assert.ok(currentKeys.has(oldItem[1]),
+      assert.ok(currentItems.has(oldItem[1]),
         "Existing progress key removed or renamed: " + oldLesson.id + "|" + oldItem[1]);
+      assert.equal(currentItems.get(oldItem[1])[0], oldItem[0],
+        "Existing Arabic text changed: " + oldLesson.id + "|" + oldItem[1]);
+      assert.equal(currentItems.get(oldItem[1])[1], oldItem[1],
+        "Existing Latin text changed: " + oldLesson.id + "|" + oldItem[1]);
     }
   }
   console.log("Compatibility: all lesson IDs and old Latin progress keys preserved.");

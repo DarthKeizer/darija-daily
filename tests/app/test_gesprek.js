@@ -1,5 +1,5 @@
 "use strict";
-// Fase 1 didactische audit: gesprekken oefenen zonder typen (Reageren, dialogen, gesprekspartner met keuzes).
+// Gesprekken oefenen zonder typen: iedere reactie wordt met woordtegels opgebouwd.
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const fs = require("node:fs");
@@ -58,7 +58,7 @@ test("Praten heeft geen invoerveld", async () => {
 
 function tilesVoor(app, antwoord) {
   const d = doc(app), tray = [...d.querySelectorAll("#tl button:not(:disabled)")];
-  for (const w of lat(antwoord).replace(/[?!,.…]/g, "").split(/\s+/).filter(Boolean)) {
+  for (const w of lat(antwoord).replace(/…/g, "").split(/\s+/).filter(Boolean)) {
     const tile = tray.find(b => !b.disabled && b.textContent === w);
     assert.ok(tile, `tegel bestaat: ${w}`);
     tile.click();
@@ -199,6 +199,7 @@ test("gesprekspartner gebruikt tegels, geen typen; ongeldige antwoorden worden g
   assert.match(d.getElementById("chat").textContent, /w 3likum salam/);
   assert.equal(n, 3);
   assert.match(d.getElementById("tn").textContent, /niet nagekeken/);
+  assert.match(d.getElementById("tn").textContent, /eerste poging telt mee als fout/);
   assert.deepEqual(app.errors.map(e => e.message), []);
   app.close();
 });
