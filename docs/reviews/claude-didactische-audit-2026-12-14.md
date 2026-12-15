@@ -455,6 +455,56 @@ Ik stel vijf fasen voor, elk als eigen pull request die jij reviewt. Fase 0a en 
 | 3 | Grammatica en werkwoorden: kaart Even herhalen (9), werkwoorden in zinnen (6), kan en pastI naar voren, elke maand een grammaticales | Hoog op termijn | Middel tot groot | Jouw akkoord op het verplaatsen; validatie van nieuwe zinnen |
 | 4 | Verrijken: vaste combinaties (7), verhalenmodus (8), ryal (10), eventueel Arabisch lezen (14) | Middel | Groot (vooral inhoud) | Validatie; jouw keuze over lezen |
 
+> **ChatGPT-advies:** **Fase 2 — gerichte tegels en betrouwbare feedback**
+>
+> **Wat klopt — zeker uit main:** de code bevestigt het probleem dat deze fase wil oplossen. In `app/web/index.html` wordt `build` alleen gekozen bij zinnen van minstens drie woorden; `makeQ` haalt de twee extra tegels willekeurig uit andere antwoorden. De tegeloefening vergelijkt één vaste volgorde met het doel. Bij een fout verschijnt het volledige goede antwoord; de latere herkansing is een nieuwe lees- of vertaalvraag, niet een tweede poging met dezelfde tegels. Goede startvoorbeelden staan al in de cursus: `gneg|ma kanshrabsh l9ahwa` (“Ik drink geen koffie”), `market|3tini kilu d ttmatim` (“Geef me een kilo tomaten”) en de zinnen in `stories2` (niveau 16).
+>
+> **Wat ontbreekt — zeker:** de harde productregel geldt voor alle antwoordvormen, niet alleen voor `build`. Op main tonen `read`, `say`, `pic` en `listen` antwoordknoppen; de vaste dialogen beginnen met antwoordkeuzes als `dialoog(..., false, ...)` en bieden tegels pas in een volgende ronde. Er staat ook nog een `type`-tak in de quizcode, al wordt die niet gekozen door de huidige lesronde. Een luistervraag waarvan de prompt alleen een luidsprekerknop toont, hangt af van audio; toon daarom ook de zin als tekst of haal die vraagvorm weg. De tegeldistractors hebben bovendien geen vastgelegde reden, zodat de feedback niet betrouwbaar kan afleiden of iemand persoon, tijd, ontkenning of woordvolgorde miste.
+>
+> **Wat ik anders zou doen en in welke volgorde:**
+>
+> 1. Maak eerst één acceptatieregel voor elk scherm: het antwoord wordt uitsluitend opgebouwd door Darija-woordtegels in de juiste volgorde aan te tikken. Dat geldt ook voor éénwoordvragen, gesprekken en vragen met een plaatje. Toon bij audio altijd de tekst; schakel audio niet in als enige vraaginhoud.
+> 2. Begin met een kleine, vaste bank bij bestaande zinnen: bewaar per zin de goede tegels en alleen distractors met een expliciet foutlabel en een korte uitleg. Laat de bank voor `gneg|ma kanshrabsh l9ahwa` bijvoorbeeld uitsluitend een contrast aanbieden dat uit de bestaande uitleg en vormen van `gneg` volgt. Leid geen nieuwe Darija-zin af uit losse woorden. Als een bank een tweede antwoord met dezelfde betekenis kan vormen, accepteer beide expliciet of gebruik die distractor niet.
+> 3. Maak van feedback een aparte stap: laat de eerste fout gemarkeerd zien, geef één regel over precies het gelabelde contrast en laat dezelfde tegelbank één keer opnieuw proberen. Bewaar “goed in één keer” voor de bestaande voortgangs-/SRS-beoordeling; noteer “na uitleg hersteld” apart, zodat de tweede poging de eerste fout niet uitwist en ook niet als een tweede woordpoging telt. De huidige automatische herkansing moet dan niet daarnaast nog als dubbele herkansing verschijnen.
+> 4. Behandel homografen en synoniemen vóór uitbreiding van de distractorbibliotheek. Bij twijfel over de betekenis in context is een item tijdelijk ongeschikt voor die vraag; laat de app niet automatisch kiezen tussen twee mogelijke goede antwoorden.
+> 5. Pak de beeldregels los van de grammaticale tegelbank aan. De huidige afbeeldingszoeker kijkt naar woorden in de Nederlandse betekenis en houdt geen rekening met ontkenning: `resto|bla 7arr` kan daardoor de chili-afbeelding krijgen. Ook krijgt `cafe|sukkar` nu de zout-emoji. Dit zijn controleerbare fouten; gebruik afbeeldingen alleen naast de tekst en laat ze nooit de enige aanwijzing zijn.
+>
+> **Vermoeden, dus niet automatisch aannemen:** de voorgestelde vrije plaats voor `daba`, `lbare7` of `ghedda` kan nuttig zijn, maar de code of een Nederlandse vertaling bewijst niet dat iedere nieuwe woordvolgorde dezelfde natuurlijke Darija oplevert. Houd voorlopig de bestaande volgorde aan. Voeg alleen een extra volgorde toe als die al als dezelfde betekenis in bestaand lesmateriaal staat; voeg geen generieke “tijdwoorden mogen overal”-regel toe.
+
+> **ChatGPT-advies:** **Fase 3 — grammatica en werkwoorden**
+>
+> **Wat klopt — zeker uit main:** de spreiding is een echt leerlijnprobleem: de grammatica-uitleg staat vroeg, terwijl `verbs1` (niveau 5), `v3`–`v8` (niveau 7) en de ik-vormen `kan` en `pastI` (niveau 17) ver uit elkaar staan. Het lesmateriaal bevat al een bruikbare brug zonder nieuwe woordlijst: `verbs1|kteb` (“schrijven / hij schreef”), `kan|kanktb` (“ik schrijf”) en `pastI|ktebt` (“ik schreef”); hetzelfde patroon is zichtbaar bij `9ra`, `kan9ra` en `9rit`. Herhalen bij een terugkerend fouttype is didactisch een redelijke richting.
+>
+> **Wat ontbreekt — zeker:** de actie “uitleg van `gpast` herstellen” is achterhaald ten opzichte van main. De huidige les `gpast` legt al gewone medeklinkerwerkwoorden uit met `shrebt`, `shrebti`, `shrbat`, `shrebna`, `shrebtu`, `shrbu`; werkwoorden op een klinker met `klit`, `mshina`, `mshaw`; en noemt ook `shaf → shuft`, `9al → 9elt` en `ja → jit`. Dat bewijst dat de uitleg nu aanwezig is, niet dat elke taalvorm opnieuw door een moedertaalspreker is bevestigd. Neem de oude “reparatie” daarom niet nog eens als gepland werk op.
+>
+> De voorgestelde maandelijkse grammatica en drie nieuwe zinnen voor elk werkwoord zijn te groot en afhankelijk van nieuwe taalinhoud. Een vaste maandcadans sluit ook niet aan op de huidige cursuslogica: `nextLesson()` kiest de eerste onvoltooide les en het herhalingssysteem werkt per item. Het plan zegt terecht dat voortgangssleutels op les-id plus Latijnse vorm steunen, maar “sleutels blijven gelijk” betekent niet dat een verplaatsing voor bestaande leerders onzichtbaar is: de lesvolgorde bepaalt de eerstvolgende/afgeschermde les en het niveauoverzicht groepeert op `lv` (als ook die waarde verandert, kan het getoonde niveau veranderen).
+>
+> **Wat ik anders zou doen en in welke volgorde:**
+>
+> 1. Markeer de `gpast`-wijziging als al aanwezig op main; controleer de huidige tekst alleen op interne tegenspraak, zonder onbevestigde nieuwe regels toe te voegen.
+> 2. Bouw eerst een kleine tegelherhaling met uitsluitend bestaande contrasten en woorden. Gebruik bijvoorbeeld de drie bestaande `kteb`-items hierboven of `9ra` / `kan9ra` / `9rit`; de prompt kan in het Nederlands vragen om de passende vorm en de leerder bouwt die met tegels. Begin niet met honderden nieuw bedachte zinnen.
+> 3. Laat “Even herhalen” alleen verschijnen na twee fouten met hetzelfde expliciete label, zoals “ik-vorm versus woordenboekvorm”. De uitleg blijft één korte Nederlandse regel met de bestaande cursusvormen. Antwoorden blijven tegelreeksen; geen meerkeuzevraag, typveld of audio-only controle.
+> 4. Gebruik eerst diezelfde werkwijze voor bestaande vormen uit `gneg` en `gpres`, daarna pas toekomst/andere patronen waarvoor de precieze voorbeeldzin al in de cursus staat. Voeg geen nieuwe zinnen toe die lokale taalcontrole nodig hebben.
+> 5. Verplaats `kan` en `pastI` niet als onderdeel van dezelfde eerste wijziging. Meet eerst of de gekoppelde herhaling na niveau 7 het gat al sluit. Als verplaatsen daarna nog nodig is, behandel volgorde, `lv`, plaatsingstest, eerstvolgende les en bestaande voortgang samen als een aparte migratiebeslissing; behoud dezelfde item-sleutels, maar beloof geen ongewijzigd leerpad.
+>
+> **Vermoeden:** korte, herhaalde contrasten zullen de vormen beter laten beklijven dan één latere woordenlijst. Dat is een didactische keuze, geen feit dat uit de huidige bronbestanden volgt; begin daarom met een kleine proef op de genoemde bestaande items.
+
+> **ChatGPT-advies:** **Fase 4 — verrijken**
+>
+> **Wat klopt — zeker uit main:** er is al materiaal om zonder nieuwe woordlijst meer samenhang te oefenen. `stories2` bevat een aaneengesloten verhaal in vaste bronvolgorde, van `lbare7 w9e3at liya wa7ed l7aja ghriba` en `kont ghadi l lkhdma mlli tkhssrat ttomobil` tot `ghadi nrj3u l3am jay inshallah`. Losse combinaties staan ook al als volledige items: `cafe|3tini wa7ed atay 3afak`, `market|3tini kilu d ttmatim`, `gneg|ma kanshrabsh l9ahwa` en `resto|l7sab 3afak`. Een statische oefening die deze bestaande inhoud beter gebruikt, past bij gratis gebruik en vermijdt afhankelijkheid van een betaalde dienst.
+>
+> **Wat ontbreekt — zeker:** de gewone lesronde schudt items door elkaar; een verhalenmodus moet de volgorde van `stories2` dus expliciet bewaren en mag er niet op vertrouwen dat de quizvolgorde al een verhaal vormt. De voorgestelde begripskeuze en hele-zinnen-als-tegels wijken af van de vaste antwoordregel. Ook stelt het voorbeeld `3tini lfershita 3afak` een nieuwe combinatie voor met `lfershita`, dat in main onder `north` staat; gebruik dat niet voor algemeen Marokkaans Darija. Het ryal-voorbeeld (“mitin ryal”) vereist lokale prijs-/taalkeuzes die deze opdracht uitdrukkelijk niet kan laten valideren.
+>
+> **Wat ik anders zou doen en in welke volgorde:**
+>
+> 1. Maak eerst een stille, tekstuele leesronde voor `stories2`: toon de bestaande zinnen in bronvolgorde met hun tekstbetekenis. Laat daarna twee of drie van precies die oorspronkelijke zinnen reconstrueren via woordtegels. Houd alle tekst zichtbaar; audio is hooguit een extra knop naast de tekst, nooit de oefening zelf.
+> 2. Hergebruik vervolgens de bestaande volledige zinnen als combinaties: laat bijvoorbeeld bij de Nederlandse betekenis van `cafe|3tini wa7ed atay 3afak` of `market|3tini kilu d ttmatim` alle woorden in de juiste volgorde aantikken. Zo oefen je een bruikbaar patroon zonder een woordgroep te verzinnen.
+> 3. Houd dit statisch in de bestaande cursusbestanden. Geen gegenereerde zinnen of antwoorden via Gemini/een andere externe dienst, geen betaalde API, en geen verplicht luisteren. Laat tegels en feedback op dezelfde vaste bronitems steunen.
+> 4. Stel prijsconversies met ryal uit; ze voegen weinig toe aan het leerdoel en de voorgestelde vorm/prijsaanduiding hangt af van lokale kennis. De bestaande aantallen/hoeveelheden, zoals `market2|3tini juj kilu`, kunnen zonder valuta-oefening worden herhaald.
+> 5. Behandel Arabisch lezen uitsluitend als een aparte, optionele uitbreiding als dat later een expliciet leerdoel wordt; het is geen voorwaarde om deze fase of de bestaande zinnen te laten werken.
+>
+> **Vermoeden:** verhaalbegrip kan meer samenhang geven, maar de audit bewijst niet dat extra begripsvragen beter leren dan het zorgvuldig nabouwen van bestaande zinnen. Begin daarom met lezen in volgorde en tegelreconstructie; voeg geen nieuwe vragen toe voordat blijkt dat die zonder nieuwe Darija-items nodig zijn.
+
 **Zo werk ik per fase**
 
 1. Een eigen branch en pull request; niets naar main zonder jouw review.
@@ -546,3 +596,18 @@ Deze lijst is voor je vrouw: per item de vraag of zij het zo zegt, en zo niet, h
 | lk7ba, kank7ab | الكحبة، كنكحب | Hoest, ik hoest | doctor (5), pharmacy (17) | Luister: klinkt de k duidelijk? |  |
 
 Na de shadda-correcties uit fase 0a vraag ik haar ook de veertien woordparen te beluisteren (n99i en n9i, khrej en kherrej, enzovoort).
+
+
+> **ChatGPT-advies:**
+>
+> ## Samenvatting ChatGPT
+>
+> Geprioriteerd advies op basis van de actuele code en lesinhoud op `main`:
+>
+> 1. **Eerst de antwoordregel overal afdwingen.** Main bevat al vaste dialogen en reacties, maar gebruikt op verschillende plekken antwoordkeuzes; de normale quiz toont ook `opts`. Fase 2 moet dus eerst elk antwoord omzetten naar woordtegels in volgorde. Geen typvelden en geen audio-only vragen; toon altijd tekst.
+> 2. **Daarna betrouwbare tegels en feedback.** Gebruik bij bestaande zinnen zoals `gneg|ma kanshrabsh l9ahwa` en `market|3tini kilu d ttmatim` alleen vaste, betekenisvolle distractors met een zeker foutlabel. Laat één herkansing met dezelfde tegels toe en houd de eerste poging apart in de voortgang. Accepteer geen nieuwe woordvolgorde op basis van een vermoeden.
+> 3. **Vereenvoudig fase 3.** De `gpast`-uitleg staat al op main. Koppel bestaande vormen zoals `verbs1|kteb`, `kan|kanktb` en `pastI|ktebt` met een korte tegelherhaling. Voeg geen grote reeks nieuwe zinnen toe en verplaats niveau-17-lessen pas na een aparte controle van volgorde en niveauweergave.
+> 4. **Laat fase 4 uit bestaand materiaal groeien.** Begin met de vaste volgorde van `stories2` en reconstrueer bestaande cursuszinnen met woordtegels. Hergebruik concrete zinnen als `cafe|3tini wa7ed atay 3afak`; gebruik geen noordelijk gemarkeerde `lfershita`, nieuwe onbevestigde woordgroepen, lokale ryal-conversies of betaalde/generatieve diensten.
+> 5. **Los de beeldfouten apart op.** `resto|bla 7arr` en `cafe|sukkar` zijn concrete controlevoorbeelden voor ontkenning en een verkeerde suikerafbeelding; het beeld blijft altijd aanvullend bij tekst.
+>
+> **Zeker:** de genoemde gedragspunten en lesvoorbeelden zijn rechtstreeks terug te vinden in de huidige `main`-bestanden. **Vermoedens:** vrije tijdwoordvolgorde en het leerwinst-effect van nieuwe verhaalvragen vragen niet om aannemen; laat ze buiten de eerste uitvoering zolang ze niet uit bestaande lesvormen volgen.
