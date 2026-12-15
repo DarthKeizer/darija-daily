@@ -45,6 +45,13 @@ for (const lesson of current.COURSE) {
   }
 }
 
+const lessonOrder = current.COURSE.map(lesson => lesson.id);
+assert.equal(byId.get("kan").lv, 5, "ik-vorm werkwoorden belong in level 5");
+assert.equal(byId.get("pastI").lv, 5, "ik-vorm past tense belongs in level 5");
+assert.ok(lessonOrder.indexOf("verbs1") < lessonOrder.indexOf("kan"), "teach the verb base before ik-vormen");
+assert.ok(lessonOrder.indexOf("kan") < lessonOrder.indexOf("pastI"), "teach present before past");
+assert.ok(lessonOrder.indexOf("pastI") < lessonOrder.indexOf("verbs2"), "keep the two ik-vorm lessons together");
+
 const retired = new Set(current.DARIJA_RETIRED_ITEMS || []);
 for (const key of retired) {
   const parts = key.split("|");
