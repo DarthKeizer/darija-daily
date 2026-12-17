@@ -45,6 +45,13 @@ for (const lesson of current.COURSE) {
   }
 }
 
+const lessonOrder = current.COURSE.map(lesson => lesson.id);
+assert.equal(byId.get("kan").lv, 5, "ik-vorm werkwoorden belong in level 5");
+assert.equal(byId.get("pastI").lv, 5, "ik-vorm past tense belongs in level 5");
+assert.ok(lessonOrder.indexOf("verbs1") < lessonOrder.indexOf("kan"), "teach the verb base before ik-vormen");
+assert.ok(lessonOrder.indexOf("kan") < lessonOrder.indexOf("pastI"), "teach present before past");
+assert.ok(lessonOrder.indexOf("pastI") < lessonOrder.indexOf("verbs2"), "keep the two ik-vorm lessons together");
+
 const retired = new Set(current.DARIJA_RETIRED_ITEMS || []);
 for (const key of retired) {
   const parts = key.split("|");
@@ -65,10 +72,14 @@ if (baseline) {
   for (const oldLesson of baseline.COURSE) {
     const newLesson = latest.get(oldLesson.id);
     assert.ok(newLesson, "Existing lesson id removed: " + oldLesson.id);
-    const currentKeys = new Set(newLesson.w.map(item => item[1]));
+    const currentItems = new Map(newLesson.w.map(item => [item[1], item]));
     for (const oldItem of oldLesson.w) {
-      assert.ok(currentKeys.has(oldItem[1]),
+      assert.ok(currentItems.has(oldItem[1]),
         "Existing progress key removed or renamed: " + oldLesson.id + "|" + oldItem[1]);
+      assert.equal(currentItems.get(oldItem[1])[0], oldItem[0],
+        "Existing Arabic text changed: " + oldLesson.id + "|" + oldItem[1]);
+      assert.equal(currentItems.get(oldItem[1])[1], oldItem[1],
+        "Existing Latin text changed: " + oldLesson.id + "|" + oldItem[1]);
     }
   }
   console.log("Compatibility: all lesson IDs and old Latin progress keys preserved.");

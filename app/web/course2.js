@@ -31,6 +31,12 @@ window.COURSE.push(
 ["باع","ba3","Verkopen"],
 ["خلص","khelles","Betalen"]]},
 
+{lv:5,id:"kan",g:1,t:"Werkwoorden in de ik-vorm",ar:"كن…",w:[
+["كنكتب","kanktb","Ik schrijf"],["كنقرا","kan9ra","Ik lees, studeer"],["كنسمع","kansme3","Ik hoor, luister"],["كنشوف","kanshuf","Ik zie"],["كنخرج","kankhrej","Ik ga naar buiten"],["كندخل","kandkhel","Ik ga naar binnen"],["كنجلس","kangles","Ik zit"],["كننعس","kann3es","Ik slaap"],["كنفيق","kanfi9","Ik word wakker"],["كنلبس","kanlbes","Ik kleed me aan"],["كنطيب","kanteyyeb","Ik kook"],["كنشري","kanshri","Ik koop"],["كنخلص","kankhelles","Ik betaal"],["كنلقا","kanl9a","Ik vind"],["كننسا","kannsa","Ik vergeet"],["كنعاون","kan3awen","Ik help"],["كنتسنى","kantsenna","Ik wacht"],["كنلعب","kanl3eb","Ik speel"],["كنضحك","kand7ek","Ik lach"],["كنتعلم","kant3llem","Ik leer"],["كنوصل","kanwsel","Ik kom aan"],["كنرجع","kanrje3","Ik kom terug"],["كنبقا","kanb9a","Ik blijf"],["كنسافر","kansafer","Ik reis"],["كنعيط","kan3iyyet","Ik bel"],["كنفكر","kanfekker","Ik denk na"]]},
+
+{lv:5,id:"pastI",g:1,t:"Verleden tijd: ik-vorm",ar:"درت",w:[
+["كتبت","ktebt","Ik schreef"],["قريت","9rit","Ik las, studeerde"],["سمعت","sme3t","Ik hoorde"],["شفت","shuft","Ik zag"],["خرجت","khrejt","Ik ging naar buiten"],["دخلت","dkhelt","Ik ging naar binnen"],["جلست","glest","Ik zat"],["نعست","n3est","Ik sliep"],["فقت","f9t","Ik werd wakker"],["لبست","lbest","Ik kleedde me aan"],["طيبت","teyyebt","Ik kookte"],["شريت","shrit","Ik kocht"],["خلصت","khellest","Ik betaalde"],["لقيت","l9it","Ik vond"],["نسيت","nsit","Ik vergat"],["عاونت","3awent","Ik hielp"],["تسنيت","tsennit","Ik wachtte"],["لعبت","l3ebt","Ik speelde"],["ضحكت","d7ekt","Ik lachte"],["تعلمت","t3llemt","Ik leerde"],["وصلت","wselt","Ik kwam aan"],["رجعت","rje3t","Ik kwam terug"],["بقيت","b9it","Ik bleef"],["سافرت","safert","Ik reisde"],["عيطت","3iyyet","Ik belde"],["درت","dert","Ik deed"]]},
+
 {lv:5,id:"verbs2",t:"Werkwoorden 2",ar:"الأفعال ٢",w:[
 ["لقا","l9a","Vinden"],
 ["نسا","nsa","Vergeten"],
