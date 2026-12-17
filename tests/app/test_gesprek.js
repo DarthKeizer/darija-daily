@@ -1,5 +1,5 @@
 "use strict";
-// Gesprekken oefenen zonder typen: iedere reactie wordt met woordtegels opgebouwd.
+// Fase 1 didactische audit: gesprekken oefenen zonder typen (Reageren, dialogen, gesprekspartner met keuzes).
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const fs = require("node:fs");
@@ -56,18 +56,8 @@ test("Praten heeft geen invoerveld", async () => {
   app.close();
 });
 
-function tilesVoor(app, antwoord) {
-  const d = doc(app), tray = [...d.querySelectorAll("#tl button:not(:disabled)")];
-  for (const w of lat(antwoord).replace(/…/g, "").split(/\s+/).filter(Boolean)) {
-    const tile = tray.find(b => !b.disabled && b.textContent === w);
-    assert.ok(tile, `tegel bestaat: ${w}`);
-    tile.click();
-  }
-  d.getElementById("ck").click();
-}
-
-// Bouw elk antwoord met de beschikbare tegels, tot het einde.
-async function speelUit(app, { eerstFout = false, regels = [] } = {}) {
+// Tik steeds het juiste antwoord aan (eerst een fout, om de uitleg te zien), tot het einde.
+async function speelUit(app, { eerstFout = false } = {}) {
   let fouten = 0;
   for (let n = 0; n < 60; n++) {
     await sleep(5);
@@ -75,53 +65,27 @@ async function speelUit(app, { eerstFout = false, regels = [] } = {}) {
     if (d.getElementById("ag")) return fouten;
     const cont = d.getElementById("cont");
     if (cont) { cont.click(); continue; }
-    const prompt = d.querySelector(".prompt").textContent.replace(/^Jij: /, "");
-    const r = regels.find(x => x.doel === prompt);
-    assert.ok(r, "regel hoort bij de prompt");
-    let didRetry = false;
-    if (eerstFout && !fouten) {
-      const want = lat(r.goed).replace(/[?!,.…]/g, "").split(/\s+/);
-      const tile = [...d.querySelectorAll("#tl button:not(:disabled)")].find(b => !want.includes(b.textContent));
-      if (tile) {
-        tile.click(); d.getElementById("ck").click();
-        const fb = d.getElementById("fb");
-        assert.match(fb.textContent, /tegel.*mis|Je koos|Je miste/i);
-        const bank = [...d.querySelectorAll("#tl button")].map(b => b.textContent).sort();
-        fouten++;
-        click(d.getElementById("retry"));
-        assert.deepEqual([...d.querySelectorAll("#tl button")].map(b => b.textContent).sort(), bank);
-        didRetry = true;
-      }
+    const opts = [...d.querySelectorAll("#view .opt:not(:disabled)")];
+    assert.ok(opts.length >= 2, "keuzes bij jouw beurt");
+    for (const o of opts) {
+      o.click();
+      if (o.classList.contains("ok")) break;
+      assert.ok(o.classList.contains("no"));
+      assert.ok(o.querySelector("small").textContent.length > 3, "uitleg bij fout antwoord");
+      fouten++;
+      if (eerstFout) break;
     }
-    tilesVoor(app, r.goed);
-    assert.ok(d.getElementById("an").classList.contains("ok"));
-    if (didRetry) assert.match(d.getElementById("fb").textContent, /eerste poging telt mee als fout/);
   }
   throw new Error("gesprek eindigde niet");
 }
 
-test("Reageren: acht beurten, tegelantwoorden en XP kloppen", async () => {
+test("Reageren: acht beurten, fout geeft uitleg, XP klopt", async () => {
   const app = await openApp(makeServer(), { user: "halil" });
   toTalk(app);
   click(doc(app).getElementById("rg"));
   assert.match(doc(app).getElementById("view").textContent, /Wat zeg je terug\?/);
   const xp0 = app.state().xp;
-  const regels = G.paren.map(p => ({ doel: "Wat zeg je terug?", goed: p.goed }));
-  // Reageren toont de zin van de ander in de laatste berichtballon.
-  const reageren = async () => {
-    for (let n = 0; n < 60; n++) {
-      await sleep(5);
-      const d = doc(app);
-      if (d.getElementById("ag")) return;
-      const cont = d.getElementById("cont"); if (cont) { cont.click(); continue; }
-      const zin = d.querySelector("#view .chat .msg.bot .lat")?.textContent;
-      const p = G.paren.find(x => lat(x.zin) === zin);
-      assert.ok(p, "zin van de ander bestaat");
-      tilesVoor(app, p.goed);
-    }
-    throw new Error("gesprek eindigde niet");
-  };
-  await reageren();
+  await speelUit(app);
   const eind = doc(app).getElementById("view").textContent;
   assert.match(eind, /van de 8 antwoorden/);
   // XP hangt af van hoeveel in één keer goed waren (de test tikt in willekeurige volgorde)
@@ -130,16 +94,16 @@ test("Reageren: acht beurten, tegelantwoorden en XP kloppen", async () => {
   app.close();
 });
 
-test("dialoog: elk antwoord gebruikt tegels en kan opnieuw geprobeerd worden", async () => {
+test("dialoog: kiezen en daarna met tegels", async () => {
   const app = await openApp(makeServer(), { user: "halil" });
   toTalk(app);
   click(doc(app).querySelector('[data-dl="markt"]'));
-  const regels = G.dialogen.find(d => d.id === "markt").regels.filter(r => r.doel);
-  assert.equal(doc(app).querySelectorAll("#view .opt").length, 0, "geen antwoordkeuzes");
-  await speelUit(app, { eerstFout: true, regels });
-  const beurten = regels.length;
+  await speelUit(app);
+  const beurten = G.dialogen.find(d => d.id === "markt").regels.filter(r => r.doel).length;
   assert.match(doc(app).getElementById("view").textContent, new RegExp("van de " + beurten + " antwoorden"));
-  click(doc(app).getElementById("ag"));
+  click(doc(app).getElementById("tg"));
+  // tegels: bouw het goede antwoord uit de tegels
+  const regels = G.dialogen.find(d => d.id === "markt").regels.filter(r => r.doel);
   for (let n = 0; n < 60; n++) {
     await sleep(5);
     const d = doc(app);
@@ -148,9 +112,13 @@ test("dialoog: elk antwoord gebruikt tegels en kan opnieuw geprobeerd worden", a
     const doel = d.querySelector(".prompt").textContent.replace(/^Jij: /, "");
     const r = regels.find(x => x.doel === doel);
     const want = lat(r.goed).split(/\s+/);
-    for (const w of want) [...d.querySelectorAll("#tl button:not(:disabled)")].find(b => b.textContent === w).click();
-    d.getElementById("ck").click();
-    assert.ok(d.getElementById("an").classList.contains("ok"));
+    if (d.getElementById("tl")) {
+      for (const w of want) [...d.querySelectorAll("#tl button:not(:disabled)")].find(b => b.textContent === w).click();
+      d.getElementById("ck").click();
+      assert.ok(d.getElementById("an").classList.contains("ok"));
+    } else {
+      [...d.querySelectorAll("#view .opt")].find(b => b.querySelector("b").textContent === lat(r.goed)).click();
+    }
   }
   assert.match(doc(app).getElementById("view").textContent, /Tbarkllah/);
   assert.deepEqual(app.errors.map(e => e.message), []);
@@ -166,7 +134,7 @@ test("les met dialoog heeft knop Oefen als gesprek", async () => {
   app.close();
 });
 
-test("gesprekspartner gebruikt tegels, geen typen; ongeldige antwoorden worden geweigerd", async () => {
+test("gesprekspartner geeft keuzes, geen typen; slechte keuzes worden geweigerd", async () => {
   let n = 0;
   const chat = async () => {
     n++;
@@ -183,23 +151,16 @@ test("gesprekspartner gebruikt tegels, geen typen; ongeldige antwoorden worden g
   const d = doc(app);
   assert.equal(n, 2, "ongeldig antwoord wordt één keer opnieuw gevraagd");
   assert.equal(d.querySelectorAll("#view input, #view textarea").length, 0);
-  assert.equal(d.querySelectorAll("#ko input, #ko textarea").length, 0);
-  const tray = [...d.querySelectorAll("#tt button")];
-  assert.ok(tray.some(b => b.textContent === "bslama"), "gerichte tegel uit een afleider");
-  assert.ok(tray.some(b => b.textContent === "salam"), "tegel van het goede antwoord");
-  const wrong = tray.find(b => b.textContent === "bslama"); wrong.click(); d.getElementById("tc").click();
-  assert.match(d.getElementById("ko").textContent, /tegel|Je koos/i);
-  click(d.getElementById("tr"));
-  const tray2 = [...d.querySelectorAll("#tt button")];
-  assert.deepEqual(tray2.map(b => b.textContent).sort(), tray.map(b => b.textContent).sort());
-  for (const w of ["w", "3likum", "salam"])
-    [...d.querySelectorAll("#tt button:not(:disabled)")].find(b => b.textContent === w).click();
-  d.getElementById("tc").click();
+  const opts = [...d.querySelectorAll("#ko .opt")];
+  assert.equal(opts.length, 3);
+  const fout = opts.find(o => /bslama/.test(o.textContent));
+  fout.click();
+  assert.ok(fout.disabled && /weggaan/.test(fout.textContent));
+  opts.find(o => /w 3likum salam/.test(o.textContent)).click();
   await sleep(50);
   assert.match(d.getElementById("chat").textContent, /w 3likum salam/);
   assert.equal(n, 3);
   assert.match(d.getElementById("tn").textContent, /niet nagekeken/);
-  assert.match(d.getElementById("tn").textContent, /eerste poging telt mee als fout/);
   assert.deepEqual(app.errors.map(e => e.message), []);
   app.close();
 });

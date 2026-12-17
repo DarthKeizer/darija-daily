@@ -43,7 +43,7 @@ test("geldronde gebruikt alleen de bestaande ryal- en dirhamitems", async () => 
   click(doc(app).getElementById("money"));
   const d = doc(app);
   assert.match(d.getElementById("view").textContent, /Ryal en dirham/);
-  assert.ok([...d.querySelectorAll("#tl button")].some(b => b.textContent === "ryal"));
+  assert.match(d.getElementById("view").textContent, /ryal|derhem|flus|bsh7al/);
   assert.equal(d.querySelectorAll("#view input, #view textarea").length, 0);
   assert.deepEqual(app.errors.map(e => e.message), []);
   app.close();

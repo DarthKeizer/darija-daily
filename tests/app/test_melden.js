@@ -11,9 +11,7 @@ test("melding vanuit een les", async () => {
   app.window.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
   d.querySelector('[data-l="greet"]').click();
   d.getElementById("pr").click();
-  for (const word of ["salamu", "3likum"])
-    [...d.querySelectorAll("#tl button:not(:disabled)")].find(b => b.textContent === word).click();
-  d.getElementById("ck").click();
+  d.querySelector("#view .opt").click();
   d.getElementById("meld").click();
   assert.ok(d.getElementById("ms").disabled, "eerst een soort kiezen");
   assert.ok(d.getElementById("msub").hidden);
